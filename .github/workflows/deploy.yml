@@ -54,15 +54,15 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           if [ -n "$VERCEL_TOKEN" ]; then
-            echo "🚀 Deploying to Vercel Production..."
+            echo "🚀 Deploying to Vercel Project: personal-1f11/ayurveda_apeksha..."
             if [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
-              vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
+              vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN --scope=personal-1f11
             else
-              vercel deploy --prod --yes --token=$VERCEL_TOKEN
+              vercel deploy --prod --yes --token=$VERCEL_TOKEN --scope=personal-1f11
             fi
           else
             echo "ℹ️ VERCEL_TOKEN secret is not set in GitHub repository secrets."
-            echo "ℹ️ Note: If your GitHub repository is connected directly via Vercel Dashboard (vercel.com), Vercel automatically deploys every push to main instantly!"
+            echo "ℹ️ If your GitHub repository (vrund17/Ayurveda_Apeksha) is linked in your Vercel Dashboard (https://vercel.com/personal-1f11/ayurveda_apeksha), Vercel automatically deploys every push to main instantly!"
           fi
 
   deploy-github-pages:
