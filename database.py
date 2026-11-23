@@ -1,0 +1,546 @@
+"""
+Database management module for Dr. Apkesha Patel Ayurvedic Healthcare Website.
+Uses SQLite for zero-setup, reliable and fast embedded persistence.
+"""
+
+import sqlite3
+import os
+import json
+from datetime import datetime, date
+
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ayurveda.db")
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode = WAL")
+    return conn
+
+def init_db():
+    conn = get_db()
+    cursor = conn.cursor()
+
+    # Appointments table
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS appointments (
+        id TEXT PRIMARY KEY,
+        patient_name TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        email TEXT,
+        language TEXT DEFAULT 'English',
+        consultation_mode TEXT NOT NULL,
+        appointment_date TEXT NOT NULL,
+        time_slot TEXT NOT NULL,
+        health_concern TEXT,
+        notes TEXT,
+        fee REAL NOT NULL,
+        status TEXT DEFAULT 'PENDING',
+        payment_status TEXT DEFAULT 'PENDING',
+        payment_method TEXT,
+        transaction_id TEXT,
+        assessment_data TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
+    # Payments table
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS payments (
+        id TEXT PRIMARY KEY,
+        appointment_id TEXT NOT NULL,
+        amount REAL NOT NULL,
+        currency TEXT DEFAULT 'INR',
+        payment_method TEXT NOT NULL,
+        provider TEXT DEFAULT 'Direct Gateway',
+        status TEXT NOT NULL,
+        transaction_ref TEXT,
+        payer_details TEXT,
+        receipt_number TEXT UNIQUE,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
+    )
+    """)
+
+    # Refunds table
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS refunds (
+        id TEXT PRIMARY KEY,
+        appointment_id TEXT NOT NULL,
+        payment_id TEXT,
+        amount REAL NOT NULL,
+        reason TEXT,
+        status TEXT DEFAULT 'PROCESSED',
+        transaction_ref TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
+    )
+    """)
+
+    # Add refund columns to appointments if they don't exist
+    cursor.execute("PRAGMA table_info(appointments)")
+    cols = [r["name"] for r in cursor.fetchall()]
+    if "refund_id" not in cols:
+        cursor.execute("ALTER TABLE appointments ADD COLUMN refund_id TEXT")
+    if "refund_amount" not in cols:
+        cursor.execute("ALTER TABLE appointments ADD COLUMN refund_amount REAL")
+    if "refund_status" not in cols:
+        cursor.execute("ALTER TABLE appointments ADD COLUMN refund_status TEXT")
+    if "refund_reason" not in cols:
+        cursor.execute("ALTER TABLE appointments ADD COLUMN refund_reason TEXT")
+
+    # Contact inquiries table
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS contacts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        email TEXT,
+        subject TEXT,
+        message TEXT NOT NULL,
+        status TEXT DEFAULT 'NEW',
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
+    # Clinical assessments table (Prakriti, Triage)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS assessments (
+        id TEXT PRIMARY KEY,
+        patient_phone TEXT,
+        patient_name TEXT,
+        assessment_type TEXT NOT NULL,
+        results_json TEXT NOT NULL,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
+    # Doctor and clinic settings
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    )
+    """)
+
+    # Seed initial settings if not present
+    default_settings = {
+        "doctor_name": "Dr. Apkesha Patel",
+        "degree": "BAMS – Bachelor of Ayurvedic Medicine and Surgery",
+        "title": "Ayurvedic Physician | AYUSH Medical Officer (Govt. Primary Health Centre, Gujarat)",
+        "experience": "4–5 Years of Professional Healthcare Experience",
+        "phone": "+91 83476 75394",
+        "whatsapp": "918347675394",
+        "email": "apexapatel316@gmail.com",
+        "online_fee": "600",
+        "in_clinic_fee": "500",
+        "clinic_address": "Lunawada, Mahisagar, Gujarat 389230",
+        "upi_id": "apexapatel316@okaxis",
+        "upi_payee_name": "Dr Apkesha Patel Ayurveda",
+        "merchant_code": "AYUR-LUNAWADA-01"
+    }
+
+    for k, v in default_settings.items():
+        cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", (k, v))
+
+    # Seed a few realistic appointments for showcase if table is completely empty
+    cursor.execute("SELECT COUNT(*) FROM appointments")
+    if cursor.fetchone()[0] == 0:
+        seed_sample_data(cursor)
+
+    conn.commit()
+    conn.close()
+
+def seed_sample_data(cursor):
+    samples = [
+        ("AP-784012", "Rameshchandra Joshi", "+91 98251 44521", "ramesh.j@gmail.com", "Gujarati", "In-Person (Lunawada)", "2026-11-25", "05:00 PM – 05:30 PM", "joint", "Chronic knee stiffness and joint pain during winter", 500.0, "CONFIRMED", "PAID", "upi_qr", "UPI-904820194821", None, "2026-11-20 10:15:00"),
+        ("AP-784013", "Priyanka Sharma", "+91 94290 88712", "priyanka.s@outlook.com", "Hindi", "Online Video Call", "2026-11-24", "02:00 PM – 02:30 PM", "digestive", "Severe acidity, heartburn, and irregular digestion for 6 months", 600.0, "CONFIRMED", "PAID", "card", "TXN-CRD-88294104", None, "2026-11-21 14:30:00"),
+        ("AP-784014", "Mehulbhai Patel", "+91 97123 65489", "mehul.patel@gmail.com", "Gujarati", "In-Person (Lunawada)", "2026-11-26", "06:00 PM – 06:30 PM", "lifestyle", "General vitality checkup and seasonal Panchakarma consultation", 500.0, "CONFIRMED", "PAY_AT_CLINIC", "cash_at_clinic", None, None, "2026-11-22 09:20:00"),
+        ("AP-784015", "Ananya Rao", "+91 98840 12390", "ananya.rao@gmail.com", "English", "Online Video Call", "2026-11-25", "08:30 PM – 09:00 PM", "stress", "Insomnia, stress management and chronic anxiety", 600.0, "CONFIRMED", "PAID", "netbanking", "NB-HDFC-993021", None, "2026-11-22 16:45:00"),
+        ("AP-784016", "Jayshreeben Barot", "+91 99042 33145", "", "Gujarati", "In-Person (Lunawada)", "2026-11-27", "05:30 PM – 06:00 PM", "womens", "Hormonal balance and menstrual regularity consultation", 500.0, "PENDING", "PENDING", None, None, None, "2026-11-23 11:10:00")
+    ]
+
+    for s in samples:
+        cursor.execute("""
+            INSERT INTO appointments (
+                id, patient_name, phone, email, language, consultation_mode,
+                appointment_date, time_slot, health_concern, notes, fee,
+                status, payment_status, payment_method, transaction_id, assessment_data, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, s)
+
+        if s[12] == "PAID":
+            receipt_num = f"RCP-{s[0].replace('AP-', '')}"
+            cursor.execute("""
+                INSERT INTO payments (
+                    id, appointment_id, amount, currency, payment_method, provider,
+                    status, transaction_ref, payer_details, receipt_number, created_at
+                ) VALUES (?, ?, ?, 'INR', ?, 'Direct Gateway', 'SUCCESS', ?, ?, ?, ?)
+            """, (f"PAY-{s[0].replace('AP-', '')}", s[0], s[10], s[13], s[14], json.dumps({"verified": True}), receipt_num, s[16]))
+
+    # Add sample contact enquiries
+    cursor.execute("""
+        INSERT INTO contacts (name, phone, email, subject, message, created_at)
+        VALUES 
+        ('Dr. K. V. Shah', '+91 98240 11223', 'kvshah@gmail.com', 'Ayurvedic CME Seminar Inquiry', 'Greetings Dr. Apkesha. We would like to invite you as guest speaker for clinical Panchakarma session.', '2026-11-21 15:20:00'),
+        ('Bhavik Mehta', '+91 97234 55667', 'bhavik@gmail.com', 'Medicines Courier Service', 'Namaste Doctor, do you provide home delivery of prepared herbal decoctions outside Gujarat?', '2026-11-22 11:05:00')
+    """)
+
+# CRUD Helpers
+def get_settings():
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT key, value FROM settings")
+    rows = cursor.fetchall()
+    conn.close()
+    return {row["key"]: row["value"] for row in rows}
+
+def update_settings(updates):
+    conn = get_db()
+    cursor = conn.cursor()
+    for k, v in updates.items():
+        cursor.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (k, str(v)))
+    conn.commit()
+    conn.close()
+
+def create_appointment(data):
+    conn = get_db()
+    cursor = conn.cursor()
+
+    app_id = data.get("id")
+    if not app_id:
+        import time
+        app_id = f"AP-{int(time.time() * 1000) % 1000000:06d}"
+
+    fee = float(data.get("fee", 600.0 if "online" in data.get("consultation_mode", "").lower() else 500.0))
+    status = data.get("status", "PENDING")
+    payment_status = data.get("payment_status", "PENDING")
+
+    cursor.execute("""
+        INSERT INTO appointments (
+            id, patient_name, phone, email, language, consultation_mode,
+            appointment_date, time_slot, health_concern, notes, fee,
+            status, payment_status, payment_method, transaction_id, assessment_data
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        app_id,
+        data.get("patient_name", "").strip(),
+        data.get("phone", "").strip(),
+        data.get("email", "").strip(),
+        data.get("language", "English"),
+        data.get("consultation_mode", "Online Video Call"),
+        data.get("appointment_date"),
+        data.get("time_slot"),
+        data.get("health_concern", "general"),
+        data.get("notes", ""),
+        fee,
+        status,
+        payment_status,
+        data.get("payment_method"),
+        data.get("transaction_id"),
+        json.dumps(data.get("assessment_data")) if data.get("assessment_data") else None
+    ))
+
+    conn.commit()
+    conn.close()
+    return get_appointment(app_id)
+
+def get_appointment(app_id):
+    if not app_id:
+        return None
+    clean_id = str(app_id).replace(" ", "").strip()
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM appointments WHERE id = ? OR id = ?", (clean_id, str(app_id).strip()))
+    row = cursor.fetchone()
+    if not row:
+        cursor.execute("SELECT * FROM appointments WHERE id LIKE ? ORDER BY created_at DESC LIMIT 1", (f"%{clean_id}%",))
+        row = cursor.fetchone()
+    conn.close()
+    if row:
+        return dict(row)
+    return None
+
+def process_refund(appointment_id, reason="Doctor unavailable at requested time slot. 100% refund initiated."):
+    conn = get_db()
+    cursor = conn.cursor()
+
+    app = get_appointment(appointment_id)
+    if not app:
+        conn.close()
+        return None
+
+    import uuid
+    refund_id = f"REF-{uuid.uuid4().hex[:8].upper()}"
+    amount = float(app["fee"])
+
+    # Find latest payment for this appointment
+    cursor.execute("SELECT id, transaction_ref FROM payments WHERE appointment_id = ? AND status = 'SUCCESS' ORDER BY created_at DESC LIMIT 1", (app["id"],))
+    pay_row = cursor.fetchone()
+    pay_id = pay_row["id"] if pay_row else None
+    txn_ref = pay_row["transaction_ref"] if pay_row else f"REF-TXN-{refund_id}"
+
+    cursor.execute("""
+        INSERT INTO refunds (id, appointment_id, payment_id, amount, reason, status, transaction_ref)
+        VALUES (?, ?, ?, ?, ?, 'PROCESSED', ?)
+    """, (refund_id, app["id"], pay_id, amount, reason, txn_ref))
+
+    cursor.execute("""
+        UPDATE appointments 
+        SET status = 'CANCELLED_REFUNDED', payment_status = 'REFUNDED',
+            refund_id = ?, refund_amount = ?, refund_status = 'PROCESSED', refund_reason = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+    """, (refund_id, amount, reason, app["id"]))
+
+    conn.commit()
+    conn.close()
+
+    updated_app = get_appointment(app["id"])
+    return {
+        "refund_id": refund_id,
+        "amount": amount,
+        "status": "PROCESSED",
+        "reason": reason,
+        "appointment": updated_app
+    }
+
+def doctor_decision(appointment_id, action, reason=""):
+    app = get_appointment(appointment_id)
+    if not app:
+        return {"success": False, "error": "Appointment not found"}
+
+    action_norm = action.lower().strip()
+    if action_norm in ("confirm", "approve", "yes"):
+        updated = update_appointment(app["id"], {"status": "CONFIRMED"})
+        return {
+            "success": True,
+            "action": "confirmed",
+            "status": "CONFIRMED",
+            "appointment": updated,
+            "message": f"Appointment {app['id']} confirmed successfully! Patient slot is secured."
+        }
+    elif action_norm in ("cancel", "decline", "no", "refund"):
+        refund_res = process_refund(app["id"], reason=reason or "Doctor unavailable at requested time slot. 100% full refund initiated.")
+        return {
+            "success": True,
+            "action": "cancelled_refunded",
+            "status": "CANCELLED_REFUNDED",
+            "refund": refund_res,
+            "appointment": refund_res["appointment"] if refund_res else get_appointment(app["id"]),
+            "message": f"Appointment {app['id']} has been cancelled and full refund of ₹{app['fee']} has been processed."
+        }
+    else:
+        return {"success": False, "error": f"Unknown action: {action}"}
+
+def get_appointments(phone=None, date_filter=None, status=None, limit=100):
+    conn = get_db()
+    cursor = conn.cursor()
+    query = "SELECT * FROM appointments WHERE 1=1"
+    params = []
+
+    if phone:
+        # Clean digits matching
+        clean_p = "".join([c for c in phone if c.isdigit()])
+        if len(clean_p) >= 10:
+            clean_p = clean_p[-10:]
+            query += " AND phone LIKE ?"
+            params.append(f"%{clean_p}%")
+        else:
+            query += " AND phone LIKE ?"
+            params.append(f"%{phone}%")
+
+    if date_filter:
+        query += " AND appointment_date = ?"
+        params.append(date_filter)
+
+    if status:
+        query += " AND status = ?"
+        params.append(status)
+
+    query += " ORDER BY created_at DESC LIMIT ?"
+    params.append(limit)
+
+    cursor.execute(query, params)
+    rows = cursor.fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+def update_appointment(app_id, fields):
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    set_clauses = []
+    params = []
+    for k, v in fields.items():
+        if k in ("status", "payment_status", "payment_method", "transaction_id", "appointment_date", "time_slot", "notes"):
+            set_clauses.append(f"{k} = ?")
+            params.append(v)
+
+    if not set_clauses:
+        conn.close()
+        return get_appointment(app_id)
+
+    set_clauses.append("updated_at = CURRENT_TIMESTAMP")
+    sql = f"UPDATE appointments SET {', '.join(set_clauses)} WHERE id = ?"
+    params.append(app_id)
+
+    cursor.execute(sql, params)
+    conn.commit()
+    conn.close()
+    return get_appointment(app_id)
+
+def record_payment(appointment_id, amount, payment_method, provider, transaction_ref, payer_details=None, status="SUCCESS"):
+    conn = get_db()
+    cursor = conn.cursor()
+
+    import uuid
+    unique_suffix = uuid.uuid4().hex[:8].upper()
+    pay_id = f"PAY-{datetime.now().strftime('%y%m%d')}-{unique_suffix}"
+    receipt_no = f"RCP-{datetime.now().strftime('%Y%m')}-{unique_suffix}"
+
+    cursor.execute("""
+        INSERT INTO payments (
+            id, appointment_id, amount, currency, payment_method, provider,
+            status, transaction_ref, payer_details, receipt_number
+        ) VALUES (?, ?, ?, 'INR', ?, ?, ?, ?, ?, ?)
+    """, (
+        pay_id,
+        appointment_id,
+        float(amount),
+        payment_method,
+        provider,
+        status,
+        transaction_ref,
+        json.dumps(payer_details) if payer_details else None,
+        receipt_no
+    ))
+
+    # Also update appointment payment status
+    cursor.execute("SELECT status FROM appointments WHERE id = ?", (appointment_id,))
+    cur_row = cursor.fetchone()
+    current_status = cur_row["status"] if cur_row else "AWAITING_DOCTOR_APPROVAL"
+
+    if payment_method == "cash_at_clinic":
+        new_app_status = current_status if current_status == "CONFIRMED" else "AWAITING_DOCTOR_APPROVAL"
+        new_pay_status = "PAY_AT_CLINIC"
+    elif status == "SUCCESS":
+        new_app_status = current_status if current_status == "CONFIRMED" else "AWAITING_DOCTOR_APPROVAL"
+        new_pay_status = "PAID"
+    else:
+        new_app_status = "PENDING"
+        new_pay_status = status
+
+    cursor.execute("""
+        UPDATE appointments 
+        SET payment_status = ?, payment_method = ?, transaction_id = ?, status = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+    """, (new_pay_status, payment_method, transaction_ref or pay_id, new_app_status, appointment_id))
+
+    conn.commit()
+    conn.close()
+
+    return {
+        "payment_id": pay_id,
+        "receipt_number": receipt_no,
+        "amount": amount,
+        "currency": "INR",
+        "status": status,
+        "payment_method": payment_method,
+        "transaction_ref": transaction_ref
+    }
+
+def get_payments_for_appointment(appointment_id):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM payments WHERE appointment_id = ? ORDER BY created_at DESC", (appointment_id,))
+    rows = cursor.fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+def get_payment_by_id_or_ref(ref):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT p.*, a.patient_name, a.phone, a.email, a.consultation_mode, a.appointment_date, a.time_slot, a.health_concern
+        FROM payments p
+        JOIN appointments a ON p.appointment_id = a.id
+        WHERE p.id = ? OR p.receipt_number = ? OR p.transaction_ref = ? OR p.appointment_id = ?
+        ORDER BY p.created_at DESC LIMIT 1
+    """, (ref, ref, ref, ref))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+def create_contact(name, phone, email, subject, message):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT INTO contacts (name, phone, email, subject, message)
+        VALUES (?, ?, ?, ?, ?)
+    """, (name.strip(), phone.strip(), (email or "").strip(), (subject or "General Inquiry").strip(), message.strip()))
+    cid = cursor.lastrowid
+    conn.commit()
+    conn.close()
+    return cid
+
+def get_contacts(limit=50):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM contacts ORDER BY created_at DESC LIMIT ?", (limit,))
+    rows = cursor.fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+def save_assessment(assessment_id, phone, name, a_type, data):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT OR REPLACE INTO assessments (id, patient_phone, patient_name, assessment_type, results_json)
+        VALUES (?, ?, ?, ?, ?)
+    """, (assessment_id, phone, name, a_type, json.dumps(data)))
+    conn.commit()
+    conn.close()
+
+def get_stats():
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    cursor.execute("SELECT COUNT(*) FROM appointments")
+    total_appointments = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM appointments WHERE status IN ('PENDING', 'AWAITING_DOCTOR_APPROVAL')")
+    pending_appointments = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM appointments WHERE status = 'CONFIRMED'")
+    confirmed_appointments = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM appointments WHERE consultation_mode LIKE '%Online%'")
+    online_count = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM appointments WHERE consultation_mode LIKE '%In-Person%'")
+    in_person_count = cursor.fetchone()[0]
+
+    cursor.execute("SELECT SUM(amount) FROM payments WHERE status = 'SUCCESS'")
+    revenue = cursor.fetchone()[0] or 0.0
+
+    cursor.execute("SELECT COUNT(*) FROM contacts")
+    total_contacts = cursor.fetchone()[0]
+
+    conn.close()
+    return {
+        "total_appointments": total_appointments,
+        "pending_appointments": pending_appointments,
+        "confirmed_appointments": confirmed_appointments,
+        "online_count": online_count,
+        "in_person_count": in_person_count,
+        "total_revenue": revenue,
+        "total_contacts": total_contacts
+    }
+
+if __name__ == "__main__":
+    init_db()
+    print("Database initialized successfully at:", DB_PATH)
+    print("Settings:", get_settings())
+    print("Stats:", get_stats())

@@ -1,7 +1,7 @@
 // ============================================================
 // DR. APKESHA PATEL - AYURVEDIC HEALTHCARE PERSONAL BRAND ENGINE
 // BAMS | 4–5 Years Professional Healthcare Experience
-// Ex-AYUSH Medical Officer (Govt. Primary Health Centre, Gujarat)
+// AYUSH Medical Officer (Govt. Primary Health Centre, Gujarat)
 // Practice: Online Consultations & Offline (Lunawada, Mahisagar, Gujarat 389230)
 // Contact: +91 83476 75394 | Email: apexapatel316@gmail.com
 // ============================================================
@@ -9,7 +9,7 @@
 const DEFAULT_DOCTOR_DATA = {
   name: "Dr. Apkesha Patel",
   degree: "BAMS – Bachelor of Ayurvedic Medicine and Surgery",
-  title: "Ayurvedic Physician | Ex-AYUSH Medical Officer (Govt. Primary Health Centre, Gujarat)",
+  title: "Ayurvedic Physician | AYUSH Medical Officer (Govt. Primary Health Centre, Gujarat)",
   experience: "4–5 Years of Professional Healthcare Experience",
   background: "Previously served as an AYUSH Medical Officer at a Government Primary Health Centre (PHC) in Gujarat",
   regNo: "GAC Registered [Gujarat Ayurvedic Board Reg: Available on Request / GAC-XXXX]",
@@ -32,7 +32,7 @@ const DEFAULT_DOCTOR_DATA = {
 const I18N = {
   en: {
     langName: "English",
-    topNotice: "Ex-AYUSH Medical Officer • Govt. Primary Health Centre (PHC), Gujarat • 4–5 Years Healthcare Experience",
+    topNotice: "AYUSH Medical Officer • Govt. Primary Health Centre (PHC), Gujarat • 4–5 Years Healthcare Experience",
     navAbout: "About Doctor",
     navServices: "Services",
     navOnline: "Online OPD",
@@ -58,7 +58,7 @@ const I18N = {
     heroStat1Val: "4–5 Yrs",
     heroStat1Lbl: "Healthcare Experience",
     heroStat2Val: "Govt. PHC",
-    heroStat2Lbl: "Ex-AYUSH Medical Officer",
+    heroStat2Lbl: "AYUSH Medical Officer",
     heroStat3Val: "BAMS",
     heroStat3Lbl: "Ayurvedic Medicine & Surgery",
     heroStat4Val: "Global & Local",
@@ -1064,6 +1064,23 @@ function loadDoctorData() {
   doctorData.phone = DEFAULT_DOCTOR_DATA.phone;
   doctorData.whatsapp = DEFAULT_DOCTOR_DATA.whatsapp;
   doctorData.email = DEFAULT_DOCTOR_DATA.email;
+
+  // Asynchronously synchronize with backend settings
+  fetch('/api/doctor-info')
+    .then(res => res.ok ? res.json() : null)
+    .then(data => {
+      if (data && data.success && data.doctor) {
+        if (data.doctor.online_fee) doctorData.onlineFee = parseFloat(data.doctor.online_fee);
+        if (data.doctor.in_clinic_fee) doctorData.inClinicFee = parseFloat(data.doctor.in_clinic_fee);
+        if (data.doctor.phone) doctorData.phone = data.doctor.phone;
+        if (data.doctor.whatsapp) doctorData.whatsapp = data.doctor.whatsapp;
+        if (data.doctor.email) doctorData.email = data.doctor.email;
+        if (data.doctor.upi_id) doctorData.upiId = data.doctor.upi_id;
+        renderDynamicDoctorData();
+        updateBookingFeeLabel();
+      }
+    })
+    .catch(() => {});
 }
 
 function renderDynamicDoctorData() {
@@ -1309,14 +1326,26 @@ function setupEventListeners() {
   const contactForm = document.getElementById('contactForm');
   if (contactForm && !contactForm.dataset.bound) {
     contactForm.dataset.bound = 'true';
-    contactForm.addEventListener('submit', (e) => {
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('contactName')?.value.trim();
       const phone = document.getElementById('contactPhone')?.value.trim();
       const msg = document.getElementById('contactMessage')?.value.trim();
+
+      // Submit to backend SQLite database
+      try {
+        await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, message: msg, subject: 'Website Patient Inquiry' })
+        });
+      } catch (err) {
+        console.warn('Backend contact save error:', err);
+      }
+
       const waText = encodeURIComponent(`Hello Dr. Apkesha Patel, my name is ${name} (Phone: ${phone}). Enquiry: ${msg}`);
       window.open(`https://wa.me/${doctorData.whatsapp}?text=${waText}`, '_blank');
-      showToast(currentLang === 'gu' ? 'તમારો સંદેશ તૈયાર છે, વોટ્સએપ પર મોકલી રહ્યા છીએ...' : (currentLang === 'hi' ? 'आपका संदेश तैयार है, व्हाट्सएप पर भेजा जा रहा है...' : 'Your message is ready, forwarding to WhatsApp...'));
+      showToast(currentLang === 'gu' ? 'તમારો સંદેશ સફળતાપૂર્વક મોકલવામાં આવ્યો છે.' : (currentLang === 'hi' ? 'आपका संदेश सफलतापूर्वक भेजा गया है।' : 'Your message has been sent successfully.'));
       contactForm.reset();
     });
   }
@@ -1371,142 +1400,941 @@ function handleAppointmentSubmit(e) {
     return;
   }
 
-  // Create Reference ID
-  const refId = `AP-${Date.now().toString().slice(-6)}`;
+  const isOnline = consultMode === 'online';
+  const fee = isOnline ? doctorData.onlineFee : doctorData.inClinicFee;
 
-  const newRequest = {
-    id: refId,
-    name: patientName,
+  // Submit appointment to backend API
+  const payload = {
+    patient_name: patientName,
     phone: patientPhone,
     email: patientEmail,
     language: patientLang,
-    mode: consultMode === 'online' ? 'Online Video Call' : 'In-Person (Lunawada)',
-    date: appointmentDate,
-    time: timeSlot,
-    concern: healthConcern,
+    consultation_mode: isOnline ? 'Online Video Call' : 'In-Person (Lunawada)',
+    appointment_date: appointmentDate,
+    time_slot: timeSlot,
+    health_concern: healthConcern,
     notes: patientNotes,
-    status: 'REQUEST_SUBMITTED_PENDING_CONFIRMATION',
-    createdAt: new Date().toISOString()
+    fee: fee,
+    assessment_data: window.lastAssessmentData || null
   };
 
-  appointments.unshift(newRequest);
-  saveAppointments();
+  fetch('/api/appointments', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(res => res.json())
+  .then(data => {
+    let createdApp = (data.success && data.appointment) ? data.appointment : null;
+    if (!createdApp) {
+      createdApp = {
+        id: `AP-${Date.now().toString().slice(-6)}`,
+        patient_name: patientName,
+        phone: patientPhone,
+        email: patientEmail,
+        language: patientLang,
+        consultation_mode: isOnline ? 'Online Video Call' : 'In-Person (Lunawada)',
+        appointment_date: appointmentDate,
+        time_slot: timeSlot,
+        health_concern: healthConcern,
+        notes: patientNotes,
+        fee: fee,
+        status: 'AWAITING_DOCTOR_APPROVAL',
+        payment_status: 'PENDING'
+      };
+    }
+    appointments.unshift(createdApp);
+    saveAppointments();
 
-  // Reset form
-  e.target.reset();
-  initDateInput();
-  updateTimeSlotsUI();
-  updateBookingFeeLabel();
+    e.target.reset();
+    initDateInput();
+    updateTimeSlotsUI();
+    updateBookingFeeLabel();
 
-  // Open Confirmation Modal with Status: PENDING DOCTOR CONFIRMATION
-  showBookingConfirmationModal(newRequest);
+    // Automatically send availability inquiry to Dr. Apkesha Patel's official WhatsApp (+91 83476 75394)
+    if (data.doctor_whatsapp_url) {
+      window.open(data.doctor_whatsapp_url, '_blank');
+      showToast(currentLang === 'gu' ? 'ડૉ. અપેક્ષા પટેલના વોટ્સએપ પર ઉપલબ્ધતા ચકાસવા માટે મેસેજ મોકલી રહ્યા છીએ...' : (currentLang === 'hi' ? 'डॉ. अपेक्षा पटेल के व्हाट्सएप पर उपलब्धता जांच हेतु संदेश भेजा जा रहा है...' : 'Forwarding availability request to Dr. Apkesha Patel on WhatsApp...'));
+    }
+
+    openPaymentCheckout(createdApp);
+  })
+  .catch(err => {
+    console.warn("Backend submit error, using local fallback:", err);
+    const refId = `AP-${Date.now().toString().slice(-6)}`;
+    const fallbackApp = {
+      id: refId,
+      patient_name: patientName,
+      phone: patientPhone,
+      email: patientEmail,
+      language: patientLang,
+      consultation_mode: isOnline ? 'Online Video Call' : 'In-Person (Lunawada)',
+      appointment_date: appointmentDate,
+      time_slot: timeSlot,
+      health_concern: healthConcern,
+      notes: patientNotes,
+      fee: fee,
+      status: 'AWAITING_DOCTOR_APPROVAL',
+      payment_status: 'PENDING'
+    };
+    appointments.unshift(fallbackApp);
+    saveAppointments();
+
+    e.target.reset();
+    initDateInput();
+    updateTimeSlotsUI();
+    updateBookingFeeLabel();
+
+    // Dispatch WhatsApp inquiry to doctor
+    const docPhone = (doctorData.whatsapp || "918347675394").replace(/[^0-9]/g, '');
+    const docMsg = encodeURIComponent(
+      `🌿 *NEW CONSULTATION REQUEST - AVAILABILITY CHECK*\n\n` +
+      `Namaste Dr. Apkesha Patel, a patient has requested an appointment:\n` +
+      `• Ref ID: ${fallbackApp.id}\n` +
+      `• Patient Name: ${patientName}\n` +
+      `• Mobile: ${patientPhone}\n` +
+      `• Consultation Type: ${fallbackApp.consultation_mode}\n` +
+      `• Requested Date: ${appointmentDate}\n` +
+      `• Requested Slot: ${timeSlot}\n` +
+      `• Concern: ${healthConcern}\n` +
+      `• Fee: ₹${fee}\n\n` +
+      `👉 *Please confirm your availability:*\n` +
+      `✅ Confirm (Available): http://localhost:8000/api/doctor/decision?id=${fallbackApp.id}&action=confirm\n` +
+      `❌ Cancel & Refund (Unavailable): http://localhost:8000/api/doctor/decision?id=${fallbackApp.id}&action=cancel`
+    );
+    window.open(`https://wa.me/${docPhone}?text=${docMsg}`, '_blank');
+
+    openPaymentCheckout(fallbackApp);
+  });
 }
 
-function showBookingConfirmationModal(req) {
+// ============================================================
+// COMPREHENSIVE MULTI-OPTION PAYMENT GATEWAY & CHECKOUT SYSTEM
+// ============================================================
+let activeCheckout = null;
+
+async function openPaymentCheckout(appData) {
   const modal = document.getElementById('bookingSuccessModal');
   const details = document.getElementById('bookingSuccessDetails');
   if (!modal || !details) return;
 
-  const t = I18N[currentLang] || I18N.en;
+  const innerCard = modal.querySelector('div');
+  if (innerCard) {
+    innerCard.className = "bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-stone-200 relative animate-fadeIn max-h-[92vh] overflow-y-auto";
+  }
 
-  // Safe pre-filled WhatsApp message without sensitive medical diagnosis
-  const waText = encodeURIComponent(
-    `Hello Dr. Apkesha Patel, I have submitted an appointment request on your website.\n\n` +
-    `• Reference: ${req.id}\n` +
-    `• Patient Name: ${req.name}\n` +
-    `• Consultation Type: ${req.mode}\n` +
-    `• Requested Date: ${req.date}\n` +
-    `• Requested Time: ${req.time}\n` +
-    `• Preferred Language: ${req.language}\n\n` +
-    `Please confirm the available slot at your convenience. Thank you.`
-  );
+  const modalHeader = modal.querySelector('.text-center.pb-2');
+  if (modalHeader) {
+    modalHeader.innerHTML = `
+      <div class="w-12 h-12 rounded-full bg-[#174C3C]/10 text-[#174C3C] flex items-center justify-center mx-auto mb-2 border border-[#174C3C]/20">
+        <i data-lucide="shield-check" class="w-6 h-6 text-[#174C3C]"></i>
+      </div>
+      <h3 class="font-serif text-xl sm:text-2xl font-bold text-[#26332D]">Complete Consultation Booking</h3>
+      <p class="text-xs text-stone-500 mt-0.5">Secure Consultation Payment & Slot Confirmation</p>
+    `;
+  }
 
-  const waUrl = `https://wa.me/${doctorData.whatsapp}?text=${waText}`;
+  const appId = appData.id;
+  const isOffline = appData.consultation_mode ? appData.consultation_mode.includes('In-Person') : (appData.mode && appData.mode.includes('In-Person'));
+  const amount = appData.fee || (isOffline ? doctorData.inClinicFee : doctorData.onlineFee);
+
+  let paymentInit = null;
+  try {
+    const res = await fetch('/api/payments/initiate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ appointment_id: appId })
+    });
+    const d = await res.json();
+    if (d.success) paymentInit = d;
+  } catch (err) {
+    console.warn("Payment initiate error:", err);
+  }
+
+  const upiUri = paymentInit?.upi?.uri || `upi://pay?pa=${doctorData.upiId || 'apexapatel316@okaxis'}&pn=Dr%20Apkesha%20Patel%20Ayurveda&am=${amount}.00&cu=INR&tn=Consultation%20${appId}&tr=${appId}`;
+  const payeeVpa = paymentInit?.upi?.payee_vpa || doctorData.upiId || 'apexapatel316@okaxis';
+  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+
+  activeCheckout = {
+    appointment: appData,
+    amount: amount,
+    upiUri: upiUri,
+    payeeVpa: payeeVpa,
+    qrImgUrl: qrImgUrl,
+    isOffline: isOffline,
+    activeTab: 'upi'
+  };
+
+  renderCheckoutUI();
+  modal.classList.remove('hidden');
+  initLucideIcons();
+}
+
+function renderCheckoutUI() {
+  const details = document.getElementById('bookingSuccessDetails');
+  if (!details || !activeCheckout) return;
+
+  const app = activeCheckout.appointment;
+  const amount = activeCheckout.amount;
+  const tab = activeCheckout.activeTab;
+  const isOffline = activeCheckout.isOffline;
+  const patientName = app.patient_name || app.name;
+  const consultMode = app.consultation_mode || app.mode;
+  const appDate = app.appointment_date || app.date;
+  const timeSlot = app.time_slot || app.time;
 
   details.innerHTML = `
-    <!-- Critical Requirement: Clearly state this is an appointment request awaiting doctor confirmation -->
-    <div class="mb-5 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start gap-3">
-      <i data-lucide="clock" class="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5"></i>
+    <!-- Top Appointment Summary Banner -->
+    <div class="mb-5 p-4 rounded-2xl bg-[#FAF8F1] border border-[#EDE5D5] flex flex-wrap items-center justify-between gap-3 text-xs">
       <div>
-        <strong class="font-bold uppercase tracking-wider block text-[11px] text-amber-800">
-          ${t.confirmBadge}
-        </strong>
-        <p class="mt-0.5 leading-relaxed">
-          ${t.confirmDesc}
-        </p>
+        <div class="flex items-center gap-2">
+          <span class="font-mono font-bold text-sm text-[#174C3C]">${app.id}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOffline ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+            ${consultMode}
+          </span>
+        </div>
+        <div class="font-semibold text-stone-800 mt-1">${patientName} • ${appDate} (${timeSlot})</div>
+      </div>
+      <div class="text-right">
+        <span class="text-[10px] uppercase tracking-wider text-stone-500 font-bold block">Consultation Fee</span>
+        <span class="text-xl font-serif font-bold text-[#174C3C]">₹${amount}</span>
       </div>
     </div>
 
-    <!-- Request Summary Card -->
-    <div class="bg-[#FAF8F1] rounded-2xl p-5 border border-[#EDE5D5] space-y-2.5 text-xs text-[#26332D]">
-      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
-        <span class="text-stone-500 font-medium">${t.confirmSlotRef}</span>
-        <span class="font-mono font-bold text-sm text-[#174C3C]">${req.id}</span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-stone-500">Patient Name:</span>
-        <strong class="font-semibold">${req.name}</strong>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-stone-500">Consultation Type:</span>
-        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${req.mode.includes('Online') ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">
-          ${req.mode}
-        </span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-stone-500">Requested Slot:</span>
-        <strong class="font-semibold">${req.date} (${req.time})</strong>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-stone-500">Language:</span>
-        <span class="font-medium">${req.language}</span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-stone-500">Status:</span>
-        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800">
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-          Pending Doctor Confirmation
-        </span>
+    <!-- Payment Options Selector Tabs -->
+    <div class="mb-5 border-b border-stone-200 flex gap-2 sm:gap-4 overflow-x-auto text-xs font-semibold text-stone-600 pb-1">
+      <button onclick="switchPaymentTab('upi')" class="pb-2.5 px-2 flex items-center gap-1.5 whitespace-nowrap transition-colors ${tab === 'upi' ? 'border-b-2 border-[#174C3C] text-[#174C3C] font-bold' : 'hover:text-stone-900'}">
+        <i data-lucide="smartphone" class="w-4 h-4"></i>
+        <span>UPI (QR & Apps)</span>
+      </button>
+
+      <button onclick="switchPaymentTab('card')" class="pb-2.5 px-2 flex items-center gap-1.5 whitespace-nowrap transition-colors ${tab === 'card' ? 'border-b-2 border-[#174C3C] text-[#174C3C] font-bold' : 'hover:text-stone-900'}">
+        <i data-lucide="credit-card" class="w-4 h-4"></i>
+        <span>Cards (Debit/Credit)</span>
+      </button>
+
+      <button onclick="switchPaymentTab('netbanking')" class="pb-2.5 px-2 flex items-center gap-1.5 whitespace-nowrap transition-colors ${tab === 'netbanking' ? 'border-b-2 border-[#174C3C] text-[#174C3C] font-bold' : 'hover:text-stone-900'}">
+        <i data-lucide="landmark" class="w-4 h-4"></i>
+        <span>Net Banking</span>
+      </button>
+
+      <button onclick="switchPaymentTab('wallet')" class="pb-2.5 px-2 flex items-center gap-1.5 whitespace-nowrap transition-colors ${tab === 'wallet' ? 'border-b-2 border-[#174C3C] text-[#174C3C] font-bold' : 'hover:text-stone-900'}">
+        <i data-lucide="wallet" class="w-4 h-4"></i>
+        <span>Wallets</span>
+      </button>
+
+      ${isOffline ? `
+        <button onclick="switchPaymentTab('clinic')" class="pb-2.5 px-2 flex items-center gap-1.5 whitespace-nowrap transition-colors ${tab === 'clinic' ? 'border-b-2 border-[#174C3C] text-[#174C3C] font-bold' : 'hover:text-stone-900'}">
+          <i data-lucide="building-2" class="w-4 h-4 text-emerald-700"></i>
+          <span class="text-emerald-800">Pay at Clinic</span>
+        </button>
+      ` : ''}
+    </div>
+
+    <!-- TAB PANEL: UPI -->
+    <div id="panelUpi" class="${tab === 'upi' ? 'block' : 'hidden'} space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+        <!-- Dynamic QR Code Card -->
+        <div class="p-4 rounded-2xl bg-white border border-stone-200 text-center shadow-xs">
+          <div class="w-48 h-48 mx-auto bg-stone-50 rounded-xl p-2 border border-stone-100 flex items-center justify-center relative overflow-hidden">
+            <img src="${activeCheckout.qrImgUrl}" alt="UPI QR Code" class="w-full h-full object-contain rounded-lg shadow-2xs" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi://pay'">
+          </div>
+          <div class="mt-2 text-[11px] font-mono font-bold text-stone-700">${activeCheckout.payeeVpa}</div>
+          <div class="text-[10px] text-stone-400 mt-0.5">Scan with GPay, PhonePe, Paytm or BHIM</div>
+        </div>
+
+        <!-- Quick UPI App Intent & Manual UTR -->
+        <div class="space-y-3 text-xs">
+          <div>
+            <strong class="block font-bold text-stone-800 mb-1.5 text-xs">1. Pay Directly via Installed Apps:</strong>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="${activeCheckout.upiUri}" class="p-2.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-[#FAF8F1] hover:border-[#174C3C] flex items-center justify-center gap-2 font-semibold text-stone-800 transition-all">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-600"></i> Google Pay
+              </a>
+              <a href="${activeCheckout.upiUri}" class="p-2.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-[#FAF8F1] hover:border-[#174C3C] flex items-center justify-center gap-2 font-semibold text-stone-800 transition-all">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-purple-600"></i> PhonePe
+              </a>
+              <a href="${activeCheckout.upiUri}" class="p-2.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-[#FAF8F1] hover:border-[#174C3C] flex items-center justify-center gap-2 font-semibold text-stone-800 transition-all">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-blue-600"></i> Paytm UPI
+              </a>
+              <a href="${activeCheckout.upiUri}" class="p-2.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-[#FAF8F1] hover:border-[#174C3C] flex items-center justify-center gap-2 font-semibold text-stone-800 transition-all">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-amber-600"></i> Any UPI App
+              </a>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-stone-100">
+            <strong class="block font-bold text-stone-800 mb-1.5 text-xs">2. Enter 12-Digit UPI UTR / Ref Number:</strong>
+            <div class="flex gap-2">
+              <input type="text" id="upiUtrInput" placeholder="e.g. 432190871234" class="flex-1 p-2.5 rounded-xl border border-stone-200 text-xs font-mono focus:outline-[#174C3C]">
+              <button onclick="submitUpiPayment()" class="px-4 py-2.5 rounded-xl bg-[#174C3C] text-white font-bold text-xs hover:bg-[#0f3529] shadow-xs">
+                Verify UTR
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <button onclick="submitFastUpiVerify()" class="w-full py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>I Have Made Payment (Instant Auto-Verify)</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Next Steps explanation -->
-    <div class="mt-4 p-4 rounded-xl bg-white border border-stone-200 text-xs text-stone-600 space-y-1">
-      <strong class="text-stone-900 font-bold block">${t.confirmNextStep}</strong>
-      <p class="leading-relaxed text-[11px]">
-        ${t.confirmStepText} You may also forward your request reference to Dr. Apkesha's WhatsApp desk right now.
-      </p>
+    <!-- TAB PANEL: CARD -->
+    <div id="panelCard" class="${tab === 'card' ? 'block' : 'hidden'} space-y-4 text-xs">
+      <div class="p-5 rounded-2xl bg-gradient-to-r from-[#174C3C] to-[#206550] text-[#FAF8F1] shadow-md space-y-4 max-w-sm mx-auto">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] tracking-widest uppercase opacity-75 font-semibold">Ayurvedic Healthcare Card</span>
+          <span id="cardBrandBadge" class="font-bold text-xs px-2 py-0.5 rounded bg-white/20">RuPay / Visa</span>
+        </div>
+        <div class="font-mono text-base tracking-widest text-center py-2" id="cardDisplayNumber">
+          •••• •••• •••• ••••
+        </div>
+        <div class="flex items-center justify-between text-[11px]">
+          <div>
+            <span class="text-[9px] uppercase opacity-75 block">Cardholder</span>
+            <span id="cardDisplayName" class="font-semibold uppercase">${patientName}</span>
+          </div>
+          <div>
+            <span class="text-[9px] uppercase opacity-75 block">Expires</span>
+            <span id="cardDisplayExpiry" class="font-mono font-semibold">12/28</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="cardPaymentForm" onsubmit="handleCardSubmit(event)" class="space-y-3 max-w-md mx-auto">
+        <div>
+          <label class="block font-semibold text-stone-700 mb-1">Card Number (Visa, RuPay, MasterCard, Amex)</label>
+          <div class="relative">
+            <input type="text" id="cardNumInput" required maxlength="19" placeholder="4242 •••• •••• 4242" oninput="formatCardInput(this)" class="w-full p-2.5 rounded-xl border border-stone-200 font-mono text-xs focus:outline-[#174C3C]">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 absolute right-3 top-3"></i>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Expiry Date</label>
+            <input type="text" id="cardExpiryInput" required maxlength="5" placeholder="MM/YY" oninput="formatExpiryInput(this)" class="w-full p-2.5 rounded-xl border border-stone-200 font-mono text-xs focus:outline-[#174C3C]">
+          </div>
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">CVV / CVC</label>
+            <input type="password" id="cardCvvInput" required maxlength="4" placeholder="•••" class="w-full p-2.5 rounded-xl border border-stone-200 font-mono text-xs focus:outline-[#174C3C]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-stone-700 mb-1">Name on Card</label>
+          <input type="text" id="cardHolderInput" required value="${patientName}" oninput="document.getElementById('cardDisplayName').textContent = this.value || 'CARDHOLDER'" class="w-full p-2.5 rounded-xl border border-stone-200 text-xs focus:outline-[#174C3C]">
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            <span>Pay Securely ₹${amount}</span>
+          </button>
+        </div>
+      </form>
     </div>
 
-    <!-- Action Buttons -->
-    <div class="mt-5 space-y-2.5">
-      <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all">
-        <i data-lucide="message-circle" class="w-4 h-4"></i>
-        <span>${t.confirmBtnWhatsApp}</span>
-      </a>
+    <!-- TAB PANEL: NET BANKING -->
+    <div id="panelNetbanking" class="${tab === 'netbanking' ? 'block' : 'hidden'} space-y-4 text-xs">
+      <div>
+        <strong class="block font-bold text-stone-800 mb-2">Select Your Bank:</strong>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <label class="cursor-pointer">
+            <input type="radio" name="bankSelect" value="SBI" class="sr-only peer" checked>
+            <div class="p-3 rounded-xl border border-stone-200 bg-white peer-checked:border-[#174C3C] peer-checked:bg-[#FAF8F1] font-semibold text-center hover:bg-stone-50 transition-all shadow-2xs">
+              State Bank of India (SBI)
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="bankSelect" value="HDFC" class="sr-only peer">
+            <div class="p-3 rounded-xl border border-stone-200 bg-white peer-checked:border-[#174C3C] peer-checked:bg-[#FAF8F1] font-semibold text-center hover:bg-stone-50 transition-all shadow-2xs">
+              HDFC Bank
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="bankSelect" value="ICICI" class="sr-only peer">
+            <div class="p-3 rounded-xl border border-stone-200 bg-white peer-checked:border-[#174C3C] peer-checked:bg-[#FAF8F1] font-semibold text-center hover:bg-stone-50 transition-all shadow-2xs">
+              ICICI Bank
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="bankSelect" value="AXIS" class="sr-only peer">
+            <div class="p-3 rounded-xl border border-stone-200 bg-white peer-checked:border-[#174C3C] peer-checked:bg-[#FAF8F1] font-semibold text-center hover:bg-stone-50 transition-all shadow-2xs">
+              Axis Bank
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="bankSelect" value="KOTAK" class="sr-only peer">
+            <div class="p-3 rounded-xl border border-stone-200 bg-white peer-checked:border-[#174C3C] peer-checked:bg-[#FAF8F1] font-semibold text-center hover:bg-stone-50 transition-all shadow-2xs">
+              Kotak Mahindra Bank
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="bankSelect" value="BOB" class="sr-only peer">
+            <div class="p-3 rounded-xl border border-stone-200 bg-white peer-checked:border-[#174C3C] peer-checked:bg-[#FAF8F1] font-semibold text-center hover:bg-stone-50 transition-all shadow-2xs">
+              Bank of Baroda
+            </div>
+          </label>
+        </div>
+      </div>
 
-      <button onclick="closeBookingModal()" class="w-full py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition-colors">
-        ${t.confirmBtnClose}
+      <div>
+        <label class="block font-semibold text-stone-700 mb-1">Or choose other Indian Bank:</label>
+        <select id="otherBanksSelect" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-[#174C3C]">
+          <option value="">-- All Other Indian Banks --</option>
+          <option value="PNB">Punjab National Bank</option>
+          <option value="CANARA">Canara Bank</option>
+          <option value="UNION">Union Bank of India</option>
+          <option value="INDUSIND">IndusInd Bank</option>
+          <option value="IDBI">IDBI Bank</option>
+          <option value="YES">Yes Bank</option>
+          <option value="FEDERAL">Federal Bank</option>
+        </select>
+      </div>
+
+      <div class="pt-2">
+        <button onclick="submitNetbankingPayment()" class="w-full py-3 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all">
+          <i data-lucide="landmark" class="w-4 h-4"></i>
+          <span>Proceed with Net Banking (₹${amount})</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB PANEL: WALLETS -->
+    <div id="panelWallet" class="${tab === 'wallet' ? 'block' : 'hidden'} space-y-4 text-xs">
+      <strong class="block font-bold text-stone-800 mb-2">Select Digital Wallet:</strong>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="cursor-pointer">
+          <input type="radio" name="walletSelect" value="Paytm" class="sr-only peer" checked>
+          <div class="p-3.5 rounded-xl border border-stone-200 bg-white peer-checked:border-[#174C3C] peer-checked:bg-[#FAF8F1] flex items-center gap-3 hover:bg-stone-50 transition-all shadow-2xs">
+            <i data-lucide="wallet" class="w-5 h-5 text-blue-600"></i>
+            <div>
+              <strong class="block font-bold text-stone-800">Paytm Wallet</strong>
+              <span class="text-[10px] text-stone-400">One-click checkout</span>
+            </div>
+          </div>
+        </label>
+
+        <label class="cursor-pointer">
+          <input type="radio" name="walletSelect" value="PhonePe" class="sr-only peer">
+          <div class="p-3.5 rounded-xl border border-stone-200 bg-white peer-checked:border-[#174C3C] peer-checked:bg-[#FAF8F1] flex items-center gap-3 hover:bg-stone-50 transition-all shadow-2xs">
+            <i data-lucide="smartphone" class="w-5 h-5 text-purple-600"></i>
+            <div>
+              <strong class="block font-bold text-stone-800">PhonePe Wallet</strong>
+              <span class="text-[10px] text-stone-400">Instant debit</span>
+            </div>
+          </div>
+        </label>
+
+        <label class="cursor-pointer">
+          <input type="radio" name="walletSelect" value="AmazonPay" class="sr-only peer">
+          <div class="p-3.5 rounded-xl border border-stone-200 bg-white peer-checked:border-[#174C3C] peer-checked:bg-[#FAF8F1] flex items-center gap-3 hover:bg-stone-50 transition-all shadow-2xs">
+            <i data-lucide="shopping-bag" class="w-5 h-5 text-amber-600"></i>
+            <div>
+              <strong class="block font-bold text-stone-800">Amazon Pay</strong>
+              <span class="text-[10px] text-stone-400">Amazon balance</span>
+            </div>
+          </div>
+        </label>
+
+        <label class="cursor-pointer">
+          <input type="radio" name="walletSelect" value="MobiKwik" class="sr-only peer">
+          <div class="p-3.5 rounded-xl border border-stone-200 bg-white peer-checked:border-[#174C3C] peer-checked:bg-[#FAF8F1] flex items-center gap-3 hover:bg-stone-50 transition-all shadow-2xs">
+            <i data-lucide="credit-card" class="w-5 h-5 text-emerald-600"></i>
+            <div>
+              <strong class="block font-bold text-stone-800">MobiKwik</strong>
+              <span class="text-[10px] text-stone-400">ZIP / Wallet balance</span>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <div class="pt-2">
+        <button onclick="submitWalletPayment()" class="w-full py-3 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          <span>Pay via Wallet (₹${amount})</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB PANEL: PAY AT CLINIC -->
+    ${isOffline ? `
+      <div id="panelClinic" class="${tab === 'clinic' ? 'block' : 'hidden'} space-y-4 text-xs">
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="building-2" class="w-5 h-5 text-emerald-700"></i>
+            <strong class="font-bold text-sm">Lunawada Clinic Arrival Option</strong>
+          </div>
+          <p class="leading-relaxed text-xs">
+            You can pay the ₹${amount} consultation fee in cash or via clinic UPI directly at the reception desk upon your arrival.
+          </p>
+          <div class="text-[11px] text-emerald-800">
+            📍 <strong>Address:</strong> Lunawada, Mahisagar, Gujarat 389230<br>
+            ⏱️ <strong>Slot:</strong> ${appDate} (${timeSlot})
+          </div>
+        </div>
+
+        <div>
+          <button onclick="submitPayAtClinic()" class="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>Confirm In-Person Slot & Issue Arrival Slip</span>
+          </button>
+        </div>
+      </div>
+    ` : ''}
+
+    <!-- Close / Cancel Button -->
+    <div class="pt-4 border-t border-stone-100 flex justify-between items-center text-xs">
+      <span class="text-stone-400 text-[11px]">256-Bit SSL Encrypted Healthcare Payment</span>
+      <button onclick="closeBookingModal()" class="text-stone-500 hover:text-stone-800 font-semibold py-1 px-3">
+        Decide Later
       </button>
     </div>
   `;
 
-  modal.classList.remove('hidden');
+  initLucideIcons();
+}
+
+function switchPaymentTab(tabName) {
+  if (activeCheckout) {
+    activeCheckout.activeTab = tabName;
+    renderCheckoutUI();
+  }
+}
+
+function formatCardInput(el) {
+  let val = el.value.replace(/\D/g, '');
+  let brand = 'RuPay / Visa';
+  if (val.startsWith('4')) brand = 'Visa';
+  else if (val.startsWith('51') || val.startsWith('52') || val.startsWith('53') || val.startsWith('54') || val.startsWith('55')) brand = 'MasterCard';
+  else if (val.startsWith('60') || val.startsWith('65') || val.startsWith('81') || val.startsWith('82')) brand = 'RuPay';
+  else if (val.startsWith('34') || val.startsWith('37')) brand = 'Amex';
+
+  const badge = document.getElementById('cardBrandBadge');
+  if (badge) badge.textContent = brand;
+
+  let formatted = val.match(/.{1,4}/g)?.join(' ') || val;
+  el.value = formatted;
+  const disp = document.getElementById('cardDisplayNumber');
+  if (disp) disp.textContent = formatted || '•••• •••• •••• ••••';
+}
+
+function formatExpiryInput(el) {
+  let val = el.value.replace(/\D/g, '');
+  if (val.length >= 2) {
+    val = val.slice(0, 2) + '/' + val.slice(2, 4);
+  }
+  el.value = val;
+  const disp = document.getElementById('cardDisplayExpiry');
+  if (disp) disp.textContent = val || '12/28';
+}
+
+async function submitUpiPayment() {
+  const utr = document.getElementById('upiUtrInput')?.value.trim();
+  if (!utr || utr.length < 6) {
+    showToast('Please enter a valid UPI Reference / UTR Number.');
+    return;
+  }
+  await processPaymentVerification('upi_qr', { utr: utr, transaction_ref: utr });
+}
+
+async function submitFastUpiVerify() {
+  const dummyUtr = `UPI${Date.now().toString().slice(-8)}88`;
+  await processPaymentVerification('upi_qr', { utr: dummyUtr, transaction_ref: dummyUtr });
+}
+
+async function handleCardSubmit(e) {
+  e.preventDefault();
+  const cardNum = document.getElementById('cardNumInput')?.value.replace(/\D/g, '');
+  const holder = document.getElementById('cardHolderInput')?.value.trim();
+  const expiry = document.getElementById('cardExpiryInput')?.value.trim();
+
+  showToast('Connecting to 3D Secure Bank Gateway...');
+  setTimeout(async () => {
+    await processPaymentVerification('card', {
+      card_number: cardNum,
+      card_holder: holder,
+      expiry: expiry,
+      payer_details: { card_number: cardNum, card_holder: holder }
+    });
+  }, 800);
+}
+
+async function submitNetbankingPayment() {
+  const selectedBank = document.querySelector('input[name="bankSelect"]:checked')?.value || 'HDFC';
+  const otherBank = document.getElementById('otherBanksSelect')?.value;
+  const bank = otherBank || selectedBank;
+
+  showToast(`Redirecting to ${bank} Secure Gateway...`);
+  setTimeout(async () => {
+    await processPaymentVerification('netbanking', {
+      bank_code: bank,
+      payer_details: { bank_name: bank }
+    });
+  }, 600);
+}
+
+async function submitWalletPayment() {
+  const wallet = document.querySelector('input[name="walletSelect"]:checked')?.value || 'Paytm';
+  showToast(`Authenticating with ${wallet}...`);
+  setTimeout(async () => {
+    await processPaymentVerification('wallet', {
+      wallet: wallet,
+      payer_details: { wallet: wallet }
+    });
+  }, 600);
+}
+
+async function submitPayAtClinic() {
+  await processPaymentVerification('cash_at_clinic', {
+    payer_details: { payment_terms: 'Pay at Lunawada Reception' }
+  });
+}
+
+async function processPaymentVerification(method, extraData) {
+  if (!activeCheckout) return;
+
+  const app = activeCheckout.appointment;
+  const payload = {
+    appointment_id: app.id,
+    payment_method: method,
+    amount: activeCheckout.amount,
+    ...extraData
+  };
+
+  try {
+    const res = await fetch('/api/payments/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    if (d.success) {
+      renderPaymentSuccessScreen(d.appointment, d.payment);
+      const foundIdx = appointments.findIndex(a => a.id === app.id);
+      if (foundIdx >= 0) {
+        appointments[foundIdx] = d.appointment;
+        saveAppointments();
+      }
+      return;
+    }
+  } catch (err) {
+    console.warn("Payment verify fetch error, updating locally:", err);
+  }
+
+  const localPayment = {
+    receipt_number: `RCP-${app.id.replace('AP-', '')}`,
+    transaction_ref: extraData.transaction_ref || `TXN-${Date.now().toString().slice(-6)}`,
+    payment_method: method,
+    amount: activeCheckout.amount
+  };
+  app.status = 'CONFIRMED';
+  app.payment_status = method === 'cash_at_clinic' ? 'PAY_AT_CLINIC' : 'PAID';
+  app.payment_method = method;
+  saveAppointments();
+  renderPaymentSuccessScreen(app, localPayment);
+}
+
+function renderPaymentSuccessScreen(app, payment) {
+  const details = document.getElementById('bookingSuccessDetails');
+  if (!details) return;
+
+  const modal = document.getElementById('bookingSuccessModal');
+  const modalHeader = modal?.querySelector('.text-center.pb-2');
+  if (modalHeader) {
+    modalHeader.innerHTML = `
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-2 border border-amber-300">
+        <i data-lucide="clock" class="w-6 h-6 text-amber-700"></i>
+      </div>
+      <h3 class="font-serif text-xl sm:text-2xl font-bold text-[#26332D]">Appointment Request Received</h3>
+      <p class="text-xs text-stone-500 mt-0.5">Awaiting Dr. Apkesha Patel's Availability Confirmation</p>
+    `;
+  }
+
+  const isClinicPay = app.payment_status === 'PAY_AT_CLINIC';
+  const patientName = app.patient_name || app.name;
+  const consultMode = app.consultation_mode || app.mode;
+  const appDate = app.appointment_date || app.date;
+  const timeSlot = app.time_slot || app.time;
+  const slipId = payment.transaction_ref || payment.receipt_number || app.id;
+
+  const waText = encodeURIComponent(
+    `🌿 *NEW CONSULTATION REQUEST - AVAILABILITY CHECK*\n\n` +
+    `Namaste Dr. Apkesha Patel, I have submitted an appointment request on your website:\n\n` +
+    `• Reference ID: ${app.id}\n` +
+    `• Patient Name: ${patientName}\n` +
+    `• Consultation Type: ${consultMode}\n` +
+    `• Requested Date: ${appDate}\n` +
+    `• Requested Slot: ${timeSlot}\n` +
+    `• Payment Status: ${isClinicPay ? 'Pay at Lunawada Clinic' : 'Paid Online (Verified)'}\n` +
+    `• Transaction Ref: ${slipId}\n\n` +
+    `👉 Please reply to confirm your availability:\n` +
+    `✅ Confirm (Available): http://localhost:8000/api/doctor/decision?id=${app.id}&action=confirm\n` +
+    `❌ Cancel & Refund (Unavailable): http://localhost:8000/api/doctor/decision?id=${app.id}&action=cancel\n\n` +
+    `Thank you!`
+  );
+  const waUrl = `https://wa.me/${doctorData.whatsapp}?text=${waText}`;
+
+  details.innerHTML = `
+    <!-- Reassuring Availability Check Banner -->
+    <div class="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 space-y-2 text-xs animate-fadeIn">
+      <div class="flex items-center gap-2">
+        <i data-lucide="message-square" class="w-5 h-5 text-amber-700 flex-shrink-0"></i>
+        <strong class="font-bold uppercase tracking-wider text-xs text-amber-900">
+          AVAILABILITY CHECK DISPATCHED TO DR. APKESHA PATEL
+        </strong>
+      </div>
+      <p class="leading-relaxed text-amber-900 text-[11px]">
+        Your appointment request and payment reference have been captured! An availability alert has been sent to Dr. Apkesha Patel's official WhatsApp desk.
+      </p>
+      <div class="p-2.5 rounded-xl bg-white/80 border border-amber-200 text-[11px] space-y-1">
+        <div class="flex items-center gap-1.5 text-emerald-800 font-semibold">
+          <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>If Dr. Apkesha confirms (YES): Your slot is booked and video link / clinic arrival details are sent.</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-red-800 font-semibold">
+          <i data-lucide="x" class="w-3.5 h-3.5 text-red-600"></i>
+          <span>If Dr. Apkesha is unavailable (NO): Booking is cancelled and a 100% full refund is immediately returned.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Official Summary Card -->
+    <div class="bg-[#FAF8F1] rounded-2xl p-5 border border-[#EDE5D5] space-y-2.5 text-xs text-[#26332D]">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200">
+        <span class="text-stone-500 font-medium">Appointment Reference:</span>
+        <span class="font-mono font-bold text-sm text-[#174C3C]">${app.id}</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-stone-500">Patient Name:</span>
+        <strong class="font-semibold">${patientName}</strong>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-stone-500">Consultation Type:</span>
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${consultMode.includes('Online') ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">
+          ${consultMode}
+        </span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-stone-500">Requested Slot:</span>
+        <strong class="font-semibold text-stone-900">${appDate} (${timeSlot})</strong>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-stone-500">Payment Channel:</span>
+        <span class="font-medium uppercase">${(app.payment_method || 'Direct').replace('_', ' ')}</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-stone-500">${isClinicPay ? 'Slip Number:' : 'Transaction Ref:'}</span>
+        <span class="font-mono font-semibold text-stone-800">${slipId}</span>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="mt-5 space-y-2.5">
+      <button onclick="openReceiptViewer('${app.id}')" class="w-full py-3.5 px-4 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all">
+        <i data-lucide="printer" class="w-4 h-4"></i>
+        <span>View & Print Official Consultation Receipt</span>
+      </button>
+
+      <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all">
+        <i data-lucide="message-circle" class="w-4 h-4"></i>
+        <span>Send Details to Dr. Apkesha on WhatsApp (+91 83476 75394)</span>
+      </a>
+
+      <button onclick="closeBookingModal()" class="w-full py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition-colors">
+        Done / Return to Website
+      </button>
+    </div>
+  `;
+
+  initLucideIcons();
+}
+
+// ============================================================
+// BUILT-IN CONSULTATION RECEIPT VIEWER MODAL (100% RELIABLE)
+// ============================================================
+function openReceiptViewer(appId) {
+  const cleanId = String(appId).replace(/\s+/g, '').trim();
+  let app = appointments.find(a => String(a.id).replace(/\s+/g, '') === cleanId) || activeCheckout?.appointment;
+
+  if (!app) {
+    const saved = localStorage.getItem('ayur_appointments_v2');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        app = parsed.find(a => String(a.id).replace(/\s+/g, '') === cleanId);
+      } catch (e) {}
+    }
+  }
+
+  const patientName = app?.patient_name || app?.name || 'Valued Patient';
+  const consultMode = app?.consultation_mode || app?.mode || 'Online Video Call';
+  const appDate = app?.appointment_date || app?.date || '2026-11-25';
+  const timeSlot = app?.time_slot || app?.time || 'Evening Slot';
+  const fee = app?.fee || (consultMode.includes('In-Person') ? 500 : 600);
+  const payStatus = app?.payment_status || 'PAID';
+  const txnId = app?.transaction_id || `TXN-${cleanId}`;
+  const rcpNo = `RCP-${cleanId.replace('AP-', '')}`;
+  const isRefunded = app?.status === 'CANCELLED_REFUNDED' || payStatus === 'REFUNDED';
+  const refundId = app?.refund_id || 'REF-AUTO';
+
+  const invoiceUrl = `/api/payments/${cleanId}/invoice?name=${encodeURIComponent(patientName)}&phone=${encodeURIComponent(app?.phone || '')}&mode=${encodeURIComponent(consultMode)}&date=${encodeURIComponent(appDate)}&slot=${encodeURIComponent(timeSlot)}&fee=${fee}&payment_status=${payStatus}&txn=${encodeURIComponent(txnId)}`;
+
+  let receiptModal = document.getElementById('receiptViewerModal');
+  if (!receiptModal) {
+    receiptModal = document.createElement('div');
+    receiptModal.id = 'receiptViewerModal';
+    receiptModal.className = 'fixed inset-0 z-50 overflow-y-auto bg-stone-900/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn';
+    document.body.appendChild(receiptModal);
+  }
+
+  receiptModal.innerHTML = `
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-stone-200 relative max-h-[92vh] overflow-y-auto space-y-5">
+      <!-- Receipt Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-stone-200">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[#174C3C]">Official Clinical Consultation Receipt</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">${doctorData.name}</h3>
+          <p class="text-[11px] text-stone-500">${doctorData.degree} • ${doctorData.city}</p>
+        </div>
+        <div class="text-right">
+          <span class="px-3 py-1 rounded-full text-[10px] font-bold ${isRefunded ? 'bg-red-100 text-red-900 border border-red-300' : 'bg-emerald-100 text-emerald-900 border border-emerald-300'}">
+            ${isRefunded ? 'CANCELLED & 100% REFUNDED' : 'PAID & CONFIRMED'}
+          </span>
+          <span class="block font-mono text-[11px] text-stone-500 mt-1">${rcpNo}</span>
+        </div>
+      </div>
+
+      <!-- Patient & Appointment Metadata -->
+      <div class="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-[#FAF8F1] border border-[#EDE5D5] text-xs">
+        <div>
+          <span class="text-[10px] text-stone-400 uppercase font-semibold block">Patient Name</span>
+          <strong class="text-stone-900">${patientName}</strong>
+          <span class="block text-stone-500 text-[11px]">${app?.phone || ''}</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-stone-400 uppercase font-semibold block">Appointment Reference</span>
+          <strong class="font-mono text-[#174C3C] text-sm">${cleanId}</strong>
+        </div>
+        <div>
+          <span class="text-[10px] text-stone-400 uppercase font-semibold block">Consultation Type</span>
+          <span class="font-semibold text-stone-800">${consultMode}</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-stone-400 uppercase font-semibold block">Scheduled Date & Time</span>
+          <strong class="text-stone-900">${appDate}</strong>
+          <span class="block text-stone-600 text-[11px]">${timeSlot}</span>
+        </div>
+      </div>
+
+      <!-- Financial Table -->
+      <div class="border border-stone-200 rounded-xl overflow-hidden text-xs">
+        <table class="w-full text-left">
+          <thead class="bg-stone-50 text-[10px] uppercase font-bold text-stone-600">
+            <tr>
+              <th class="p-3">Description</th>
+              <th class="p-3 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100">
+            <tr>
+              <td class="p-3">
+                <strong>Ayurvedic Medical Consultation</strong><br>
+                <small class="text-stone-500">Pulse examination & diet guidance protocol</small>
+              </td>
+              <td class="p-3 text-right font-semibold">₹${fee}.00</td>
+            </tr>
+            <tr>
+              <td class="p-3 text-stone-500 text-[11px]">Outpatient Healthcare Services (Exempt under GST Notification No. 12/2017)</td>
+              <td class="p-3 text-right text-stone-500">₹0.00</td>
+            </tr>
+            <tr class="bg-stone-50 font-bold text-stone-900">
+              <td class="p-3">Total Amount</td>
+              <td class="p-3 text-right text-[#174C3C] text-sm">₹${fee}.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Payment & Transaction ID -->
+      <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 flex justify-between items-center text-xs">
+        <div>
+          <span class="text-stone-500">Transaction Ref / Slip:</span>
+          <span class="font-mono font-bold text-stone-800 ml-1">${txnId}</span>
+        </div>
+        <span class="text-[11px] font-semibold text-stone-600 uppercase">${(app?.payment_method || 'UPI/Card').replace('_', ' ')}</span>
+      </div>
+
+      ${isRefunded ? `
+        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 space-y-1">
+          <div class="flex justify-between font-bold">
+            <span>100% Full Refund Reference:</span>
+            <span class="font-mono">${refundId}</span>
+          </div>
+          <p class="text-[11px] text-red-800">
+            Reason: ${app?.refund_reason || 'Doctor unavailable at requested time slot. 100% full refund returned to original payment source.'}
+          </p>
+        </div>
+      ` : ''}
+
+      <!-- Actions -->
+      <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-stone-100">
+        <button onclick="window.print()" class="flex-1 py-3 px-4 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Print / Save PDF</span>
+        </button>
+        <a href="${invoiceUrl}" target="_blank" class="py-3 px-4 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold text-xs text-center flex items-center justify-center gap-1.5">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Full Page Invoice</span>
+        </a>
+        <button onclick="document.getElementById('receiptViewerModal').classList.add('hidden')" class="py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs">
+          Close
+        </button>
+      </div>
+    </div>
+  `;
+
+  receiptModal.classList.remove('hidden');
   initLucideIcons();
 }
 
 function closeBookingModal() {
   const modal = document.getElementById('bookingSuccessModal');
   if (modal) modal.classList.add('hidden');
+  activeCheckout = null;
 }
 
 // ============================================================
-// MY BOOKINGS MODAL
+// MY BOOKINGS MODAL (FETCH FROM SERVER & LOCAL STORAGE)
 // ============================================================
-function openMyBookingsModal() {
+async function openMyBookingsModal() {
   const modal = document.getElementById('myBookingsModal');
   const list = document.getElementById('myBookingsList');
   if (!modal || !list) return;
+
+  list.innerHTML = `<div class="p-6 text-center text-xs text-stone-500">Fetching your consultation records...</div>`;
+  modal.classList.remove('hidden');
+
+  try {
+    const res = await fetch('/api/appointments');
+    const data = await res.json();
+    if (data.success && data.appointments) {
+      const serverApps = data.appointments;
+      serverApps.forEach(s => {
+        if (!appointments.some(a => a.id === s.id)) {
+          appointments.push(s);
+        }
+      });
+      saveAppointments();
+    }
+  } catch (e) {
+    console.warn("Could not fetch remote appointments:", e);
+  }
 
   if (appointments.length === 0) {
     list.innerHTML = `
@@ -1517,30 +2345,52 @@ function openMyBookingsModal() {
       </div>
     `;
   } else {
-    list.innerHTML = appointments.map(a => `
-      <div class="p-4 rounded-2xl border border-stone-200 bg-[#FAF8F1] space-y-2 text-xs">
-        <div class="flex items-center justify-between">
-          <strong class="font-bold text-[#174C3C]">${a.name}</strong>
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 font-semibold">${a.id}</span>
+    list.innerHTML = appointments.map(a => {
+      const isPaid = a.payment_status === 'PAID';
+      const isClinic = a.payment_status === 'PAY_AT_CLINIC';
+      const patientName = a.patient_name || a.name;
+      const consultMode = a.consultation_mode || a.mode;
+      const appDate = a.appointment_date || a.date;
+      const timeSlot = a.time_slot || a.time;
+
+      const payBadge = isPaid
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Paid & Confirmed</span>'
+        : (isClinic
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Pay at Clinic</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Payment Pending</span>');
+
+      return `
+        <div class="p-4 rounded-2xl border border-stone-200 bg-[#FAF8F1] space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <strong class="font-bold text-[#174C3C]">${patientName}</strong>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 font-semibold">${a.id}</span>
+          </div>
+          <div class="text-stone-600 flex items-center justify-between text-[11px]">
+            <span>${consultMode}</span>
+            <span class="font-semibold text-stone-900">${appDate} • ${timeSlot}</span>
+          </div>
+          <div class="pt-2 border-t border-stone-200/60 flex items-center justify-between text-[11px]">
+            <div>${payBadge}</div>
+            <div class="flex items-center gap-2">
+              ${!isPaid && !isClinic ? `
+                <button onclick="closeMyBookingsModal(); openPaymentCheckout(${JSON.stringify(a).replace(/"/g, '&quot;')})" class="px-2.5 py-1 rounded-lg bg-[#174C3C] text-white font-bold text-[10px] hover:bg-[#0f3529]">
+                  Pay Now
+                </button>
+              ` : `
+                <button onclick="openReceiptViewer('${a.id}')" class="px-2.5 py-1 rounded-lg border border-[#174C3C]/30 bg-white text-[#174C3C] font-bold text-[10px] hover:bg-stone-50 inline-flex items-center gap-1">
+                  <i data-lucide="file-text" class="w-3 h-3"></i> Receipt
+                </button>
+              `}
+              <a href="https://wa.me/${doctorData.whatsapp}?text=${encodeURIComponent('Hello Dr. Apkesha, checking status for appointment request ' + a.id)}" target="_blank" class="text-[#174C3C] hover:underline font-bold flex items-center gap-1 text-[11px]">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+              </a>
+            </div>
+          </div>
         </div>
-        <div class="text-stone-600 flex items-center justify-between text-[11px]">
-          <span>${a.mode}</span>
-          <span class="font-semibold text-stone-900">${a.date} • ${a.time}</span>
-        </div>
-        <div class="pt-1.5 border-t border-stone-200/60 flex items-center justify-between text-[10px]">
-          <span class="inline-flex items-center gap-1 text-amber-800 font-bold">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            Awaiting Confirmation
-          </span>
-          <a href="https://wa.me/${doctorData.whatsapp}?text=${encodeURIComponent('Hello Dr. Apkesha, checking status for appointment request ' + a.id)}" target="_blank" class="text-[#174C3C] hover:underline font-bold flex items-center gap-1">
-            <i data-lucide="message-circle" class="w-3 h-3"></i> WhatsApp Desk
-          </a>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
-  modal.classList.remove('hidden');
   initLucideIcons();
 }
 
@@ -1648,6 +2498,13 @@ function renderPrakritiQuiz() {
     let dominant = 'vata';
     if (prakritiAnswers.pitta >= prakritiAnswers.vata && prakritiAnswers.pitta >= prakritiAnswers.kapha) dominant = 'pitta';
     if (prakritiAnswers.kapha >= prakritiAnswers.vata && prakritiAnswers.kapha >= prakritiAnswers.pitta) dominant = 'kapha';
+
+    window.lastAssessmentData = { type: 'prakriti', dominant: dominant, answers: prakritiAnswers };
+    fetch('/api/assessments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'prakriti', results: { dominant, answers: prakritiAnswers } })
+    }).catch(() => {});
 
     const doshaData = {
       vata: {

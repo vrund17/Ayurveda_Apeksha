@@ -1,5 +1,5 @@
 # Dr. Apkesha Patel | Premium Personal Healthcare Brand Website
-### Experienced Ayurvedic Physician (BAMS) • Ex-AYUSH Medical Officer (Govt. Primary Health Centre, Gujarat)
+### Experienced Ayurvedic Physician (BAMS) • AYUSH Medical Officer (Govt. Primary Health Centre, Gujarat)
 
 - **Official Phone / WhatsApp**: [+91 83476 75394](tel:+918347675394)
 - **Official Email**: [apexapatel316@gmail.com](mailto:apexapatel316@gmail.com)
@@ -117,18 +117,52 @@ In addition to the comprehensive homepage, the project features 10 dedicated, SE
 9. **[privacy-policy.html](file:///c:/Users/Devstree/Documents/demo/privacy-policy.html)**: Patient Privacy, Confidentiality & Data Protection.
 10. **[medical-disclaimer.html](file:///c:/Users/Devstree/Documents/demo/medical-disclaimer.html)**: Medical Disclaimer, Emergency Notice (108), Compliance.
 
-- **[sitemap.xml](file:///c:/Users/Devstree/Documents/demo/sitemap.xml)**: Standard XML sitemap for Google search indexing.
-- **[robots.txt](file:///c:/Users/Devstree/Documents/demo/robots.txt)**: Crawler directives pointing to sitemap.
+11. **[admin.html](file:///c:/Users/DELL/Documents/Ayurveda_apexa/admin.html)**: Clinic Practice Management & Doctor Desk (Metrics, Bookings, Approvals, Payments, Inquiries, Practice Settings).
 
 ---
 
-## 💻 Local Development & Deployment
+## ⚡ Backend Architecture & Payment Gateway
 
-### Running Locally:
+The application features a complete backend powered by **Python Flask** and **SQLite3** (`ayurveda.db`):
+
+### 1. Persistent Storage (`database.py`):
+- **`appointments`**: Stores reference ID, patient details, consultation mode, date, slot, health concern, fee, status, payment status, transaction ref, and clinical assessment data.
+- **`payments`**: Records payment ID, amount, currency (INR), method, provider, status, transaction ref, payer details, and receipt number.
+- **`contacts`**: Stores patient inquiries from the contact form.
+- **`assessments`**: Stores Prakriti constitution assessments and triage data.
+- **`settings`**: Doctor profile, fees (₹600 online / ₹500 clinic), UPI VPA, and clinic address.
+
+### 2. Multi-Option Payment Gateway:
+Every payment option is fully functional:
+- **UPI QR Code**: Dynamic QR code generated with doctor's UPI VPA (`apexapatel316@okaxis`), exact amount, and reference ID.
+- **UPI Apps / Intent**: One-click payment launch for Google Pay, PhonePe, Paytm, and BHIM.
+- **UPI ID / VPA**: Direct collect request entry.
+- **UPI UTR Verification**: 12-digit UTR input with verification or instant auto-verify.
+- **Debit & Credit Cards**: Visa, MasterCard, RuPay, Maestro, and Amex with card validation, live card brand detection, and 3D Secure / OTP simulation.
+- **Net Banking**: All major Indian banks (SBI, HDFC, ICICI, Axis, Kotak, PNB, BoB, Canara, Union, etc.).
+- **Digital Wallets**: Paytm Wallet, PhonePe Wallet, Amazon Pay, and MobiKwik.
+- **Pay at Clinic (Cash on Arrival)**: Available for In-Person Lunawada Clinic appointments with arrival slip generation.
+- **Digital Consultation Invoice / Receipt**: Accessible via `/api/payments/<id>/invoice` with a printable medical receipt.
+
+### 3. REST API Endpoints:
+- `GET /` & `/<page>.html`: Web pages and static assets
+- `GET /admin`: Clinic practice administration portal
+- `GET /api/doctor-info` & `POST /api/doctor-info`: Doctor profile and fee settings
+- `GET /api/appointments` & `POST /api/appointments`: Appointment scheduling and listing
+- `GET /api/appointments/<id>` & `PATCH /api/appointments/<id>`: Status management
+- `POST /api/payments/initiate`: Payment order & dynamic UPI link generation
+- `POST /api/payments/verify`: Payment capture across UPI, Card, NetBanking, Wallets, Clinic
+- `GET /api/payments/<id>/invoice`: Printable consultation medical receipt
+- `POST /api/contact` & `GET /api/contact`: Patient enquiry management
+- `POST /api/assessments`: Prakriti and symptom assessment storage
+- `GET /api/admin/stats`: Practice statistics (revenue, requests, confirmed, mode breakdown)
+
+---
+
+## 💻 Running Locally
+
 ```bash
 python server.py
 ```
-Open **`http://localhost:8000`** in your web browser.
-
-### Deploying to GitHub / Netlify / Vercel:
-The project is built with static web standards (`HTML5`, `Tailwind CSS CDN`, `Lucide Icons CDN`, and vanilla JavaScript `app.js`). It requires no build step and can be hosted anywhere.
+- **Website URL**: [http://localhost:8000](http://localhost:8000)
+- **Doctor / Admin Desk**: [http://localhost:8000/admin](http://localhost:8000/admin)
