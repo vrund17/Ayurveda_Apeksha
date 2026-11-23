@@ -1020,14 +1020,20 @@ def api_admin_stats():
 PORT = int(os.environ.get("PORT", 8000))
 
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8000))
     print("=" * 65)
-    print("🌿 Dr. Apkesha Patel | Ayurvedic Healthcare Backend Server")
-    print(f"👉 Local URL: http://localhost:{PORT}")
-    print(f"👉 Admin Portal: http://localhost:{PORT}/admin")
+    print("🌿 Dr. Apkesha Patel | Ayurvedic Healthcare Server")
+    print(f"👉 Local URL: http://localhost:{port}")
+    print(f"👉 Admin Portal: http://localhost:{port}/admin")
     print("Doctor: Dr. Apkesha Patel (BAMS, AYUSH Medical Officer)")
     print("Practice: Online OPD & Lunawada Clinic, Mahisagar, Gujarat")
     print("Payment Gateway: Active (UPI QR, Intent, Cards, NetBanking, Wallets, Clinic)")
     print("Press Ctrl+C to stop the server")
     print("=" * 65)
 
-    app.run(host="0.0.0.0", port=PORT, debug=False)
+    try:
+        from waitress import serve
+        print(f"⚡ Running with Waitress Production WSGI Server on port {port}...")
+        serve(app, host="0.0.0.0", port=port, threads=6)
+    except ImportError:
+        app.run(host="0.0.0.0", port=port, debug=False)
