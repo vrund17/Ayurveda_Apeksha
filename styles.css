@@ -363,6 +363,24 @@ button, a, input, select, textarea {
   }
 }
 
+/* Navigation 'Book Consultation' Primary Action Button */
+.btn-book-nav {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0.625rem 1.4rem !important; /* ~22px horizontal breathing room */
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  border-radius: 0.75rem !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 640px) {
+  .btn-book-nav {
+    padding: 0.65rem 1.6rem !important; /* ~26px horizontal room on sm/md/lg */
+  }
+}
+
 /* Modal responsive containment */
 .modal-responsive {
   max-height: calc(100vh - 2rem);
