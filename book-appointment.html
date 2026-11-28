@@ -32,6 +32,7 @@
     }
   </script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-luxury-mesh text-charcoal antialiased selection:bg-forest selection:text-ivory">
@@ -306,8 +307,12 @@
             </div>
 
             <div>
-              <label for="patientNotes" class="block text-xs text-stone-700 font-semibold mb-1" data-i18n="lblReason">Brief Reason for Consultation (Optional)</label>
-              <textarea id="patientNotes" name="patientNotes" rows="3" placeholder="Describe symptoms or how long you have experienced this issue..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-ivory text-sm focus:ring-2 focus:ring-forest focus:outline-none"></textarea>
+              <div class="flex items-center justify-between mb-1">
+                <label for="patientNotes" class="block text-xs text-stone-700 font-semibold" data-i18n="lblReason">Brief Reason for Consultation <span class="text-red-600 font-bold">*</span></label>
+                <span id="reasonCharCount" class="text-[10px] text-stone-400 font-mono">0 / 1000</span>
+              </div>
+              <textarea id="patientNotes" name="patientNotes" rows="3" required minlength="10" maxlength="1000" placeholder="Please describe your symptoms, condition, or health goal (minimum 10 characters)..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-ivory text-sm focus:ring-2 focus:ring-forest focus:outline-none transition-all"></textarea>
+              <p id="reasonErrorMsg" class="hidden text-[11px] text-red-600 font-medium mt-1"></p>
             </div>
           </div>
 
@@ -327,9 +332,9 @@
               <span id="bookingModeFee" class="text-forest font-bold text-base">₹600</span>
             </div>
 
-            <button type="submit" class="w-full sm:w-auto py-3.5 px-8 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-bold text-sm shadow-md hover:shadow-xl transition-all flex items-center justify-center gap-2">
-              <i data-lucide="calendar-check" class="w-4 h-4 text-gold"></i>
-              <span data-i18n="btnSubmitRequest">Submit Appointment Request</span>
+            <button type="submit" id="btnSubmitBooking" class="w-full sm:w-auto py-3.5 px-8 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-bold text-sm shadow-md hover:shadow-xl transition-all flex items-center justify-center gap-2">
+              <i data-lucide="lock" class="w-4 h-4 text-gold"></i>
+              <span data-i18n="btnSubmitRequest">Proceed to Secure Payment</span>
             </button>
           </div>
         </form>

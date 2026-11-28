@@ -165,8 +165,8 @@ const I18N = {
     lblPhone: "Mobile Number (WhatsApp Preferred) *",
     lblEmail: "Email Address (Optional)",
     lblLang: "Preferred Consultation Language *",
-    lblReason: "Brief Reason for Consultation (Optional)",
-    btnSubmitRequest: "Submit Appointment Request",
+    lblReason: "Brief Reason for Consultation *",
+    btnSubmitRequest: "Proceed to Secure Payment",
     formNotice: "Medical Privacy Notice: Information submitted here is strictly confidential and used exclusively for your consultation schedule.",
 
     // Confirmation Modal
@@ -321,8 +321,8 @@ const I18N = {
     lblPhone: "મોબાઇલ નંબર (વોટ્સએપ વાળો) *",
     lblEmail: "ઇમેઇલ એડ્રેસ (વૈકલ્પિક)",
     lblLang: "પરામર્શ માટે પસંદગીની ભાષા *",
-    lblReason: "તકલીફ વિશે ટૂંકી વિગત (વૈકલ્પિક)",
-    btnSubmitRequest: "એપોઇન્ટમેન્ટ વિનંતી સબમિટ કરો",
+    lblReason: "કન્સલ્ટેશન માટેનું ટૂંકું કારણ *",
+    btnSubmitRequest: "સુરક્ષિત પેમેન્ટ માટે આગળ વધો",
     formNotice: "તબીબી ગોપનીયતા: તમારી માહિતી સંપૂર્ણપણે ગોપનીય રહેશે અને ફક્ત તમારા પરામર્શ માટે ઉપયોગમાં લેવાશે.",
 
     // Confirmation Modal
@@ -477,8 +477,8 @@ const I18N = {
     lblPhone: "मोबाइल नंबर (व्हाट्सएप वाला) *",
     lblEmail: "ईमेल पता (वैकल्पिक)",
     lblLang: "परामर्श की पसंदीदा भाषा *",
-    lblReason: "समस्या का संक्षिप्त विवरण (वैकल्पिक)",
-    btnSubmitRequest: "अपॉइंटमेंट अनुरोध सबमिट करें",
+    lblReason: "परामर्श का संक्षिप्त कारण *",
+    btnSubmitRequest: "सुरक्षित भुगतान के लिए आगे बढ़ें",
     formNotice: "चिकित्सीय गोपनीयता: आपकी दी गई जानकारी पूर्णतः गोपनीय रखी जाती है और केवल परामर्श हेतु प्रयुक्त होती है।",
 
     // Confirmation Modal
@@ -1401,6 +1401,24 @@ function setupEventListeners() {
     form.addEventListener('submit', handleAppointmentSubmit);
   }
 
+  // Mandatory Reason character counter & real-time validation
+  const notesEl = document.getElementById('patientNotes');
+  const countEl = document.getElementById('reasonCharCount');
+  const errorMsgEl = document.getElementById('reasonErrorMsg');
+  if (notesEl && !notesEl.dataset.bound) {
+    notesEl.dataset.bound = 'true';
+    notesEl.addEventListener('input', () => {
+      const len = notesEl.value.trim().length;
+      if (countEl) countEl.textContent = `${len} / 1000`;
+      if (len >= 10) {
+        if (countEl) countEl.className = "text-[10px] text-emerald-600 font-mono font-bold";
+        if (errorMsgEl) errorMsgEl.classList.add('hidden');
+      } else {
+        if (countEl) countEl.className = "text-[10px] text-stone-400 font-mono";
+      }
+    });
+  }
+
   // Contact Form submission (on contact.html)
   const contactForm = document.getElementById('contactForm');
   if (contactForm && !contactForm.dataset.bound) {
@@ -1479,8 +1497,28 @@ function handleAppointmentSubmit(e) {
     return;
   }
 
+  // MANDATORY: Brief Reason for Consultation validation (Minimum 10 characters)
+  const errorMsgEl = document.getElementById('reasonErrorMsg');
+  if (!patientNotes || patientNotes.length < 10) {
+    const errorText = currentLang === 'gu'
+      ? 'કન્સલ્ટેશન માટેનું ટૂંકું કારણ ફરજિયાત છે (ઓછામાં ઓછા ૧૦ અક્ષરો દાખલ કરો).'
+      : (currentLang === 'hi'
+        ? 'परामर्श का संक्षिप्त कारण अनिवार्य है (कम से कम १० अक्षर दर्ज करें)।'
+        : 'Brief Reason for Consultation is mandatory (minimum 10 characters required).');
+
+    if (errorMsgEl) {
+      errorMsgEl.textContent = errorText;
+      errorMsgEl.classList.remove('hidden');
+    }
+    showToast(errorText);
+    document.getElementById('patientNotes')?.focus();
+    return;
+  } else if (errorMsgEl) {
+    errorMsgEl.classList.add('hidden');
+  }
+
   const isOnline = consultMode === 'online';
-  const fee = isOnline ? doctorData.onlineFee : doctorData.inClinicFee;
+  const fee = isOnline ? 600.0 : 500.0;
 
   // Submit appointment to backend API
   const payload = {
@@ -1493,35 +1531,31 @@ function handleAppointmentSubmit(e) {
     time_slot: timeSlot,
     health_concern: healthConcern,
     notes: patientNotes,
+    reason_for_consultation: patientNotes,
     fee: fee,
     assessment_data: window.lastAssessmentData || null
   };
+
+  const submitBtn = document.getElementById('btnSubmitBooking');
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `<span class="inline-block animate-spin mr-2">⏳</span> Reserving Slot...`;
+  }
 
   fetch('/api/appointments', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   })
-  .then(res => res.json())
-  .then(data => {
-    let createdApp = (data.success && data.appointment) ? data.appointment : null;
-    if (!createdApp) {
-      createdApp = {
-        id: `AP-${Date.now().toString().slice(-6)}`,
-        patient_name: patientName,
-        phone: patientPhone,
-        email: patientEmail,
-        language: patientLang,
-        consultation_mode: isOnline ? 'Online Video Call' : 'In-Person (Lunawada)',
-        appointment_date: appointmentDate,
-        time_slot: timeSlot,
-        health_concern: healthConcern,
-        notes: patientNotes,
-        fee: fee,
-        status: 'PENDING',
-        payment_status: 'PENDING'
-      };
+  .then(async res => {
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Booking error. The selected slot may already be reserved.');
     }
+    return data;
+  })
+  .then(data => {
+    let createdApp = data.appointment;
     appointments.unshift(createdApp);
     saveAppointments();
 
@@ -1530,37 +1564,115 @@ function handleAppointmentSubmit(e) {
     updateTimeSlotsUI();
     updateBookingFeeLabel();
 
-    // Proceed directly to payment checkout to confirm the slot
-    openPaymentCheckout(createdApp);
+    // Reset button
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4 text-gold"></i> <span data-i18n="btnSubmitRequest">Proceed to Secure Payment</span>`;
+      initLucideIcons();
+    }
+
+    // Launch authentic Razorpay Checkout directly
+    launchRazorpayForAppointment(createdApp);
   })
   .catch(err => {
-    console.warn("Backend submit error, using local fallback:", err);
-    const refId = `AP-${Date.now().toString().slice(-6)}`;
-    const fallbackApp = {
-      id: refId,
-      patient_name: patientName,
-      phone: patientPhone,
-      email: patientEmail,
-      language: patientLang,
-      consultation_mode: isOnline ? 'Online Video Call' : 'In-Person (Lunawada)',
-      appointment_date: appointmentDate,
-      time_slot: timeSlot,
-      health_concern: healthConcern,
-      notes: patientNotes,
-      fee: fee,
-      status: 'PENDING',
-      payment_status: 'PENDING'
-    };
-    appointments.unshift(fallbackApp);
-    saveAppointments();
-
-    e.target.reset();
-    initDateInput();
-    updateTimeSlotsUI();
-    updateBookingFeeLabel();
-
-    openPaymentCheckout(fallbackApp);
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4 text-gold"></i> <span data-i18n="btnSubmitRequest">Proceed to Secure Payment</span>`;
+      initLucideIcons();
+    }
+    showToast(err.message || 'Could not initiate booking. Please choose another slot.');
   });
+}
+
+async function launchRazorpayForAppointment(appData) {
+  showToast('Connecting to Razorpay Secure Gateway...');
+
+  try {
+    const orderRes = await fetch('/api/payments/razorpay/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ appointment_id: appData.id })
+    });
+    const orderData = await orderRes.json();
+    if (!orderData.success) {
+      showToast(orderData.error || 'Failed to initialize payment gateway.');
+      openPaymentCheckout(appData);
+      return;
+    }
+
+    if (typeof Razorpay === 'undefined') {
+      console.warn("Razorpay script not loaded, opening multi-option checkout modal.");
+      openPaymentCheckout(appData);
+      return;
+    }
+
+    const options = {
+      key: orderData.key,
+      amount: orderData.amount,
+      currency: orderData.currency || "INR",
+      name: "Dr. Apkesha Patel",
+      description: orderData.description || `Ayurvedic Consultation (${appData.id})`,
+      order_id: orderData.order_id,
+      handler: async function (response) {
+        showToast('Verifying payment signature securely...');
+        try {
+          const verifyRes = await fetch('/api/payments/razorpay/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              appointment_id: appData.id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              payment_method: 'Razorpay Online'
+            })
+          });
+          const verifyData = await verifyRes.json();
+          if (verifyData.success) {
+            renderPaymentSuccessScreen(verifyData.appointment, {
+              transaction_ref: response.razorpay_payment_id,
+              payment_id: response.razorpay_payment_id,
+              order_id: response.razorpay_order_id,
+              payment_method: 'Razorpay Online',
+              receipt_number: `RCP-${appData.id.replace('AP-', '')}`,
+              amount: appData.fee
+            });
+            const idx = appointments.findIndex(a => a.id === appData.id);
+            if (idx >= 0) {
+              appointments[idx] = verifyData.appointment;
+              saveAppointments();
+            }
+          } else {
+            showToast(verifyData.error || 'Payment signature verification failed.');
+          }
+        } catch (err) {
+          showToast('Payment verification error. Please check My Appointments.');
+        }
+      },
+      prefill: orderData.prefill || {
+        name: appData.patient_name,
+        contact: appData.phone,
+        email: appData.email
+      },
+      theme: { color: "#174C3C" },
+      modal: {
+        ondismiss: function() {
+          showToast('Payment window dismissed. You can complete payment anytime from My Appointments.');
+          openPaymentCheckout(appData);
+        }
+      }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.on('payment.failed', function (resp) {
+      showToast(`Payment failed: ${resp.error ? resp.error.description : 'Transaction declined'}`);
+      openPaymentCheckout(appData);
+    });
+    rzp.open();
+  } catch (e) {
+    console.warn("Razorpay launcher error:", e);
+    openPaymentCheckout(appData);
+  }
 }
 
 // ============================================================
@@ -2103,107 +2215,134 @@ function renderPaymentSuccessScreen(app, payment) {
   const modalHeader = modal?.querySelector('.text-center.pb-2');
   if (modalHeader) {
     modalHeader.innerHTML = `
-      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-2 border border-emerald-300 shadow-sm">
-        <i data-lucide="check-circle" class="w-6 h-6 text-emerald-700"></i>
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-2.5 border border-emerald-300 shadow-sm">
+        <i data-lucide="check-circle" class="w-7 h-7 text-emerald-700"></i>
       </div>
-      <h3 class="font-serif text-xl sm:text-2xl font-bold text-[#26332D]">Consultation Confirmed</h3>
-      <p class="text-xs text-stone-500 mt-0.5">Your Slot is Confirmed with Dr. Apkesha Patel</p>
+      <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-emerald-100 text-emerald-800 border border-emerald-300 mb-1">Payment Successful</span>
+      <h3 class="font-serif text-2xl font-bold text-[#26332D]">Appointment Confirmed</h3>
+      <p class="text-xs text-stone-500 mt-0.5">Your clinical consultation is booked with Dr. Apkesha Patel</p>
     `;
   }
 
-  const isClinicPay = app.payment_status === 'PAY_AT_CLINIC';
-  const patientName = app.patient_name || app.name;
-  const consultMode = app.consultation_mode || app.mode;
-  const appDate = app.appointment_date || app.date;
-  const timeSlot = app.time_slot || app.time;
-  const slipId = payment.transaction_ref || payment.receipt_number || app.id;
-
-  const waText = encodeURIComponent(
-    `🌿 *CONFIRMED CONSULTATION DETAILS - DR. APKESHA PATEL*\n\n` +
-    `Namaste Dr. Apkesha Patel, I have booked and confirmed my consultation on your website:\n\n` +
-    `• Reference ID: ${app.id}\n` +
-    `• Patient Name: ${patientName}\n` +
-    `• Consultation Type: ${consultMode}\n` +
-    `• Scheduled Slot: ${appDate} (${timeSlot})\n` +
-    `• Payment Status: ${isClinicPay ? 'Pay at Clinic' : 'Paid Online (Verified)'}\n` +
-    `• Transaction Ref: ${slipId}\n\n` +
-    `Looking forward to the consultation. Dhanyavaad!`
-  );
-  const waUrl = `https://wa.me/${doctorData.whatsapp}?text=${waText}`;
+  const patientName = app.patient_name || app.name || 'Valued Patient';
+  const consultMode = app.consultation_mode || app.mode || 'Online Video Call';
+  const appDate = app.appointment_date || app.date || 'Scheduled Date';
+  const timeSlot = app.time_slot || app.time || 'Scheduled Slot';
+  const isOnline = consultMode.toLowerCase().includes('online');
+  const fee = app.fee || (isOnline ? 600.0 : 500.0);
+  const txnId = (payment && (payment.transaction_ref || payment.payment_id)) || app.transaction_id || `TXN-${app.id.replace('AP-', '')}`;
+  const payMethod = (payment && payment.payment_method) || app.payment_method || 'Razorpay Online';
+  const payDateTime = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const clinicAddress = "Lunawada Clinic, Mahisagar, Gujarat 389230";
 
   details.innerHTML = `
-    <!-- Confirmed Consultation Notice -->
-    <div class="mb-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-1.5 text-xs animate-fadeIn shadow-2xs">
+    <!-- Verified Payment Banner -->
+    <div class="mb-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-1 text-xs shadow-2xs">
       <div class="flex items-center gap-2">
-        <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 flex-shrink-0"></i>
-        <strong class="font-bold uppercase tracking-wider text-xs text-emerald-900">
-          CONSULTATION CONFIRMED & PAYMENT CAPTURED
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
+        <strong class="font-bold uppercase tracking-wider text-[11px] text-emerald-900">
+          Payment Verified • 100% Guaranteed Slot Confirmation
         </strong>
       </div>
-      <p class="leading-relaxed text-emerald-900 text-[11px]">
-        Your payment was successfully verified! Dr. Apkesha Patel’s consultation link / clinic slot is confirmed.
+      <p class="text-[11px] text-emerald-800">
+        Your payment was securely verified by the backend. A confirmation notification has been dispatched to Dr. Apkesha Patel.
       </p>
     </div>
 
-    <!-- Official Summary Card -->
-    <div class="bg-[#FAF8F1] rounded-2xl p-5 border border-[#EDE5D5] space-y-2.5 text-xs text-[#26332D]">
+    <!-- Complete Appointment & Payment Summary -->
+    <div class="bg-[#FAF8F1] rounded-2xl p-4 sm:p-5 border border-[#EDE5D5] space-y-2 text-xs text-[#26332D]">
       <div class="flex items-center justify-between pb-2 border-b border-stone-200">
-        <span class="text-stone-500 font-medium">Appointment Reference:</span>
-        <span class="font-mono font-bold text-sm text-[#174C3C]">${app.id}</span>
+        <span class="text-stone-500 font-medium">Appointment Reference ID:</span>
+        <strong class="font-mono font-bold text-sm text-[#174C3C]">${escapeHtml(app.id)}</strong>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-stone-500">Payment Transaction ID:</span>
+        <span class="font-mono font-semibold text-stone-900">${escapeHtml(txnId)}</span>
       </div>
       <div class="flex items-center justify-between">
         <span class="text-stone-500">Patient Name:</span>
-        <strong class="font-semibold">${patientName}</strong>
+        <strong class="font-semibold text-stone-900">${escapeHtml(patientName)}</strong>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-stone-500">Doctor Name:</span>
+        <strong class="font-semibold text-[#174C3C]">Dr. Apkesha Patel (BAMS, AYUSH Medical Officer)</strong>
       </div>
       <div class="flex items-center justify-between">
         <span class="text-stone-500">Consultation Type:</span>
-        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${consultMode.includes('Online') ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">
-          ${consultMode}
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isOnline ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-900 border border-emerald-300'}">
+          ${escapeHtml(consultMode)}
         </span>
       </div>
       <div class="flex items-center justify-between">
-        <span class="text-stone-500">Scheduled Slot:</span>
-        <strong class="font-semibold text-stone-900">${appDate} (${timeSlot})</strong>
+        <span class="text-stone-500">Consultation Date & Time:</span>
+        <strong class="font-semibold text-stone-900">${escapeHtml(appDate)} (${escapeHtml(timeSlot)})</strong>
       </div>
       <div class="flex items-center justify-between">
-        <span class="text-stone-500">Payment Channel:</span>
-        <span class="font-medium uppercase">${(app.payment_method || 'Direct').replace('_', ' ')}</span>
+        <span class="text-stone-500">Consultation Fee:</span>
+        <strong class="text-sm font-serif font-bold text-[#174C3C]">₹${parseFloat(fee).toFixed(2)}</strong>
       </div>
       <div class="flex items-center justify-between">
-        <span class="text-stone-500">${isClinicPay ? 'Slip Number:' : 'Transaction Ref:'}</span>
-        <span class="font-mono font-semibold text-stone-800">${slipId}</span>
-      </div>
-    </div>
+        <span class="text-stone-500">Payment Method:</span>
+        <span class="font-medium text-stone-800">${escapeHtml(payMethod)}</span>
       </div>
       <div class="flex items-center justify-between">
-        <span class="text-stone-500">Payment Channel:</span>
-        <span class="font-medium uppercase">${(app.payment_method || 'Direct').replace('_', ' ')}</span>
+        <span class="text-stone-500">Payment Date & Time:</span>
+        <span class="font-mono text-stone-700">${escapeHtml(payDateTime)}</span>
       </div>
-      <div class="flex items-center justify-between">
-        <span class="text-stone-500">${isClinicPay ? 'Slip Number:' : 'Transaction Ref:'}</span>
-        <span class="font-mono font-semibold text-stone-800">${slipId}</span>
+
+      <!-- Mode Specific Instructions -->
+      <div class="pt-2.5 mt-2.5 border-t border-stone-200 text-[11px] leading-relaxed text-stone-600">
+        ${isOnline ? `
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            🌿 <strong>Online OPD Instructions:</strong> Google Meet / WhatsApp Video Call link will be dispatched to your registered mobile number (${escapeHtml(app.phone || '')}) 15 minutes prior to your scheduled time slot.
+          </div>
+        ` : `
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            📍 <strong>Clinic Address:</strong> ${clinicAddress}<br>
+            Please arrive at the clinic 10 minutes prior to your time slot and bring previous health prescriptions.
+          </div>
+        `}
       </div>
     </div>
 
-    <!-- Action Buttons -->
-    <div class="mt-5 space-y-2.5">
-      <button onclick="openReceiptViewer('${app.id}')" class="w-full py-3.5 px-4 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all">
-        <i data-lucide="printer" class="w-4 h-4"></i>
-        <span>View & Print Official Consultation Receipt</span>
-      </button>
-
-      <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all">
-        <i data-lucide="message-circle" class="w-4 h-4"></i>
-        <span>Send Details to Dr. Apkesha on WhatsApp (+91 83476 75394)</span>
+    <!-- Required 4 Functional Action Buttons -->
+    <div class="mt-4 space-y-2 text-xs">
+      <!-- 1. Download Payment Receipt (PDF) -->
+      <a href="/api/payments/${encodeURIComponent(app.id)}/receipt.pdf" target="_blank" download="Receipt_${escapeHtml(app.id)}.pdf" class="w-full py-3.5 px-4 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all">
+        <i data-lucide="download" class="w-4 h-4 text-gold"></i>
+        <span>Download Payment Receipt (PDF)</span>
       </a>
 
-      <button onclick="closeBookingModal()" class="w-full py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition-colors">
-        Done / Return to Website
+      <!-- 2. View Appointment Details -->
+      <button onclick="viewAppointmentDetailModal('${escapeHtml(app.id)}')" class="w-full py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+        <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#174C3C]"></i>
+        <span>View Appointment Details</span>
       </button>
+
+      <!-- 3. Go to My Appointments -->
+      <button onclick="closeBookingModal(); openMyBookingsModal()" class="w-full py-2.5 px-4 rounded-xl border border-[#174C3C] text-[#174C3C] hover:bg-[#FAF8F1] font-bold text-xs flex items-center justify-center gap-2 transition-all">
+        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+        <span>Go to My Appointments</span>
+      </button>
+
+      <!-- 4. Return to Homepage -->
+      <a href="/" class="w-full py-2 px-4 rounded-xl text-stone-500 hover:text-stone-800 text-xs font-semibold text-center block transition-colors">
+        Return to Homepage
+      </a>
     </div>
   `;
 
   initLucideIcons();
+}
+
+function viewAppointmentDetailModal(appId) {
+  const cleanId = String(appId).trim();
+  const app = appointments.find(a => String(a.id).trim() === cleanId) || activeCheckout?.appointment;
+  if (!app) {
+    showToast('Appointment details loading...');
+    return;
+  }
+  openReceiptViewer(cleanId);
 }
 
 // ============================================================
@@ -2413,45 +2552,80 @@ async function openMyBookingsModal() {
     `;
   } else {
     list.innerHTML = appointments.map(a => {
-      const isPaid = a.payment_status === 'PAID';
+      const isConfirmed = a.status === 'Confirmed' || a.status === 'CONFIRMED';
+      const isPaid = a.payment_status === 'Successful' || a.payment_status === 'PAID' || a.payment_status === 'SUCCESS';
       const isClinic = a.payment_status === 'PAY_AT_CLINIC';
-      const patientName = a.patient_name || a.name;
-      const consultMode = a.consultation_mode || a.mode;
+      const isFailed = a.status === 'Payment Failed' || a.payment_status === 'Failed' || a.status === 'FAILED';
+      const isRefunded = a.status === 'Refunded' || a.status === 'CANCELLED_REFUNDED' || a.payment_status === 'Refunded';
+
+      const patientName = a.patient_name || a.name || 'Patient';
+      const consultMode = a.consultation_mode || a.mode || 'Online Video Call';
       const appDate = a.appointment_date || a.date;
       const timeSlot = a.time_slot || a.time;
+      const reason = a.reason_for_consultation || a.notes || 'General Ayurvedic Consultation';
+      const fee = a.fee || (consultMode.toLowerCase().includes('online') ? 600.0 : 500.0);
+      const txnId = a.transaction_id || a.razorpay_payment_id || 'N/A';
+      const bookingDate = a.created_at || 'Recent';
 
-      const payBadge = isPaid
-        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Paid & Confirmed</span>'
-        : (isClinic
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Pay at Clinic</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Payment Pending</span>');
+      let statusBadge = '';
+      if (isConfirmed && isPaid) {
+        statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Confirmed • Paid</span>';
+      } else if (isClinic) {
+        statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-300">Pay at Clinic</span>';
+      } else if (isRefunded) {
+        statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-300">Refunded</span>';
+      } else if (isFailed) {
+        statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-300">Payment Failed</span>';
+      } else {
+        statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">Pending Payment</span>';
+      }
 
       return `
-        <div class="p-4 rounded-2xl border border-stone-200 bg-[#FAF8F1] space-y-2 text-xs">
-          <div class="flex items-center justify-between">
-            <strong class="font-bold text-[#174C3C]">${escapeHtml(patientName)}</strong>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 font-semibold">${escapeHtml(a.id)}</span>
-          </div>
-          <div class="text-stone-600 flex items-center justify-between text-[11px]">
-            <span>${escapeHtml(consultMode)}</span>
-            <span class="font-semibold text-stone-900">${escapeHtml(appDate)} • ${escapeHtml(timeSlot)}</span>
-          </div>
-          <div class="pt-2 border-t border-stone-200/60 flex items-center justify-between text-[11px]">
-            <div>${payBadge}</div>
+        <div class="p-4 rounded-2xl border border-stone-200 bg-[#FAF8F1] space-y-2.5 text-xs shadow-2xs">
+          <!-- Top Row: Ref ID & Status -->
+          <div class="flex items-center justify-between pb-1.5 border-b border-stone-200/70">
             <div class="flex items-center gap-2">
-              ${!isPaid && !isClinic ? `
-                <button onclick="closeMyBookingsModal(); openPaymentCheckout(${JSON.stringify(a).replace(/"/g, '&quot;')})" class="px-2.5 py-1 rounded-lg bg-[#174C3C] text-white font-bold text-[10px] hover:bg-[#0f3529]">
-                  Pay Now
+              <span class="font-mono font-bold text-sm text-[#174C3C]">${escapeHtml(a.id)}</span>
+              <span class="text-[10px] text-stone-500 font-mono">(${escapeHtml(bookingDate)})</span>
+            </div>
+            <div>${statusBadge}</div>
+          </div>
+
+          <!-- Consultation & Patient Details -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-stone-700">
+            <div><span class="text-stone-400">Patient:</span> <strong>${escapeHtml(patientName)}</strong></div>
+            <div><span class="text-stone-400">Consultation Type:</span> <strong>${escapeHtml(consultMode)}</strong></div>
+            <div><span class="text-stone-400">Date & Slot:</span> <strong>${escapeHtml(appDate)} (${escapeHtml(timeSlot)})</strong></div>
+            <div><span class="text-stone-400">Fee Paid:</span> <strong class="text-[#174C3C]">₹${parseFloat(fee).toFixed(2)}</strong></div>
+            <div class="sm:col-span-2"><span class="text-stone-400">Transaction ID:</span> <span class="font-mono text-[10px]">${escapeHtml(txnId)}</span></div>
+          </div>
+
+          <!-- Mandatory Consultation Reason -->
+          <div class="p-2 rounded-xl bg-white border border-stone-200 text-[11px]">
+            <span class="text-stone-400 font-medium block text-[10px]">Brief Reason for Consultation:</span>
+            <p class="text-stone-800 line-clamp-2 mt-0.5">${escapeHtml(reason)}</p>
+          </div>
+
+          <!-- Actions Row -->
+          <div class="pt-2 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              ${isPaid ? `
+                <button onclick="openReceiptViewer('${escapeHtml(a.id)}')" class="px-2.5 py-1.5 rounded-lg border border-[#174C3C]/30 bg-white text-[#174C3C] font-bold text-[10px] hover:bg-stone-50 inline-flex items-center gap-1">
+                  <i data-lucide="eye" class="w-3 h-3"></i> View Receipt
                 </button>
+                <a href="/api/payments/${encodeURIComponent(a.id)}/receipt.pdf" download="Receipt_${escapeHtml(a.id)}.pdf" class="px-2.5 py-1.5 rounded-lg bg-[#174C3C] text-white font-bold text-[10px] hover:bg-[#0f3529] inline-flex items-center gap-1 shadow-xs">
+                  <i data-lucide="download" class="w-3 h-3 text-gold"></i> Download PDF
+                </a>
               ` : `
-                <button onclick="openReceiptViewer('${escapeHtml(a.id)}')" class="px-2.5 py-1 rounded-lg border border-[#174C3C]/30 bg-white text-[#174C3C] font-bold text-[10px] hover:bg-stone-50 inline-flex items-center gap-1">
-                  <i data-lucide="file-text" class="w-3 h-3"></i> Receipt
+                <button onclick="closeMyBookingsModal(); launchRazorpayForAppointment(${JSON.stringify(a).replace(/"/g, '&quot;')})" class="px-3 py-1.5 rounded-lg bg-[#174C3C] text-white font-bold text-[10px] hover:bg-[#0f3529] inline-flex items-center gap-1 shadow-xs">
+                  <i data-lucide="lock" class="w-3 h-3 text-gold"></i> Pay Now (₹${parseFloat(fee).toFixed(0)})
                 </button>
               `}
-              <a href="https://wa.me/${doctorData.whatsapp}?text=${encodeURIComponent('Hello Dr. Apkesha, checking status for appointment request ' + a.id)}" target="_blank" class="text-[#174C3C] hover:underline font-bold flex items-center gap-1 text-[11px]">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
-              </a>
             </div>
+
+            <a href="https://wa.me/${doctorData.whatsapp}?text=${encodeURIComponent('Hello Dr. Apkesha, checking details for my appointment ' + a.id)}" target="_blank" rel="noopener noreferrer" class="text-[#174C3C] hover:underline font-bold flex items-center gap-1 text-[11px]">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+            </a>
           </div>
         </div>
       `;

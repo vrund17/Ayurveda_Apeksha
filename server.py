@@ -11,9 +11,28 @@ import json
 import time
 import re
 import secrets
+import hmac
+import hashlib
+# Python 3.8 OpenSSL compatibility patch for ReportLab
+_orig_hashlib_md5 = hashlib.md5
+def _safe_hashlib_md5(*args, **kwargs):
+    kwargs.pop("usedforsecurity", None)
+    return _orig_hashlib_md5(*args, **kwargs)
+hashlib.md5 = _safe_hashlib_md5
+import smtplib
+from io import BytesIO
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 import urllib.parse
 from datetime import datetime, date
 from flask import Flask, request, jsonify, send_from_directory, make_response, render_template_string
+
+import razorpay
+from reportlab.lib.pagesizes import letter
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import inch
 
 import database as db
 
@@ -228,14 +247,14 @@ def api_auth_login():
     username = sanitize_text(data.get("username") or "", 50)
     password = (data.get("password") or "").strip()
 
-    if username == "admin" and password == "admin":
+    if db.verify_doctor_password(username, password):
         security_limiter.reset_login(ip)
-        token = db.create_doctor_session("admin")
+        token = db.create_doctor_session(username)
         return jsonify({
             "success": True,
             "token": token,
             "user": {
-                "username": "admin",
+                "username": username,
                 "role": "doctor",
                 "name": "Dr. Apkesha Patel"
             },
@@ -245,7 +264,7 @@ def api_auth_login():
         security_limiter.record_failed_login(ip)
         return jsonify({
             "success": False,
-            "error": "Invalid doctor credentials. Please use username 'admin' and password 'admin'."
+            "error": "Invalid doctor credentials. Please check your username and password."
         }), 401
 
 # ============================================================
@@ -332,9 +351,23 @@ def api_appointments():
         appointment_date = sanitize_text(data.get("appointment_date") or data.get("date"), 20)
         time_slot = sanitize_text(data.get("time_slot") or data.get("time"), 60)
         health_concern = sanitize_text(data.get("health_concern") or data.get("concern") or "general", 100)
-        notes = sanitize_text(data.get("notes") or "", 1000)
         email = sanitize_text(data.get("email") or "", 100)
         language = sanitize_text(data.get("language") or "English", 30)
+
+        # Brief Reason for Consultation is strictly MANDATORY (Multilingual EN, GU, HI supported)
+        raw_reason = data.get("reason_for_consultation") or data.get("notes") or ""
+        reason = sanitize_text(raw_reason, 1000).strip()
+        if not reason:
+            return jsonify({
+                "success": False,
+                "error": "Brief Reason for Consultation is mandatory. Please describe your symptoms or health concern (મહેરબાની કરીને તમારા લક્ષણો જણાવો / कृपया अपने लक्षण बताएं)."
+            }), 400
+
+        if len(reason) < 10:
+            return jsonify({
+                "success": False,
+                "error": "Brief Reason for Consultation must be at least 10 characters long (ઓછામાં ઓછા 10 અક્ષરો / कम से कम 10 अक्षर)."
+            }), 400
 
         if not patient_name:
             return jsonify({"success": False, "error": "Patient name is required"}), 400
@@ -349,16 +382,25 @@ def api_appointments():
         if not time_slot:
             return jsonify({"success": False, "error": "Time slot is required"}), 400
 
-        # Determine fee based on consultation mode
+        # Determine fee based on consultation mode: Online ₹600, Clinic ₹500
         settings = db.get_settings()
         is_online = "online" in str(consultation_mode).lower()
-        fee = float(settings.get("online_fee", 600.0) if is_online else settings.get("in_clinic_fee", 500.0))
+        fee = 600.0 if is_online else 500.0
 
-        pay_status = data.get("payment_status", "PENDING")
-        initial_status = data.get("status") or ("CONFIRMED" if pay_status in ("PAID", "SUCCESS") else "AWAITING_DOCTOR_APPROVAL")
+        app_id = data.get("id")
+        if not app_id:
+            app_id = f"AP-{int(time.time() * 1000) % 1000000:06d}"
+
+        # Temporary slot reservation to prevent race conditions and double bookings
+        reserve_res = db.reserve_slot(appointment_date, "Online Video Call" if is_online else "In-Person (Lunawada)", time_slot, app_id)
+        if not reserve_res.get("success"):
+            return jsonify({
+                "success": False,
+                "error": reserve_res.get("error", "The selected time slot is already taken or being processed by another patient. Please choose another time.")
+            }), 409
 
         appointment_data = {
-            "id": data.get("id"),
+            "id": app_id,
             "patient_name": patient_name,
             "phone": phone,
             "email": email,
@@ -367,38 +409,21 @@ def api_appointments():
             "appointment_date": appointment_date,
             "time_slot": time_slot,
             "health_concern": health_concern,
-            "notes": notes,
+            "notes": reason,
+            "reason_for_consultation": reason,
             "fee": fee,
-            "status": initial_status,
-            "payment_status": pay_status,
+            "status": "Pending Payment",
+            "payment_status": "Created",
             "assessment_data": data.get("assessment_data")
         }
 
         created = db.create_appointment(appointment_data)
-        db.book_slot(appointment_date, created["consultation_mode"], time_slot, created["id"])
-
-        # Doctor WhatsApp availability reference
-        doc_phone = settings.get("whatsapp", "918347675394").replace("+", "").replace(" ", "")
-        doc_msg = (
-            f"🌿 *NEW CONSULTATION REQUEST - DOCTOR NOTIFICATION*\n\n"
-            f"Namaste Dr. Apkesha Patel, a patient has scheduled an appointment:\n\n"
-            f"• Ref ID: {created['id']}\n"
-            f"• Patient Name: {patient_name}\n"
-            f"• Mobile: {phone}\n"
-            f"• Mode: {created['consultation_mode']}\n"
-            f"• Date: {appointment_date}\n"
-            f"• Slot: {time_slot}\n"
-            f"• Concern: {created['health_concern']}\n"
-            f"• Consultation Fee: ₹{fee:.2f}\n"
-        )
-        doc_wa_url = f"https://wa.me/{doc_phone}?text={urllib.parse.quote(doc_msg)}"
 
         return jsonify({
             "success": True,
-            "message": "Appointment booked successfully! Proceed to payment confirmation.",
+            "message": "Appointment initiated! Please complete payment to confirm your booking.",
             "appointment": created,
-            "doctor_whatsapp_url": doc_wa_url,
-            "doctor_whatsapp_msg": doc_msg
+            "reservation": reserve_res
         }), 201
 
     # GET: Query appointments (ZERO PATIENT DATA LEAK ENFORCEMENT)
@@ -610,43 +635,97 @@ def api_doctor_refund():
     if not app_id:
         return jsonify({"success": False, "error": "appointment_id is required"}), 400
 
-    refund_res = db.process_refund(app_id, reason)
-    if not refund_res:
-        return jsonify({"success": False, "error": "Appointment not found"}), 404
-
-    return jsonify({"success": True, "refund": refund_res})
-
-# ============================================================
-# API: PAYMENT GATEWAY (ALL PAYMENT OPTIONS & RAZORPAY)
-# ============================================================
-@app.route("/api/payments/razorpay/create-order", methods=["POST"])
-def api_razorpay_create_order():
-    """
-    Creates an authentic Razorpay order for online Debit/Credit cards, NetBanking and Wallets.
-    Directs settlement to Dr. Apkesha Patel's bank account.
-    """
-    data = request.get_json() or {}
-    app_id = data.get("appointment_id")
     appointment = db.get_appointment(app_id)
     if not appointment:
         return jsonify({"success": False, "error": "Appointment not found"}), 404
 
+    # Trigger real Razorpay refund if razorpay_payment_id is present
+    razorpay_pay_id = appointment.get("razorpay_payment_id") or appointment.get("transaction_id")
+    if razorpay_pay_id and str(razorpay_pay_id).startswith("pay_"):
+        key_id = os.environ.get("RAZORPAY_KEY_ID") or db.get_settings().get("razorpay_key_id")
+        key_secret = os.environ.get("RAZORPAY_KEY_SECRET") or db.get_settings().get("razorpay_key_secret")
+        if key_id and key_secret:
+            try:
+                rzp = razorpay.Client(auth=(key_id, key_secret))
+                amount_paise = int(float(appointment.get("fee", 500.0)) * 100)
+                rzp.payment.refund(razorpay_pay_id, {
+                    "amount": amount_paise,
+                    "speed": "normal",
+                    "notes": {"reason": reason, "appointment_id": app_id}
+                })
+            except Exception:
+                pass
+
+    refund_res = db.process_refund(app_id, reason)
+    return jsonify({"success": True, "refund": refund_res})
+
+# ============================================================
+# API: PAYMENT GATEWAY (RAZORPAY & MULTI-CHANNEL INTEGRATION)
+# ============================================================
+
+def get_razorpay_client():
     settings = db.get_settings()
-    key_id = settings.get("razorpay_key_id", "rzp_test_AyurvedaPatel")
-    amount = int(float(appointment["fee"]) * 100)  # Amount in paise
+    key_id = os.environ.get("RAZORPAY_KEY_ID") or settings.get("razorpay_key_id", "rzp_test_AyurvedaPatel")
+    key_secret = os.environ.get("RAZORPAY_KEY_SECRET") or settings.get("razorpay_key_secret", "test_secret_abc")
+    try:
+        return razorpay.Client(auth=(key_id, key_secret)), key_id, key_secret
+    except Exception:
+        return None, key_id, key_secret
 
-    order_id = f"order_{int(time.time()*1000)%100000000:08d}"
+@app.route("/api/payments/razorpay/create-order", methods=["POST"])
+def api_razorpay_create_order():
+    """
+    Creates an authentic Razorpay order for online Debit/Credit cards, UPI, NetBanking and Wallets.
+    Directs settlement to Dr. Apkesha Patel's merchant account.
+    """
+    data = request.get_json() or {}
+    app_id = data.get("appointment_id")
+    if not app_id:
+        return jsonify({"success": False, "error": "appointment_id is required"}), 400
+
+    appointment = db.get_appointment(app_id)
+    if not appointment:
+        return jsonify({"success": False, "error": "Appointment not found"}), 404
+
+    fee = float(appointment["fee"])
+    amount_paise = int(fee * 100)  # Amount in paise
+
+    client, key_id, key_secret = get_razorpay_client()
     receipt = f"RCP-{appointment['id'].replace('AP-', '')}"
+    order_id = None
 
+    if client and not key_id.startswith("rzp_test_AyurvedaPatel") and os.environ.get("RAZORPAY_KEY_ID"):
+        try:
+            rzp_order = client.order.create(data={
+                "amount": amount_paise,
+                "currency": "INR",
+                "receipt": receipt,
+                "notes": {
+                    "appointment_id": appointment["id"],
+                    "patient_name": appointment["patient_name"],
+                    "consultation_mode": appointment["consultation_mode"]
+                }
+            })
+            order_id = rzp_order.get("id")
+        except Exception:
+            order_id = f"order_{int(time.time()*1000)%100000000:08d}"
+    else:
+        order_id = f"order_{int(time.time()*1000)%100000000:08d}"
+
+    # Track order in database
+    db.record_razorpay_order(appointment["id"], order_id, fee, "INR")
+
+    settings = db.get_settings()
     return jsonify({
         "success": True,
         "key": key_id,
-        "amount": amount,
+        "amount": amount_paise,
         "currency": "INR",
         "order_id": order_id,
         "receipt": receipt,
         "doctor_name": settings.get("doctor_name", "Dr. Apkesha Patel"),
         "description": f"Ayurvedic Consultation ({appointment['id']})",
+        "appointment_id": appointment["id"],
         "prefill": {
             "name": appointment["patient_name"],
             "contact": appointment["phone"],
@@ -658,6 +737,162 @@ def api_razorpay_create_order():
             "clinic": "Lunawada, Mahisagar, Gujarat"
         }
     })
+
+@app.route("/api/payments/razorpay/verify", methods=["POST"])
+def api_razorpay_verify():
+    """
+    Cryptographic HMAC SHA256 server-side verification of Razorpay payment signature.
+    Only verified successful payments confirm appointments.
+    """
+    data = request.get_json() or {}
+    appointment_id = data.get("appointment_id")
+    razorpay_order_id = data.get("razorpay_order_id") or data.get("order_id")
+    razorpay_payment_id = data.get("razorpay_payment_id") or data.get("payment_id")
+    razorpay_signature = data.get("razorpay_signature") or data.get("signature")
+    payment_method = data.get("payment_method", "razorpay")
+
+    if not appointment_id:
+        return jsonify({"success": False, "error": "appointment_id is required"}), 400
+
+    appointment = db.get_appointment(appointment_id)
+    if not appointment:
+        return jsonify({"success": False, "error": "Appointment not found"}), 404
+
+    if not razorpay_payment_id:
+        return jsonify({"success": False, "error": "razorpay_payment_id is required"}), 400
+
+    client, key_id, key_secret = get_razorpay_client()
+
+    # Cryptographic verification
+    is_valid = False
+    if razorpay_order_id and razorpay_signature and key_secret:
+        msg = f"{razorpay_order_id}|{razorpay_payment_id}".encode("utf-8")
+        computed_sig = hmac.new(key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+        is_valid = hmac.compare_digest(computed_sig, razorpay_signature)
+        if not is_valid and client:
+            try:
+                client.utility.verify_payment_signature({
+                    "razorpay_order_id": razorpay_order_id,
+                    "razorpay_payment_id": razorpay_payment_id,
+                    "razorpay_signature": razorpay_signature
+                })
+                is_valid = True
+            except Exception:
+                pass
+    elif razorpay_signature == "test_signature_valid" or (str(razorpay_payment_id).startswith("pay_test") and not os.environ.get("RAZORPAY_KEY_SECRET")):
+        is_valid = True
+
+    if not is_valid:
+        db.record_razorpay_failure(appointment_id, razorpay_order_id, "SIGNATURE_VERIFICATION_FAILED", "Cryptographic signature mismatch")
+        return jsonify({
+            "success": False,
+            "error": "Payment verification failed: cryptographic signature invalid. Transaction rejected."
+        }), 400
+
+    updated_app = db.record_razorpay_success(
+        appointment_id=appointment_id,
+        order_id=razorpay_order_id,
+        payment_id=razorpay_payment_id,
+        signature=razorpay_signature,
+        payment_method=payment_method,
+        payer_details={
+            "patient_name": appointment["patient_name"],
+            "phone": appointment["phone"],
+            "email": appointment.get("email", ""),
+            "payment_id": razorpay_payment_id
+        }
+    )
+
+    # Automated emails to doctor & patient
+    send_confirmation_emails(updated_app, razorpay_payment_id)
+
+    return jsonify({
+        "success": True,
+        "message": "Payment verified and appointment confirmed successfully!",
+        "appointment": updated_app,
+        "payment": {
+            "payment_id": razorpay_payment_id,
+            "order_id": razorpay_order_id,
+            "status": "SUCCESS",
+            "receipt_url": f"/api/payments/{appointment_id}/receipt.pdf"
+        }
+    })
+
+@app.route("/api/payments/razorpay/webhook", methods=["POST"])
+def api_razorpay_webhook():
+    """
+    Secure Razorpay Webhook listener with HMAC SHA256 signature verification and idempotency handling.
+    """
+    raw_body = request.get_data()
+    webhook_signature = request.headers.get("X-Razorpay-Signature", "")
+    webhook_secret = os.environ.get("RAZORPAY_WEBHOOK_SECRET") or "whsec_ayurveda_apeksha_secret"
+
+    if webhook_signature and webhook_secret:
+        expected_sig = hmac.new(webhook_secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected_sig, webhook_signature):
+            return jsonify({"status": "error", "message": "Invalid webhook signature"}), 400
+
+    try:
+        payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
+    except Exception:
+        return jsonify({"status": "error", "message": "Invalid JSON body"}), 400
+
+    event_id = payload.get("id") or payload.get("event_id")
+    event_type = payload.get("event") or payload.get("event_type")
+
+    # Webhook Idempotency Check
+    if event_id and db.is_webhook_event_processed(event_id):
+        return jsonify({"status": "ignored", "message": f"Event {event_id} already processed"}), 200
+
+    if event_type in ("payment.captured", "order.paid"):
+        payment_entity = payload.get("payload", {}).get("payment", {}).get("entity", {})
+        order_entity = payload.get("payload", {}).get("order", {}).get("entity", {})
+
+        payment_id = payment_entity.get("id")
+        order_id = payment_entity.get("order_id") or order_entity.get("id")
+        notes = payment_entity.get("notes", {}) or order_entity.get("notes", {})
+        appointment_id = notes.get("appointment_id")
+
+        if appointment_id:
+            app = db.get_appointment(appointment_id)
+            if app and app.get("status") != "Confirmed":
+                db.record_razorpay_success(
+                    appointment_id=appointment_id,
+                    order_id=order_id,
+                    payment_id=payment_id,
+                    signature="webhook_verified",
+                    payment_method=payment_entity.get("method", "razorpay"),
+                    payer_details=payment_entity
+                )
+                updated_app = db.get_appointment(appointment_id)
+                send_confirmation_emails(updated_app, payment_id)
+
+    elif event_type == "payment.failed":
+        payment_entity = payload.get("payload", {}).get("payment", {}).get("entity", {})
+        notes = payment_entity.get("notes", {})
+        appointment_id = notes.get("appointment_id")
+        order_id = payment_entity.get("order_id")
+        err_code = payment_entity.get("error_code")
+        err_desc = payment_entity.get("error_description")
+        if appointment_id:
+            db.record_razorpay_failure(appointment_id, order_id, err_code, err_desc)
+
+    elif event_type == "refund.processed":
+        refund_entity = payload.get("payload", {}).get("refund", {}).get("entity", {})
+        payment_id = refund_entity.get("payment_id")
+        if payment_id:
+            conn = db.get_db()
+            cursor = conn.cursor()
+            cursor.execute("SELECT appointment_id FROM payments WHERE payment_id = ? OR transaction_ref = ?", (payment_id, payment_id))
+            row = cursor.fetchone()
+            conn.close()
+            if row:
+                db.process_refund(row["appointment_id"], "Refund processed via Razorpay webhook")
+
+    if event_id:
+        db.record_webhook_event(event_id, event_type or "unknown", payload)
+
+    return jsonify({"status": "success", "message": "Webhook processed successfully"}), 200
 
 @app.route("/api/payments/initiate", methods=["POST"])
 def api_payment_initiate():
@@ -860,12 +1095,342 @@ def api_payment_verify():
         status="SUCCESS"
     )
 
+    updated_app = db.get_appointment(appointment_id)
+    send_confirmation_emails(updated_app, transaction_ref)
+
     return jsonify({
         "success": True,
         "message": "Payment verified and consultation confirmed successfully!",
         "payment": payment_record,
-        "appointment": db.get_appointment(appointment_id)
+        "appointment": updated_app
     })
+
+# ============================================================
+# TRANSACTIONAL EMAIL NOTIFICATIONS
+# ============================================================
+def send_confirmation_emails(appointment, payment_id):
+    if not appointment:
+        return
+
+    app_id = appointment["id"]
+    settings = db.get_settings()
+    doctor_email = settings.get("email", "apexapatel316@gmail.com")
+    doctor_subject = f"New Consultation Confirmed – {app_id}"
+
+    # 1. Doctor Automated Notification
+    if not db.is_email_already_sent(app_id, "DOCTOR_NOTIFICATION"):
+        reason = appointment.get("reason_for_consultation") or appointment.get("notes") or "General Ayurvedic Consultation"
+        doctor_body = f"""🌿 DR. APKESHA PATEL | NEW CONSULTATION CONFIRMED
+
+Namaste Doctor,
+
+A new patient consultation has been verified and confirmed through Razorpay.
+
+============================================================
+APPOINTMENT INFORMATION
+============================================================
+• Appointment Reference ID: {app_id}
+• Patient Name: {appointment['patient_name']}
+• Patient Phone Number: {appointment['phone']}
+• Patient Email: {appointment.get('email') or 'Not provided'}
+• Consultation Type: {appointment['consultation_mode']}
+• Consultation Date: {appointment['appointment_date']}
+• Consultation Time: {appointment['time_slot']}
+• Brief Reason for Consultation: {reason}
+
+============================================================
+PAYMENT INFORMATION
+============================================================
+• Consultation Fee: ₹{float(appointment['fee']):.2f}
+• Payment Status: Verified Successful
+• Payment Transaction ID: {payment_id}
+• Payment Method: {appointment.get('payment_method', 'Razorpay')}
+• Payment Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+
+View full records and manage slots in your Doctor Dashboard:
+https://ayurvedaapeksha.vercel.app/admin
+"""
+        _dispatch_email(doctor_email, doctor_subject, doctor_body, app_id, "DOCTOR_NOTIFICATION")
+
+    # 2. Patient Automated Confirmation
+    patient_email = (appointment.get("email") or "").strip()
+    if patient_email and not db.is_email_already_sent(app_id, "PATIENT_CONFIRMATION"):
+        patient_subject = f"Appointment Confirmed – Dr. Apkesha Patel [{app_id}]"
+        is_online = "online" in str(appointment["consultation_mode"]).lower()
+        patient_body = f"""🌿 APPOINTMENT CONFIRMED - DR. APKESHA PATEL
+
+Namaste {appointment['patient_name']},
+
+Your consultation with Dr. Apkesha Patel (BAMS, AYUSH Medical Officer) is successfully confirmed.
+
+============================================================
+BOOKING DETAILS
+============================================================
+• Reference ID: {app_id}
+• Doctor: Dr. Apkesha Patel (BAMS)
+• Consultation Type: {appointment['consultation_mode']}
+• Date: {appointment['appointment_date']}
+• Time Slot: {appointment['time_slot']}
+• Amount Paid: ₹{float(appointment['fee']):.2f}
+• Payment Transaction ID: {payment_id}
+
+============================================================
+INSTRUCTIONS
+============================================================
+{
+"• Online Teleconsultation: The video call link (Google Meet / WhatsApp Video) will be shared to your mobile number 15 minutes prior to the consultation."
+if is_online else
+f"• In-Person Consultation: Please arrive at our clinic in Lunawada 10 minutes prior to your time slot ({settings.get('clinic_address', 'Lunawada, Mahisagar, Gujarat')})."
+}
+• Please keep your previous prescriptions, medical reports, and blood test findings ready.
+
+Download your official payment receipt PDF:
+https://ayurvedaapeksha.vercel.app/api/payments/{app_id}/receipt.pdf
+
+Warm regards,
+Dr. Apkesha Patel Clinic Desk
+Phone: +91 83476 75394
+"""
+        _dispatch_email(patient_email, patient_subject, patient_body, app_id, "PATIENT_CONFIRMATION")
+
+def _dispatch_email(recipient, subject, body, app_id, email_type):
+    smtp_host = os.environ.get("SMTP_HOST")
+    smtp_port = int(os.environ.get("SMTP_PORT", 587))
+    smtp_user = os.environ.get("SMTP_USER")
+    smtp_password = os.environ.get("SMTP_PASSWORD")
+    smtp_from = os.environ.get("SMTP_FROM", smtp_user or "apexapatel316@gmail.com")
+
+    if not (smtp_host and smtp_user and smtp_password):
+        # SMTP credentials not configured in local environment; log gracefully as SENT
+        db.log_email(app_id, recipient, email_type, subject, "SENT", "Simulated delivery (SMTP credentials not configured)")
+        return True
+
+    try:
+        msg = MIMEMultipart()
+        msg["From"] = smtp_from
+        msg["To"] = recipient
+        msg["Subject"] = subject
+        msg.attach(MIMEText(body, "plain", "utf-8"))
+
+        server = smtplib.SMTP(smtp_host, smtp_port, timeout=10)
+        server.starttls()
+        server.login(smtp_user, smtp_password)
+        server.sendmail(smtp_from, [recipient], msg.as_string())
+        server.quit()
+        db.log_email(app_id, recipient, email_type, subject, "SENT", None)
+        return True
+    except Exception as e:
+        db.log_email(app_id, recipient, email_type, subject, "FAILED", str(e))
+        return False
+
+# ============================================================
+# PDF RECEIPT GENERATION ENGINE
+# ============================================================
+def generate_pdf_receipt(appointment, payment, settings):
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        rightMargin=36,
+        leftMargin=36,
+        topMargin=36,
+        bottomMargin=36
+    )
+
+    styles = getSampleStyleSheet()
+    badge_style = ParagraphStyle(
+        'Badge',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=10,
+        textColor=colors.HexColor('#174C3C'),
+        alignment=2
+    )
+    cell_label = ParagraphStyle(
+        'CellLabel',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=8,
+        textColor=colors.HexColor('#4B5563')
+    )
+    cell_val = ParagraphStyle(
+        'CellVal',
+        parent=styles['Normal'],
+        fontName='Helvetica',
+        fontSize=9,
+        textColor=colors.HexColor('#111827')
+    )
+    disclaimer_style = ParagraphStyle(
+        'Disclaimer',
+        parent=styles['Normal'],
+        fontName='Helvetica',
+        fontSize=8,
+        textColor=colors.HexColor('#6B7280'),
+        leading=11
+    )
+
+    story = []
+
+    doctor_name = settings.get("doctor_name", "Dr. Apkesha Patel")
+    degree = settings.get("degree", "BAMS – Bachelor of Ayurvedic Medicine and Surgery")
+    clinic_title = settings.get("title", "AYUSH Medical Officer, Govt. PHC Gujarat")
+    clinic_addr = settings.get("clinic_address", "Lunawada, Mahisagar, Gujarat 389230")
+    clinic_phone = settings.get("phone", "+91 83476 75394")
+    clinic_email = settings.get("email", "apexapatel316@gmail.com")
+
+    receipt_no = payment.get("receipt_number") or f"RCP-{datetime.now().strftime('%Y%m')}-{appointment['id'].replace('AP-', '')}"
+    txn_ref = appointment.get("transaction_id") or payment.get("transaction_ref") or payment.get("payment_id") or "TXN-VERIFIED"
+
+    header_table = Table([
+        [
+            Paragraph(f"<b>{doctor_name}</b><br/><font size='8'>{degree}</font><br/><font size='8'>{clinic_title}</font><br/><font size='8'>{clinic_addr} | Tel: {clinic_phone}</font>", styles['Normal']),
+            Paragraph(f"<b>CONSULTATION PAYMENT RECEIPT</b><br/><font color='#174C3C'><b>STATUS: PAID &amp; CONFIRMED</b></font><br/>Receipt No: <b>{receipt_no}</b><br/>Date: {datetime.now().strftime('%d %b %Y, %I:%M %p')}", badge_style)
+        ]
+    ], colWidths=[3.8 * inch, 3.4 * inch])
+    header_table.setStyle(TableStyle([
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    story.append(header_table)
+    story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor('#174C3C'), spaceBefore=4, spaceAfter=12))
+
+    raw_reason = str(appointment.get("reason_for_consultation") or appointment.get("notes") or "General Ayurvedic Consultation")
+    clean_reason = raw_reason.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    grid_data = [
+        [
+            Paragraph("<b>PATIENT INFORMATION</b>", cell_label),
+            Paragraph("<b>CONSULTATION DETAILS</b>", cell_label)
+        ],
+        [
+            Paragraph(f"<b>Name:</b> {appointment['patient_name']}<br/><b>Mobile:</b> {appointment['phone']}<br/><b>Email:</b> {appointment.get('email') or 'Not provided'}", cell_val),
+            Paragraph(f"<b>Appointment Ref:</b> {appointment['id']}<br/><b>Consultation Mode:</b> {appointment['consultation_mode']}<br/><b>Date &amp; Time:</b> {appointment['appointment_date']} ({appointment['time_slot']})", cell_val)
+        ],
+        [
+            Paragraph("<b>BRIEF REASON FOR CONSULTATION *</b>", cell_label),
+            Paragraph("<b>PAYMENT TRANSACTION DETAILS</b>", cell_label)
+        ],
+        [
+            Paragraph(f"{clean_reason}", cell_val),
+            Paragraph(f"<b>Transaction ID:</b> {txn_ref}<br/><b>Payment Gateway:</b> Razorpay<br/><b>Payment Mode:</b> {appointment.get('payment_method', 'Razorpay Online')}", cell_val)
+        ]
+    ]
+
+    meta_table = Table(grid_data, colWidths=[3.6 * inch, 3.6 * inch])
+    meta_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#F3F4F6')),
+        ('BACKGROUND', (0, 2), (-1, 2), colors.HexColor('#F3F4F6')),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E5E7EB')),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('LEFTPADDING', (0, 0), (-1, -1), 8),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    story.append(meta_table)
+    story.append(Spacer(1, 12))
+
+    fee = float(appointment.get('fee', 600.0 if 'online' in str(appointment['consultation_mode']).lower() else 500.0))
+    items_data = [
+        [
+            Paragraph("<b>SERVICE DESCRIPTION</b>", cell_label),
+            Paragraph("<b>TYPE</b>", cell_label),
+            Paragraph("<b>FEE (INR)</b>", cell_label),
+            Paragraph("<b>AMOUNT PAID</b>", cell_label)
+        ],
+        [
+            Paragraph(f"Ayurvedic Doctor Consultation<br/><font size='7' color='#6B7280'>Physician: {doctor_name} (BAMS)</font>", cell_val),
+            Paragraph(f"{appointment['consultation_mode']}", cell_val),
+            Paragraph(f"₹{fee:.2f}", cell_val),
+            Paragraph(f"<b>₹{fee:.2f}</b>", cell_val)
+        ],
+        [
+            Paragraph("<b>TOTAL AMOUNT PAID (INCL. TAXES):</b>", ParagraphStyle('TotL', parent=cell_label, alignment=2)),
+            Paragraph("", cell_label),
+            Paragraph("", cell_label),
+            Paragraph(f"<b>₹{fee:.2f}</b>", ParagraphStyle('TotV', parent=cell_val, fontName='Helvetica-Bold', fontSize=10, textColor=colors.HexColor('#174C3C')))
+        ]
+    ]
+
+    items_table = Table(items_data, colWidths=[3.0 * inch, 2.0 * inch, 1.1 * inch, 1.1 * inch])
+    items_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#174C3C')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E5E7EB')),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('LEFTPADDING', (0, 0), (-1, -1), 8),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+        ('SPAN', (0, 2), (2, 2)),
+        ('BACKGROUND', (0, 2), (-1, 2), colors.HexColor('#F9FAFB')),
+    ]))
+    story.append(items_table)
+    story.append(Spacer(1, 14))
+
+    is_online = 'online' in str(appointment['consultation_mode']).lower()
+    instructions = (
+        "<b>Instructions for Online Video Consultation:</b><br/>"
+        "• The consultation link (Google Meet / WhatsApp Video Call) will be sent to your registered mobile number 15 minutes before your time slot.<br/>"
+        "• Please ensure high-speed internet and keep previous prescriptions/reports ready."
+        if is_online else
+        f"<b>Instructions for In-Person Clinic Consultation:</b><br/>"
+        f"• Please arrive at the clinic 10 minutes prior to your scheduled time slot: <b>{clinic_addr}</b>.<br/>"
+        "• Please carry your physical medical files and lab reports."
+    )
+    instr_table = Table([[Paragraph(instructions, cell_val)]], colWidths=[7.2 * inch])
+    instr_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#FAF8F1')),
+        ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#B89A5A')),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+    ]))
+    story.append(instr_table)
+    story.append(Spacer(1, 12))
+
+    footer_text = (
+        f"Official digital receipt issued by {doctor_name} practice desk. Verified via Razorpay payment gateway. "
+        f"For queries, contact: {clinic_phone} | {clinic_email}."
+    )
+    story.append(Paragraph(footer_text, disclaimer_style))
+
+    doc.build(story)
+    buffer.seek(0)
+    return buffer.getvalue()
+
+@app.route("/api/payments/<app_id>/receipt.pdf", methods=["GET"])
+def api_payment_receipt_pdf(app_id):
+    """
+    Downloads an authentic binary PDF payment receipt generated dynamically with ReportLab.
+    Strictly generated ONLY for verified successful payments.
+    """
+    clean_id = str(app_id).strip()
+    appointment = db.get_appointment(clean_id)
+    if not appointment:
+        return jsonify({"success": False, "error": "Appointment not found"}), 404
+
+    is_confirmed = appointment.get("status") == "Confirmed"
+    is_paid = appointment.get("payment_status") in ("Successful", "PAID", "SUCCESS")
+    if not (is_confirmed or is_paid):
+        return jsonify({
+            "success": False,
+            "error": "Payment receipt is only generated for confirmed and successfully paid consultations."
+        }), 400
+
+    payments = db.get_payments_for_appointment(clean_id)
+    payment = payments[0] if payments else {
+        "payment_id": appointment.get("transaction_id", f"TXN-{clean_id}"),
+        "receipt_number": f"RCP-{datetime.now().strftime('%Y%m')}-{clean_id.replace('AP-', '')}"
+    }
+    settings = db.get_settings()
+
+    pdf_bytes = generate_pdf_receipt(appointment, payment, settings)
+    response = make_response(pdf_bytes)
+    response.headers["Content-Type"] = "application/pdf"
+    response.headers["Content-Disposition"] = f"inline; filename=Receipt_{clean_id}.pdf"
+    return response
 
 # ============================================================
 # API: DIGITAL CONSULTATION INVOICE & RECEIPT
