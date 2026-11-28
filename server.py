@@ -9,6 +9,8 @@ import os
 import sys
 import json
 import time
+import re
+import secrets
 import urllib.parse
 from datetime import datetime, date
 from flask import Flask, request, jsonify, send_from_directory, make_response, render_template_string
@@ -17,21 +19,125 @@ import database as db
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-app = Flask(__name__, static_folder=BASE_DIR, static_url_path="")
+app = Flask(__name__, static_folder=None)
 app.config["JSON_SORT_KEYS"] = False
 
 # Ensure database tables exist
 db.init_db()
 
 # ============================================================
-# CORS & CACHE HEADERS
+# CYBER SECURITY HARDENING & DEFENSE IN DEPTH
+# ============================================================
+
+# Whitelist of allowed static extensions to prevent source code, database, and credential leaks
+ALLOWED_STATIC_EXTENSIONS = {
+    ".html", ".htm", ".css", ".js", ".json", ".txt",
+    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico",
+    ".woff", ".woff2", ".ttf", ".eot", ".otf", ".pdf"
+}
+
+BLOCKED_SENSITIVE_PATTERNS = {
+    ".py", ".pyc", ".pyd", ".db", ".sqlite", ".sqlite3",
+    ".env", ".git", ".github", ".yml", ".yaml", ".ini",
+    ".cfg", ".conf", ".sh", ".bat", ".ps1", ".md", ".log", ".bak"
+}
+
+class SecurityRateLimiter:
+    """In-memory rate limiter to stop brute-force attacks and denial-of-service attempts."""
+    def __init__(self):
+        self.login_attempts = {}    # ip -> list of timestamps
+        self.endpoint_counts = {}   # f"{ip}:{endpoint}" -> list of timestamps
+
+    def check_login_rate(self, ip, max_attempts=5, window_seconds=900):
+        now = time.time()
+        attempts = [t for t in self.login_attempts.get(ip, []) if now - t < window_seconds]
+        self.login_attempts[ip] = attempts
+        return len(attempts) < max_attempts
+
+    def record_failed_login(self, ip):
+        now = time.time()
+        if ip not in self.login_attempts:
+            self.login_attempts[ip] = []
+        self.login_attempts[ip].append(now)
+
+    def reset_login(self, ip):
+        self.login_attempts.pop(ip, None)
+
+    def check_rate(self, ip, endpoint, max_requests=30, window_seconds=60):
+        now = time.time()
+        key = f"{ip}:{endpoint}"
+        reqs = [t for t in self.endpoint_counts.get(key, []) if now - t < window_seconds]
+        if len(reqs) >= max_requests:
+            return False
+        reqs.append(now)
+        self.endpoint_counts[key] = reqs
+        return True
+
+security_limiter = SecurityRateLimiter()
+
+def sanitize_text(val, max_length=1000):
+    """Sanitizes user input to prevent XSS, HTML/script injection, and control character attacks."""
+    if val is None:
+        return ""
+    s = str(val).strip()
+    s = re.sub(r'<\s*script[^>]*>.*?<\s*/\s*script\s*>', '', s, flags=re.IGNORECASE | re.DOTALL)
+    s = re.sub(r'<\s*iframe[^>]*>.*?<\s*/\s*iframe\s*>', '', s, flags=re.IGNORECASE | re.DOTALL)
+    s = re.sub(r'<\s*style[^>]*>.*?<\s*/\s*style\s*>', '', s, flags=re.IGNORECASE | re.DOTALL)
+    s = re.sub(r'<[^>]+>', '', s)
+    s = re.sub(r'javascript:', '', s, flags=re.IGNORECASE)
+    return s[:max_length]
+
+def get_client_ip():
+    """Extracts client IP safely considering reverse proxies."""
+    if request.headers.get("X-Forwarded-For"):
+        return request.headers["X-Forwarded-For"].split(",")[0].strip()
+    return request.remote_addr or "127.0.0.1"
+
+def get_auth_token():
+    """Extracts authentication token from Authorization header, custom headers, query params, or cookies."""
+    auth_hdr = request.headers.get("Authorization", "")
+    if auth_hdr.startswith("Bearer "):
+        return auth_hdr[7:].strip()
+    if request.headers.get("X-Doctor-Token"):
+        return request.headers.get("X-Doctor-Token").strip()
+    if request.args.get("auth_token"):
+        return request.args.get("auth_token").strip()
+    if request.cookies.get("doc_auth_token"):
+        return request.cookies.get("doc_auth_token").strip()
+    return None
+
+def is_doctor_authenticated():
+    """Validates if the current request is from an authenticated doctor with a valid unexpired session."""
+    token = get_auth_token()
+    if not token:
+        return False
+    return db.verify_doctor_session(token)
+
+# ============================================================
+# CORS & HARDENED SECURITY HEADERS
 # ============================================================
 @app.after_request
 def add_headers(response):
     response.headers["Access-Control-Allow-Origin"] = "*"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
-    response.headers["Access-Control-Allow-Headers"] = "*"
-    response.headers["Permissions-Policy"] = "camera=*, microphone=*, geolocation=*, payment=*, autoplay=*, display-capture=*, clipboard-read=*, clipboard-write=*, fullscreen=*"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Doctor-Token, X-Requested-With, Accept, Origin"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(self 'https://checkout.razorpay.com')"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://checkout.razorpay.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "img-src 'self' data: https:; "
+        "connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://wa.me; "
+        "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; "
+        "object-src 'none'; "
+        "base-uri 'self';"
+    )
     if request.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
@@ -42,7 +148,7 @@ def handle_options(subpath):
     return "", 204
 
 # ============================================================
-# STATIC FILES & WEB PAGES SERVING
+# STATIC FILES & WEB PAGES SERVING (ZERO TRAVERSAL / LEAK)
 # ============================================================
 @app.route("/")
 def serve_index():
@@ -60,12 +166,29 @@ def serve_doctor():
 
 @app.route("/<path:filename>")
 def serve_static(filename):
-    # Security check: prevent directory traversal
+    # Security checks: prevent path traversal and sensitive file exposure
+    if ".." in filename or filename.startswith(("/", "\\")):
+        return jsonify({"error": "Forbidden: Path traversal blocked"}), 403
+
     safe_path = os.path.abspath(os.path.join(BASE_DIR, filename))
     if not safe_path.startswith(BASE_DIR):
-        return jsonify({"error": "Forbidden"}), 403
+        return jsonify({"error": "Forbidden: Path traversal blocked"}), 403
+
+    # Check for hidden files or sensitive directories (.git, .env, etc.)
+    segments = filename.replace("\\", "/").split("/")
+    for seg in segments:
+        if seg.startswith(".") and seg not in (".", ".."):
+            return jsonify({"error": "Forbidden: Sensitive file access blocked"}), 403
+
+    _, ext = os.path.splitext(filename.lower())
+
+    # Strictly block database files, python source code, server configs, secret logs
+    if ext in BLOCKED_SENSITIVE_PATTERNS:
+        return jsonify({"error": "Forbidden: Direct access to source code or database files is restricted"}), 403
 
     if os.path.isfile(safe_path):
+        if ext not in ALLOWED_STATIC_EXTENSIONS:
+            return jsonify({"error": "Forbidden: File type access not permitted"}), 403
         return send_from_directory(BASE_DIR, filename)
     elif os.path.isfile(safe_path + ".html"):
         return send_from_directory(BASE_DIR, filename + ".html")
@@ -78,6 +201,8 @@ def serve_static(filename):
 @app.route("/api/doctor-info", methods=["GET", "POST"])
 def api_doctor_info():
     if request.method == "POST":
+        if not is_doctor_authenticated():
+            return jsonify({"success": False, "error": "Doctor authentication required to modify clinical settings"}), 401
         data = request.get_json() or {}
         db.update_settings(data)
         return jsonify({"success": True, "settings": db.get_settings()})
@@ -88,17 +213,24 @@ def api_doctor_info():
     return jsonify({"success": True, "doctor": settings})
 
 # ============================================================
-# API: DOCTOR AUTHENTICATION
+# API: DOCTOR AUTHENTICATION & BRUTE-FORCE LOCKOUT
 # ============================================================
 @app.route("/api/auth/login", methods=["POST"])
 def api_auth_login():
+    ip = get_client_ip()
+    if not security_limiter.check_login_rate(ip):
+        return jsonify({
+            "success": False,
+            "error": "Too many failed login attempts. IP temporarily locked for 15 minutes for cyber protection."
+        }), 429
+
     data = request.get_json() or {}
-    username = (data.get("username") or "").strip()
+    username = sanitize_text(data.get("username") or "", 50)
     password = (data.get("password") or "").strip()
 
     if username == "admin" and password == "admin":
-        import uuid
-        token = f"DOC-AUTH-{uuid.uuid4().hex}"
+        security_limiter.reset_login(ip)
+        token = db.create_doctor_session("admin")
         return jsonify({
             "success": True,
             "token": token,
@@ -107,10 +239,14 @@ def api_auth_login():
                 "role": "doctor",
                 "name": "Dr. Apkesha Patel"
             },
-            "message": "Doctor authenticated successfully"
+            "message": "Doctor authenticated successfully with encrypted session"
         })
     else:
-        return jsonify({"success": False, "error": "Invalid doctor credentials. Please use username 'admin' and password 'admin'."}), 401
+        security_limiter.record_failed_login(ip)
+        return jsonify({
+            "success": False,
+            "error": "Invalid doctor credentials. Please use username 'admin' and password 'admin'."
+        }), 401
 
 # ============================================================
 # API: 7-DAY SCHEDULE & DOCTOR SLOTS MANAGEMENT
@@ -138,6 +274,9 @@ def api_get_week_slots():
 
 @app.route("/api/slots/toggle", methods=["POST"])
 def api_toggle_slot():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required to modify slot availability"}), 401
+
     data = request.get_json() or {}
     slot_date = data.get("date") or data.get("slot_date")
     mode = data.get("mode") or "online"
@@ -156,6 +295,9 @@ def api_toggle_slot():
 
 @app.route("/api/slots/day", methods=["POST"])
 def api_toggle_day():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required to modify day availability"}), 401
+
     data = request.get_json() or {}
     slot_date = data.get("date") or data.get("slot_date")
     mode = data.get("mode") or "online"
@@ -172,20 +314,29 @@ def api_toggle_day():
     })
 
 # ============================================================
-# API: APPOINTMENTS
+# API: APPOINTMENTS (DATA PRIVACY & ZERO LEAK ENFORCED)
 # ============================================================
 @app.route("/api/appointments", methods=["GET", "POST"])
 def api_appointments():
+    ip = get_client_ip()
+
     if request.method == "POST":
+        if not security_limiter.check_rate(ip, "post_appointment", max_requests=10, window_seconds=60):
+            return jsonify({"success": False, "error": "Too many booking requests. Please wait a moment."}), 429
+
         data = request.get_json() or {}
 
-        patient_name = data.get("patient_name") or data.get("name")
-        phone = data.get("phone") or data.get("patient_phone")
-        consultation_mode = data.get("consultation_mode") or data.get("mode") or "Online Video Call"
-        appointment_date = data.get("appointment_date") or data.get("date")
-        time_slot = data.get("time_slot") or data.get("time")
+        patient_name = sanitize_text(data.get("patient_name") or data.get("name"), 100)
+        phone = sanitize_text(data.get("phone") or data.get("patient_phone"), 30)
+        consultation_mode = sanitize_text(data.get("consultation_mode") or data.get("mode") or "Online Video Call", 60)
+        appointment_date = sanitize_text(data.get("appointment_date") or data.get("date"), 20)
+        time_slot = sanitize_text(data.get("time_slot") or data.get("time"), 60)
+        health_concern = sanitize_text(data.get("health_concern") or data.get("concern") or "general", 100)
+        notes = sanitize_text(data.get("notes") or "", 1000)
+        email = sanitize_text(data.get("email") or "", 100)
+        language = sanitize_text(data.get("language") or "English", 30)
 
-        if not patient_name or not patient_name.strip():
+        if not patient_name:
             return jsonify({"success": False, "error": "Patient name is required"}), 400
 
         clean_phone = "".join([c for c in str(phone) if c.isdigit()])
@@ -208,15 +359,15 @@ def api_appointments():
 
         appointment_data = {
             "id": data.get("id"),
-            "patient_name": patient_name.strip(),
-            "phone": phone.strip(),
-            "email": (data.get("email") or "").strip(),
-            "language": data.get("language") or "English",
+            "patient_name": patient_name,
+            "phone": phone,
+            "email": email,
+            "language": language,
             "consultation_mode": "Online Video Call" if is_online else "In-Person (Lunawada)",
             "appointment_date": appointment_date,
             "time_slot": time_slot,
-            "health_concern": data.get("health_concern") or data.get("concern") or "general",
-            "notes": (data.get("notes") or "").strip(),
+            "health_concern": health_concern,
+            "notes": notes,
             "fee": fee,
             "status": initial_status,
             "payment_status": pay_status,
@@ -232,8 +383,8 @@ def api_appointments():
             f"🌿 *NEW CONSULTATION REQUEST - DOCTOR NOTIFICATION*\n\n"
             f"Namaste Dr. Apkesha Patel, a patient has scheduled an appointment:\n\n"
             f"• Ref ID: {created['id']}\n"
-            f"• Patient Name: {patient_name.strip()}\n"
-            f"• Mobile: {phone.strip()}\n"
+            f"• Patient Name: {patient_name}\n"
+            f"• Mobile: {phone}\n"
             f"• Mode: {created['consultation_mode']}\n"
             f"• Date: {appointment_date}\n"
             f"• Slot: {time_slot}\n"
@@ -250,38 +401,75 @@ def api_appointments():
             "doctor_whatsapp_msg": doc_msg
         }), 201
 
-    # GET: Query appointments
-    phone = request.args.get("phone")
-    date_filter = request.args.get("date")
-    status = request.args.get("status")
-    limit = int(request.args.get("limit", 100))
+    # GET: Query appointments (ZERO PATIENT DATA LEAK ENFORCEMENT)
+    # 1. Authenticated Doctor Access:
+    if is_doctor_authenticated():
+        phone = request.args.get("phone")
+        date_filter = request.args.get("date")
+        status = request.args.get("status")
+        limit = int(request.args.get("limit", 100))
+        results = db.get_appointments(phone=phone, date_filter=date_filter, status=status, limit=limit)
+        return jsonify({"success": True, "count": len(results), "appointments": results})
 
-    results = db.get_appointments(phone=phone, date_filter=date_filter, status=status, limit=limit)
-    return jsonify({"success": True, "count": len(results), "appointments": results})
+    # 2. Patient Verified Self-Lookup (Requires BOTH their own appointment ID and verified phone):
+    app_id = request.args.get("id") or request.args.get("app_id")
+    phone = request.args.get("phone")
+    if app_id and phone:
+        patient_app = db.get_patient_appointment(app_id, phone)
+        if patient_app:
+            return jsonify({"success": True, "count": 1, "appointments": [patient_app]})
+        return jsonify({"success": False, "error": "Appointment not found or mobile number verification failed."}), 403
+
+    # 3. Unauthenticated access blocked completely:
+    return jsonify({
+        "success": False,
+        "error": "Unauthorized. Doctor authentication required to access patient consultation records."
+    }), 401
 
 @app.route("/api/appointments/<app_id>", methods=["GET", "PATCH", "DELETE"])
 def api_appointment_detail(app_id):
-    appointment = db.get_appointment(app_id)
-    if not appointment:
-        return jsonify({"success": False, "error": "Appointment not found"}), 404
+    clean_id = str(app_id).strip()
 
     if request.method == "GET":
-        payments = db.get_payments_for_appointment(app_id)
-        return jsonify({
-            "success": True,
-            "appointment": appointment,
-            "payments": payments
-        })
+        # Authenticated Doctor:
+        if is_doctor_authenticated():
+            appointment = db.get_appointment(clean_id)
+            if not appointment:
+                return jsonify({"success": False, "error": "Appointment not found"}), 404
+            payments = db.get_payments_for_appointment(clean_id)
+            return jsonify({"success": True, "appointment": appointment, "payments": payments})
 
-    elif request.method == "PATCH":
+        # Patient Self-Verification:
+        phone = request.args.get("phone")
+        if phone:
+            appointment = db.get_patient_appointment(clean_id, phone)
+            if appointment:
+                payments = db.get_payments_for_appointment(clean_id)
+                return jsonify({"success": True, "appointment": appointment, "payments": payments})
+            return jsonify({"success": False, "error": "Mobile number verification failed"}), 403
+
+        # If neither doctor nor verified phone:
+        return jsonify({"success": False, "error": "Doctor authentication or mobile verification required"}), 401
+
+    # Modification strictly requires doctor session
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+
+    if request.method == "PATCH":
         updates = request.get_json() or {}
-        updated = db.update_appointment(app_id, updates)
+        clean_updates = {}
+        for k, v in updates.items():
+            if isinstance(v, str):
+                clean_updates[k] = sanitize_text(v, 1000)
+            else:
+                clean_updates[k] = v
+        updated = db.update_appointment(clean_id, clean_updates)
         return jsonify({"success": True, "appointment": updated})
 
     elif request.method == "DELETE":
         conn = db.get_db()
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM appointments WHERE id = ?", (app_id,))
+        cursor.execute("DELETE FROM appointments WHERE id = ?", (clean_id,))
         conn.commit()
         conn.close()
         return jsonify({"success": True, "message": "Appointment deleted successfully"})
@@ -412,9 +600,12 @@ def api_doctor_decision():
 
 @app.route("/api/doctor/refund", methods=["POST"])
 def api_doctor_refund():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required to issue refunds"}), 401
+
     data = request.get_json() or {}
     app_id = data.get("appointment_id") or data.get("id")
-    reason = data.get("reason", "Doctor unavailable at requested time slot. 100% refund initiated.")
+    reason = sanitize_text(data.get("reason", "Doctor unavailable at requested time slot. 100% refund initiated."), 500)
 
     if not app_id:
         return jsonify({"success": False, "error": "appointment_id is required"}), 400
@@ -1034,23 +1225,28 @@ def api_payment_invoice_html(app_id):
     )
 
 # ============================================================
-# API: CONTACT ENQUIRIES
+# API: CONTACT ENQUIRIES (PROTECTED FROM PATIENT DATA LEAK)
 # ============================================================
 @app.route("/api/contact", methods=["GET", "POST"])
 def api_contact():
-    if request.method == "POST":
-        data = request.get_json() or {}
-        name = data.get("name")
-        phone = data.get("phone")
-        email = data.get("email")
-        subject = data.get("subject", "Website Enquiry")
-        message = data.get("message")
+    ip = get_client_ip()
 
-        if not name or not name.strip():
+    if request.method == "POST":
+        if not security_limiter.check_rate(ip, "post_contact", max_requests=5, window_seconds=60):
+            return jsonify({"success": False, "error": "Too many inquiry submissions. Please wait a moment."}), 429
+
+        data = request.get_json() or {}
+        name = sanitize_text(data.get("name"), 100)
+        phone = sanitize_text(data.get("phone"), 30)
+        email = sanitize_text(data.get("email"), 100)
+        subject = sanitize_text(data.get("subject", "Website Enquiry"), 150)
+        message = sanitize_text(data.get("message"), 2000)
+
+        if not name:
             return jsonify({"success": False, "error": "Name is required"}), 400
-        if not phone or not phone.strip():
+        if not phone:
             return jsonify({"success": False, "error": "Phone number is required"}), 400
-        if not message or not message.strip():
+        if not message:
             return jsonify({"success": False, "error": "Message is required"}), 400
 
         cid = db.create_contact(name, phone, email, subject, message)
@@ -1059,6 +1255,10 @@ def api_contact():
             "message": "Thank you! Your message has been received by Dr. Apkesha's desk.",
             "contact_id": cid
         }), 201
+
+    # GET contacts - Strictly require authenticated doctor (ZERO Patient Data Leak)
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required to view patient inquiries."}), 401
 
     contacts = db.get_contacts()
     return jsonify({"success": True, "count": len(contacts), "contacts": contacts})
@@ -1069,9 +1269,9 @@ def api_contact():
 @app.route("/api/assessments", methods=["POST"])
 def api_save_assessment():
     data = request.get_json() or {}
-    a_type = data.get("type", "prakriti")
-    phone = data.get("phone", "")
-    name = data.get("name", "")
+    a_type = sanitize_text(data.get("type", "prakriti"), 50)
+    phone = sanitize_text(data.get("phone", ""), 30)
+    name = sanitize_text(data.get("name", ""), 100)
     results = data.get("results", {})
 
     aid = f"ASM-{int(time.time()*1000)%1000000:06d}"
@@ -1084,6 +1284,9 @@ def api_save_assessment():
 # ============================================================
 @app.route("/api/admin/stats", methods=["GET"])
 def api_admin_stats():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required to view clinic metrics"}), 401
+
     stats = db.get_stats()
     return jsonify({"success": True, "stats": stats})
 

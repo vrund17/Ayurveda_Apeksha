@@ -14,6 +14,8 @@ class AyurvedaBackendTests(unittest.TestCase):
     def setUpClass(cls):
         cls.client = app.test_client()
         db.init_db()
+        cls.doctor_token = db.create_doctor_session("admin")
+        cls.auth_headers = {"Authorization": f"Bearer {cls.doctor_token}"}
 
     def test_01_doctor_info(self):
         res = self.client.get('/api/doctor-info')
@@ -214,8 +216,8 @@ class AyurvedaBackendTests(unittest.TestCase):
         data = res.get_json()
         self.assertTrue(data['success'])
 
-        # Query contacts
-        res_list = self.client.get('/api/contact')
+        # Query contacts (authenticated doctor)
+        res_list = self.client.get('/api/contact', headers=self.auth_headers)
         self.assertEqual(res_list.status_code, 200)
         self.assertGreaterEqual(res_list.get_json()['count'], 1)
         print("✅ test_11_contact_api passed!")
@@ -238,7 +240,7 @@ class AyurvedaBackendTests(unittest.TestCase):
         print("✅ test_12_assessments_api passed!")
 
     def test_13_admin_stats(self):
-        res = self.client.get('/api/admin/stats')
+        res = self.client.get('/api/admin/stats', headers=self.auth_headers)
         self.assertEqual(res.status_code, 200)
         data = res.get_json()
         self.assertTrue(data['success'])
@@ -320,7 +322,7 @@ class AyurvedaBackendTests(unittest.TestCase):
         res = self.client.post('/api/doctor-info', json={
             "razorpay_key_id": "rzp_test_sample123",
             "razorpay_key_secret": "test_secret_abc"
-        })
+        }, headers=self.auth_headers)
         self.assertEqual(res.status_code, 200)
         res_info = self.client.get('/api/doctor-info')
         data = res_info.get_json()
@@ -334,6 +336,8 @@ class AyurvedaBackendTests(unittest.TestCase):
         auth_data = login_res.get_json()
         self.assertTrue(auth_data['success'])
         self.assertEqual(auth_data['user']['username'], 'admin')
+        login_token = auth_data['token']
+        doc_headers = {"Authorization": f"Bearer {login_token}"}
 
         # Invalid credentials test
         invalid_login = self.client.post('/api/auth/login', json={"username": "wrong", "password": "bad"})
@@ -346,14 +350,14 @@ class AyurvedaBackendTests(unittest.TestCase):
         self.assertTrue(week_data['success'])
         self.assertEqual(len(week_data['week']), 7)
 
-        # 3. Test Toggle Slot Availability
+        # 3. Test Toggle Slot Availability with Doctor Token
         today_str = week_data['week'][0]['date']
         toggle_res = self.client.post('/api/slots/toggle', json={
             "date": today_str,
             "mode": "online",
             "time_slot": "02:00 PM – 02:30 PM",
             "is_available": False
-        })
+        }, headers=doc_headers)
         self.assertEqual(toggle_res.status_code, 200)
 
         # 4. Test Single Date Slots
@@ -365,6 +369,95 @@ class AyurvedaBackendTests(unittest.TestCase):
         self.assertIsNotNone(target_slot)
         self.assertFalse(target_slot['is_available'])
         print("✅ test_20_slots_and_auth passed!")
+
+    def test_21_security_unauthenticated_appointments_leak_blocked(self):
+        """Verifies that unauthorized requests cannot harvest patient consultation records (Zero Data Leak)."""
+        res = self.client.get('/api/appointments')
+        self.assertEqual(res.status_code, 401)
+        data = res.get_json()
+        self.assertFalse(data['success'])
+        self.assertIn('Unauthorized', data['error'])
+
+        # Authorized doctor can read appointments list
+        res_auth = self.client.get('/api/appointments', headers=self.auth_headers)
+        self.assertEqual(res_auth.status_code, 200)
+        self.assertTrue(res_auth.get_json()['success'])
+        print("✅ test_21_security_unauthenticated_appointments_leak_blocked passed!")
+
+    def test_22_security_patient_phone_verification(self):
+        """Verifies that a patient can ONLY check their own appointment with matching verified mobile number."""
+        # 1. Matching phone & ID -> returns appointment successfully
+        res_ok = self.client.get(f'/api/appointments/{self.online_app_id}?phone=9898012345')
+        self.assertEqual(res_ok.status_code, 200)
+        self.assertTrue(res_ok.get_json()['success'])
+
+        # 2. Wrong phone -> blocked with 403 Forbidden
+        res_wrong = self.client.get(f'/api/appointments/{self.online_app_id}?phone=9999900000')
+        self.assertEqual(res_wrong.status_code, 403)
+
+        # 3. No phone and no doctor auth -> blocked with 401
+        res_no_auth = self.client.get(f'/api/appointments/{self.online_app_id}')
+        self.assertEqual(res_no_auth.status_code, 401)
+        print("✅ test_22_security_patient_phone_verification passed!")
+
+    def test_23_security_contact_inquiries_leak_blocked(self):
+        """Verifies that confidential patient inquiries cannot be scraped without doctor session."""
+        res = self.client.get('/api/contact')
+        self.assertEqual(res.status_code, 401)
+        self.assertFalse(res.get_json()['success'])
+
+        # Doctor with token can view inquiries
+        res_auth = self.client.get('/api/contact', headers=self.auth_headers)
+        self.assertEqual(res_auth.status_code, 200)
+        self.assertTrue(res_auth.get_json()['success'])
+        print("✅ test_23_security_contact_inquiries_leak_blocked passed!")
+
+    def test_24_security_directory_traversal_and_database_exposure_blocked(self):
+        """Verifies that sensitive database files, python sources, and secrets are strictly blocked."""
+        # Block direct SQLite download
+        res_db = self.client.get('/ayurveda.db')
+        self.assertEqual(res_db.status_code, 403)
+
+        # Block Python source files
+        res_py = self.client.get('/server.py')
+        self.assertEqual(res_py.status_code, 403)
+
+        # Block dotfiles (.git, .env)
+        res_dot = self.client.get('/.env')
+        self.assertEqual(res_dot.status_code, 403)
+
+        # Block path traversal
+        res_trav = self.client.get('/..%2f..%2fetc%2fpasswd')
+        self.assertIn(res_trav.status_code, [400, 403, 404])
+        print("✅ test_24_security_directory_traversal_and_database_exposure_blocked passed!")
+
+    def test_25_security_headers_present(self):
+        """Verifies comprehensive defense-in-depth security headers (CSP, HSTS, X-Frame-Options, etc.)."""
+        res = self.client.get('/')
+        self.assertEqual(res.headers.get('X-Frame-Options'), 'SAMEORIGIN')
+        self.assertEqual(res.headers.get('X-Content-Type-Options'), 'nosniff')
+        self.assertIn('max-age=31536000', res.headers.get('Strict-Transport-Security', ''))
+        self.assertIn('default-src', res.headers.get('Content-Security-Policy', ''))
+        print("✅ test_25_security_headers_present passed!")
+
+    def test_26_security_brute_force_lockout(self):
+        """Verifies that 5 consecutive failed logins trigger 429 Too Many Requests lockout."""
+        from server import security_limiter
+        test_ip = "192.168.1.99"
+        # Reset any prior state for test IP
+        security_limiter.reset_login(test_ip)
+
+        for _ in range(5):
+            res = self.client.post('/api/auth/login', json={"username": "admin", "password": "wrongpassword"}, environ_base={'REMOTE_ADDR': test_ip})
+            self.assertEqual(res.status_code, 401)
+
+        # 6th attempt must be blocked by rate limiter with 429
+        res_locked = self.client.post('/api/auth/login', json={"username": "admin", "password": "wrongpassword"}, environ_base={'REMOTE_ADDR': test_ip})
+        self.assertEqual(res_locked.status_code, 429)
+        self.assertIn('Too many failed login attempts', res_locked.get_json()['error'])
+        # Cleanup
+        security_limiter.reset_login(test_ip)
+        print("✅ test_26_security_brute_force_lockout passed!")
 
 if __name__ == '__main__':
     unittest.main()

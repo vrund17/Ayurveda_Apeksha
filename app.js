@@ -1,6 +1,6 @@
 // ============================================================
 // DR. APKESHA PATEL - AYURVEDIC HEALTHCARE PERSONAL BRAND ENGINE
-// BAMS | 4–5 Years Professional Healthcare Experience
+// BAMS | 4+ Years Professional Healthcare Experience
 // AYUSH Medical Officer (Govt. Primary Health Centre, Gujarat)
 // Practice: Online Consultations & Offline (Lunawada, Mahisagar, Gujarat 389230)
 // Contact: +91 83476 75394 | Email: apexapatel316@gmail.com
@@ -10,7 +10,7 @@ const DEFAULT_DOCTOR_DATA = {
   name: "Dr. Apkesha Patel",
   degree: "BAMS – Bachelor of Ayurvedic Medicine and Surgery",
   title: "Ayurvedic Physician | AYUSH Medical Officer (Govt. Primary Health Centre, Gujarat)",
-  experience: "4–5 Years of Professional Healthcare Experience",
+  experience: "4+ Years of Professional Healthcare Experience",
   background: "Previously served as an AYUSH Medical Officer at a Government Primary Health Centre (PHC) in Gujarat",
   regNo: "GAC Registered [Gujarat Ayurvedic Board Reg: Available on Request / GAC-XXXX]",
   clinicName: "Dr. Apkesha Patel Ayurvedic Consultation Clinic",
@@ -23,7 +23,7 @@ const DEFAULT_DOCTOR_DATA = {
   onlineFee: 600,
   opdTimings: "Mon – Sat: 5:00 PM – 8:30 PM & Sun: 9:30 AM – 1:00 PM (By Prior Appointment)",
   teleTimings: "Daily: 2:00 PM – 4:30 PM & 8:30 PM – 9:30 PM (Pan-India & Worldwide Video Call)",
-  aboutBio: "Dr. Apkesha Patel is an experienced Ayurvedic physician (BAMS) with 4–5 years of dedicated professional healthcare experience, including foundational clinical service as an AYUSH Medical Officer at a Government Primary Health Centre (PHC) in Gujarat. Her practice combines authentic classical Ayurvedic principles (Hetu Viparita Chikitsa, Prakriti evaluation, and Pathya-Apathya nutritional guidance) with modern clinical acumen to provide root-cause relief for chronic disorders. Fluent in Gujarati, Hindi, and English, she offers both convenient online consultations for patients worldwide and in-person consultations in Lunawada, Mahisagar, Gujarat."
+  aboutBio: "Dr. Apkesha Patel is an experienced Ayurvedic physician (BAMS) with 4+ years of dedicated professional healthcare experience, including foundational clinical service as an AYUSH Medical Officer at a Government Primary Health Centre (PHC) in Gujarat. Her practice combines authentic classical Ayurvedic principles (Hetu Viparita Chikitsa, Prakriti evaluation, and Pathya-Apathya nutritional guidance) with modern clinical acumen to provide root-cause relief for chronic disorders. Fluent in Gujarati, Hindi, and English, she offers both convenient online consultations for patients worldwide and in-person consultations in Lunawada, Mahisagar, Gujarat."
 };
 
 // ============================================================
@@ -32,7 +32,7 @@ const DEFAULT_DOCTOR_DATA = {
 const I18N = {
   en: {
     langName: "English",
-    topNotice: "AYUSH Medical Officer • Govt. Primary Health Centre (PHC), Gujarat • 4–5 Years Healthcare Experience",
+    topNotice: "AYUSH Medical Officer • Govt. Primary Health Centre (PHC), Gujarat • 4+ Years Healthcare Experience",
     navAbout: "About",
     navServices: "Services",
     navOnline: "Online OPD",
@@ -47,13 +47,13 @@ const I18N = {
     navDisclaimer: "Medical Disclaimer",
     
     // Hero
-    heroBadge: "4–5 Years of Professional Healthcare Experience",
+    heroBadge: "4+ Years of Professional Healthcare Experience",
     heroHeading: "Rediscover Holistic Well-being Through Ayurveda",
     heroDesc: "Personalised Ayurvedic healthcare guidance from an experienced Ayurvedic physician, combining traditional knowledge with a patient-focused approach.",
     heroGovtTag: "Previously served as an AYUSH Medical Officer at a Government Primary Health Centre in Gujarat.",
     heroBtnBook: "Book a Consultation",
     heroBtnMeet: "Meet Your Doctor",
-    heroStat1Val: "4–5 Yrs",
+    heroStat1Val: "4+ Yrs",
     heroStat1Lbl: "Healthcare Experience",
     heroStat2Val: "Govt. PHC",
     heroStat2Lbl: "AYUSH Medical Officer",
@@ -66,7 +66,7 @@ const I18N = {
     introBadge: "Meet Your Doctor",
     introHeading: "Empathetic, Root-Cause Healthcare Grounded in Classical Ayurveda",
     introDegree: "BAMS – Bachelor of Ayurvedic Medicine and Surgery",
-    introExp: "4–5 Years Professional Healthcare Experience",
+    introExp: "4+ Years Professional Healthcare Experience",
     introGovt: "Former AYUSH Medical Officer, Government Primary Health Centre (PHC), Gujarat",
     introBio1: "Dr. Apkesha Patel is an experienced Ayurvedic physician dedicated to providing patient-centered, root-cause healing. Having served as an AYUSH Medical Officer at a Government Primary Health Centre in Gujarat, she brings hands-on clinical acumen from treating a wide demographic of patients with diverse acute and chronic ailments.",
     introBio2: "Her healthcare philosophy treats the patient, not just the symptom. She formulates individualised therapeutic strategies incorporating classical Shastriya formulations, daily routine realignment (Dinacharya), and personalised dietary modifications (Pathya-Apathya).",
@@ -81,7 +81,7 @@ const I18N = {
     whyBadge: "Why Choose Dr. Apkesha",
     whyHeading: "Genuine Clinical Strengths You Can Rely On",
     whySub: "Our practice is built on transparency, rigorous medical ethics, and authentic Ayurvedic science.",
-    why1Title: "4–5 Years Healthcare Experience",
+    why1Title: "4+ Years Healthcare Experience",
     why1Desc: "Solid clinical tenure treating thousands of patients across primary and specialized healthcare setups.",
     why2Title: "Government PHC Background",
     why2Desc: "Grassroots public healthcare service as an AYUSH Medical Officer in Gujarat, providing deep diagnostic acumen.",
@@ -188,7 +188,7 @@ const I18N = {
 
   gu: {
     langName: "ગુજરાતી",
-    topNotice: "આયુષ મેડિકલ ઓફિસર • સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC), ગુજરાત • ૪–૫ વર્ષનો આરોગ્ય સેવા અનુભવ",
+    topNotice: "આયુષ મેડિકલ ઓફિસર • સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC), ગુજરાત • ૪+ વર્ષનો આરોગ્ય સેવા અનુભવ",
     navAbout: "પરિચય",
     navServices: "સેવાઓ",
     navOnline: "ઓનલાઇન OPD",
@@ -203,13 +203,13 @@ const I18N = {
     navDisclaimer: "તબીબી ડિસ્ક્લેમર",
 
     // Hero
-    heroBadge: "૪–૫ વર્ષનો પ્રોફેશનલ આરોગ્ય સેવા અનુભવ",
+    heroBadge: "૪+ વર્ષનો પ્રોફેશનલ આરોગ્ય સેવા અનુભવ",
     heroHeading: "આયુર્વેદ દ્વારા સર્વાંગી સ્વાસ્થ્યની પુનઃપ્રાપ્તિ",
     heroDesc: "અનુભવી આયુર્વેદિક ચિકિત્સક દ્વારા પરંપરાગત શાસ્ત્રીય જ્ઞાન અને દર્દી-કેન્દ્રિત અભિગમ સાથે વ્યક્તિગત આરોગ્ય માર્ગદર્શન.",
     heroGovtTag: "ગુજરાતના સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC) ખાતે પૂર્વ આયુષ મેડિકલ ઓફિસર તરીકે સેવા આપી ચૂક્યા છે.",
     heroBtnBook: "પરામર્શ બુક કરો",
     heroBtnMeet: "ડૉક્ટરને મળો",
-    heroStat1Val: "૪–૫ વર્ષ",
+    heroStat1Val: "૪+ વર્ષ",
     heroStat1Lbl: "આરોગ્ય સેવા અનુભવ",
     heroStat2Val: "સરકારી PHC",
     heroStat2Lbl: "પૂર્વ આયુષ મેડિકલ ઓફિસર",
@@ -222,7 +222,7 @@ const I18N = {
     introBadge: "ડૉક્ટરનો પરિચય",
     introHeading: "શાસ્ત્રીય આયુર્વેદ પર આધારિત દર્દી-કેન્દ્રિત અને મૂળ-કારણ સારવાર",
     introDegree: "BAMS – બેચલર ઓફ આયુર્વેદિક મેડિસિન એન્ડ સર્જરી",
-    introExp: "૪–૫ વર્ષનો પ્રોફેશનલ આરોગ્ય સેવા અનુભવ",
+    introExp: "૪+ વર્ષનો પ્રોફેશનલ આરોગ્ય સેવા અનુભવ",
     introGovt: "પૂર્વ આયુષ મેડિકલ ઓફિસર, સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC), ગુજરાત",
     introBio1: "ડૉ. અપેક્ષા પટેલ એક સમર્પિત આયુર્વેદિક ચિકિત્સક છે, જે દર્દીના રોગના મૂળ કારણને શોધીને સચોટ સારવાર આપવા માટે પ્રતિબદ્ધ છે. ગુજરાતના સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC) ખાતે આયુષ મેડિકલ ઓફિસર તરીકે હજારો દર્દીઓને સફળતાપૂર્વક તપાસ્યા બાદ તેઓ ઊંડો ક્લિનિકલ અનુભવ ધરાવે છે.",
     introBio2: "તેમનો ચિકિત્સા સિદ્ધાંત માત્ર લક્ષણોને દબાવવાને બદલે દર્દીની પ્રકૃતિ, પાચનશક્તિ (અગ્નિ), દૈનિક દિનચર્યા અને પથ્ય-અપથ્ય (આહાર નિયમો) પર ધ્યાન કેન્દ્રિત કરીને કાયમી સ્વાસ્થ્ય પ્રદાન કરવાનો છે.",
@@ -237,7 +237,7 @@ const I18N = {
     whyBadge: "શા માટે સંપર્ક કરવો",
     whyHeading: "વિશ્વાસપાત્ર ક્લિનિકલ ક્ષમતાઓ",
     whySub: "અમારો અભિગમ પારદર્શિતા, તબીબી નીતિશાસ્ત્ર અને વાસ્તવિક આયુર્વેદ વિજ્ઞાન પર આધારિત છે.",
-    why1Title: "૪–૫ વર્ષનો તબીબી અનુભવ",
+    why1Title: "૪+ વર્ષનો તબીબી અનુભવ",
     why1Desc: "પ્રાથમિક અને વિશિષ્ટ આરોગ્ય કેન્દ્રોમાં હજારો દર્દીઓની સફળ સારવારનો મજબૂત ક્લિનિકલ આધાર.",
     why2Title: "સરકારી PHC સેવાનો અનુભવ",
     why2Desc: "ગુજરાતના સરકારી આરોગ્ય કેન્દ્રમાં આયુષ મેડિકલ ઓફિસર તરીકે જમીની સ્તરે મેળવેલ ઊંડો નિદાન અનુભવ.",
@@ -344,7 +344,7 @@ const I18N = {
 
   hi: {
     langName: "हिन्दी",
-    topNotice: "आयुष मेडिकल ऑफिसर • सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC), गुजरात • ४–५ वर्ष का स्वास्थ्य सेवा अनुभव",
+    topNotice: "आयुष मेडिकल ऑफिसर • सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC), गुजरात • ४+ वर्ष का स्वास्थ्य सेवा अनुभव",
     navAbout: "परिचय",
     navServices: "सेवाएं",
     navOnline: "ऑनलाइन OPD",
@@ -359,13 +359,13 @@ const I18N = {
     navDisclaimer: "चिकित्सीय अस्वीकरण",
 
     // Hero
-    heroBadge: "४–५ वर्षों का पेशेवर स्वास्थ्य सेवा अनुभव",
+    heroBadge: "४+ वर्षों का पेशेवर स्वास्थ्य सेवा अनुभव",
     heroHeading: "आयुर्वेद के माध्यम से समग्र स्वास्थ्य की पुनर्प्राप्ति",
     heroDesc: "अनुभवी आयुर्वेदिक चिकित्सक द्वारा पारंपरिक शास्त्रीय ज्ञान और रोगी-केंद्रित दृष्टिकोण के साथ व्यक्तिगत स्वास्थ्य मार्गदर्शन।",
     heroGovtTag: "गुजरात के सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC) में पूर्व आयुष मेडिकल ऑफिसर के रूप में सेवाएं दी हैं।",
     heroBtnBook: "परामर्श बुक करें",
     heroBtnMeet: "डॉक्टर से मिलें",
-    heroStat1Val: "४–५ वर्ष",
+    heroStat1Val: "४+ वर्ष",
     heroStat1Lbl: "स्वास्थ्य सेवा अनुभव",
     heroStat2Val: "सरकारी PHC",
     heroStat2Lbl: "पूर्व आयुष मेडिकल ऑफिसर",
@@ -378,7 +378,7 @@ const I18N = {
     introBadge: "डॉक्टर का परिचय",
     introHeading: "शास्त्रीय आयुर्वेद पर आधारित सहानुभूतिपूर्ण एवं मूल-कारण उपचार",
     introDegree: "BAMS – बैचलर ऑफ आयुर्वेदिक मेडिसिन एंड सर्जरी",
-    introExp: "४–५ वर्ष का पेशेवर स्वास्थ्य सेवा अनुभव",
+    introExp: "४+ वर्ष का पेशेवर स्वास्थ्य सेवा अनुभव",
     introGovt: "पूर्व आयुष मेडिकल ऑफिसर, सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC), गुजरात",
     introBio1: "डॉ. अपेक्षा पटेल एक समर्पित आयुर्वेदिक चिकित्सक हैं, जो रोगी-केंद्रित और बीमारी के मूल कारण के निवारण हेतु प्रतिबद्ध हैं। गुजरात के सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC) में आयुष मेडिकल ऑफिसर के रूप में हजारों रोगियों के सफल उपचार का समृद्ध व्यावहारिक अनुभव उनके पास है।",
     introBio2: "उनका चिकित्सा दर्शन केवल लक्षणों को दबाने के बजाय रोगी की प्रकृति, पाचक अग्नि, दिनचर्या और पथ्य-अपथ्य (आहार नियमों) को संतुलित कर स्थायी स्वास्थ्य प्रदान करना है।",
@@ -393,7 +393,7 @@ const I18N = {
     whyBadge: "डॉ. अपेक्षा को क्यों चुनें",
     whyHeading: "प्रामाणिक चिकित्सीय अनुभव जिस पर आप भरोसा कर सकते हैं",
     whySub: "हमारा अभ्यास पारदर्शिता, कठोर चिकित्सा नैतिकता और प्रामाणिक आयुर्वेद विज्ञान पर आधारित है।",
-    why1Title: "४–५ वर्षों का चिकित्सीय अनुभव",
+    why1Title: "४+ वर्षों का चिकित्सीय अनुभव",
     why1Desc: "प्राथमिक और विशिष्ट स्वास्थ्य केंद्रों में हजारों मरीजों के सफल उपचार का ठोस आधार।",
     why2Title: "सरकारी PHC सेवा का अनुभव",
     why2Desc: "गुजरात के सरकारी प्राथमिक स्वास्थ्य केंद्र में आयुष मेडिकल ऑफिसर के रूप में गहन नैदानिक अनुभव।",
@@ -2361,7 +2361,20 @@ function closeBookingModal() {
 }
 
 // ============================================================
-// MY BOOKINGS MODAL (FETCH FROM SERVER & LOCAL STORAGE)
+// SECURITY & DATA PRIVACY HELPERS
+// ============================================================
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// ============================================================
+// MY BOOKINGS MODAL (PATIENT-SPECIFIC SECURE LOOKUP)
 // ============================================================
 async function openMyBookingsModal() {
   const modal = document.getElementById('myBookingsModal');
@@ -2371,20 +2384,23 @@ async function openMyBookingsModal() {
   list.innerHTML = `<div class="p-6 text-center text-xs text-stone-500">Fetching your consultation records...</div>`;
   modal.classList.remove('hidden');
 
-  try {
-    const res = await fetch('/api/appointments');
-    const data = await res.json();
-    if (data.success && data.appointments) {
-      const serverApps = data.appointments;
-      serverApps.forEach(s => {
-        if (!appointments.some(a => a.id === s.id)) {
-          appointments.push(s);
-        }
-      });
+  // Verify and update only the current patient's appointments (Zero Data Leak)
+  if (appointments.length > 0) {
+    try {
+      await Promise.all(appointments.map(async (a) => {
+        if (!a.id || !a.phone) return;
+        try {
+          const res = await fetch(`/api/appointments/${encodeURIComponent(a.id)}?phone=${encodeURIComponent(a.phone)}`);
+          const data = await res.json();
+          if (data.success && data.appointment) {
+            Object.assign(a, data.appointment);
+          }
+        } catch (_) {}
+      }));
       saveAppointments();
+    } catch (e) {
+      console.warn("Could not sync patient appointments:", e);
     }
-  } catch (e) {
-    console.warn("Could not fetch remote appointments:", e);
   }
 
   if (appointments.length === 0) {
@@ -2392,7 +2408,7 @@ async function openMyBookingsModal() {
       <div class="text-center py-8 space-y-2 text-stone-500">
         <i data-lucide="calendar-x" class="w-10 h-10 mx-auto text-stone-400"></i>
         <p class="text-xs font-medium">No recent appointment requests submitted in this browser.</p>
-        <p class="text-[11px] text-stone-400">Past clinical records (50+ active patients) are handled securely through Dr. Apkesha's clinic desk.</p>
+        <p class="text-[11px] text-stone-400">Past clinical records are handled privately & securely through Dr. Apkesha's clinic desk.</p>
       </div>
     `;
   } else {
@@ -2413,12 +2429,12 @@ async function openMyBookingsModal() {
       return `
         <div class="p-4 rounded-2xl border border-stone-200 bg-[#FAF8F1] space-y-2 text-xs">
           <div class="flex items-center justify-between">
-            <strong class="font-bold text-[#174C3C]">${patientName}</strong>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 font-semibold">${a.id}</span>
+            <strong class="font-bold text-[#174C3C]">${escapeHtml(patientName)}</strong>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 font-semibold">${escapeHtml(a.id)}</span>
           </div>
           <div class="text-stone-600 flex items-center justify-between text-[11px]">
-            <span>${consultMode}</span>
-            <span class="font-semibold text-stone-900">${appDate} • ${timeSlot}</span>
+            <span>${escapeHtml(consultMode)}</span>
+            <span class="font-semibold text-stone-900">${escapeHtml(appDate)} • ${escapeHtml(timeSlot)}</span>
           </div>
           <div class="pt-2 border-t border-stone-200/60 flex items-center justify-between text-[11px]">
             <div>${payBadge}</div>
@@ -2428,7 +2444,7 @@ async function openMyBookingsModal() {
                   Pay Now
                 </button>
               ` : `
-                <button onclick="openReceiptViewer('${a.id}')" class="px-2.5 py-1 rounded-lg border border-[#174C3C]/30 bg-white text-[#174C3C] font-bold text-[10px] hover:bg-stone-50 inline-flex items-center gap-1">
+                <button onclick="openReceiptViewer('${escapeHtml(a.id)}')" class="px-2.5 py-1 rounded-lg border border-[#174C3C]/30 bg-white text-[#174C3C] font-bold text-[10px] hover:bg-stone-50 inline-flex items-center gap-1">
                   <i data-lucide="file-text" class="w-3 h-3"></i> Receipt
                 </button>
               `}
