@@ -90,6 +90,20 @@ def init_db():
     if "refund_reason" not in cols:
         cursor.execute("ALTER TABLE appointments ADD COLUMN refund_reason TEXT")
 
+    # Doctor 7-day schedule slots table
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS doctor_slots (
+        id TEXT PRIMARY KEY,
+        slot_date TEXT NOT NULL,
+        mode TEXT NOT NULL,
+        time_slot TEXT NOT NULL,
+        is_available INTEGER DEFAULT 1,
+        booked_appointment_id TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(slot_date, mode, time_slot)
+    )
+    """)
+
     # Contact inquiries table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS contacts (
@@ -297,6 +311,9 @@ def process_refund(appointment_id, reason="Doctor unavailable at requested time 
     conn.commit()
     conn.close()
 
+    # Free the slot in doctor schedule
+    free_slot(app["id"])
+
     updated_app = get_appointment(app["id"])
     return {
         "refund_id": refund_id,
@@ -418,7 +435,7 @@ def record_payment(appointment_id, amount, payment_method, provider, transaction
     ))
 
     # Also update appointment payment status
-    cursor.execute("SELECT status FROM appointments WHERE id = ?", (appointment_id,))
+    cursor.execute("SELECT status, appointment_date, consultation_mode, time_slot FROM appointments WHERE id = ?", (appointment_id,))
     cur_row = cursor.fetchone()
     current_status = cur_row["status"] if cur_row else "AWAITING_DOCTOR_APPROVAL"
 
@@ -426,7 +443,7 @@ def record_payment(appointment_id, amount, payment_method, provider, transaction
         new_app_status = current_status if current_status == "CONFIRMED" else "AWAITING_DOCTOR_APPROVAL"
         new_pay_status = "PAY_AT_CLINIC"
     elif status == "SUCCESS":
-        new_app_status = current_status if current_status == "CONFIRMED" else "AWAITING_DOCTOR_APPROVAL"
+        new_app_status = "CONFIRMED"
         new_pay_status = "PAID"
     else:
         new_app_status = "PENDING"
@@ -440,6 +457,10 @@ def record_payment(appointment_id, amount, payment_method, provider, transaction
 
     conn.commit()
     conn.close()
+
+    # Link slot booking in doctor schedule when confirmed
+    if new_app_status == "CONFIRMED" and cur_row:
+        book_slot(cur_row["appointment_date"], cur_row["consultation_mode"], cur_row["time_slot"], appointment_id)
 
     return {
         "payment_id": pay_id,
@@ -538,6 +559,209 @@ def get_stats():
         "total_revenue": revenue,
         "total_contacts": total_contacts
     }
+
+# ============================================================
+# DOCTOR WEEKLY SCHEDULE & SLOT MANAGEMENT
+# ============================================================
+
+DEFAULT_SLOTS_ONLINE = [
+    "02:00 PM – 02:30 PM",
+    "02:30 PM – 03:00 PM",
+    "03:00 PM – 03:30 PM",
+    "03:30 PM – 04:00 PM",
+    "07:00 PM – 07:30 PM",
+    "07:30 PM – 08:00 PM",
+    "08:00 PM – 08:30 PM",
+    "08:30 PM – 09:00 PM"
+]
+
+DEFAULT_SLOTS_OFFLINE = [
+    "09:30 AM – 10:00 AM",
+    "10:00 AM – 10:30 AM",
+    "10:30 AM – 11:00 AM",
+    "11:00 AM – 11:30 AM",
+    "11:30 AM – 12:00 PM",
+    "05:00 PM – 05:30 PM",
+    "05:30 PM – 06:00 PM",
+    "06:00 PM – 06:30 PM",
+    "06:30 PM – 07:00 PM"
+]
+
+def normalize_slot_mode(mode):
+    if not mode:
+        return "online"
+    m = str(mode).lower()
+    return "online" if "online" in m else "offline"
+
+def seed_slots_for_date_mode(cursor, slot_date, mode):
+    norm_mode = normalize_slot_mode(mode)
+    cursor.execute("SELECT COUNT(*) FROM doctor_slots WHERE slot_date = ? AND mode = ?", (slot_date, norm_mode))
+    if cursor.fetchone()[0] == 0:
+        slots_list = DEFAULT_SLOTS_ONLINE if norm_mode == "online" else DEFAULT_SLOTS_OFFLINE
+        for s in slots_list:
+            slot_id = f"SLOT_{slot_date}_{norm_mode}_{s.replace(' ', '_').replace(':', '').replace('–', '-')}"
+            cursor.execute("""
+                INSERT OR IGNORE INTO doctor_slots (id, slot_date, mode, time_slot, is_available, booked_appointment_id)
+                VALUES (?, ?, ?, ?, 1, NULL)
+            """, (slot_id, slot_date, norm_mode, s))
+
+def get_slots_for_date(slot_date, mode):
+    norm_mode = normalize_slot_mode(mode)
+    conn = get_db()
+    cursor = conn.cursor()
+    seed_slots_for_date_mode(cursor, slot_date, norm_mode)
+    conn.commit()
+
+    cursor.execute("""
+        SELECT ds.*, a.patient_name, a.status as appointment_status, a.phone as patient_phone
+        FROM doctor_slots ds
+        LEFT JOIN appointments a ON ds.booked_appointment_id = a.id
+        WHERE ds.slot_date = ? AND ds.mode = ?
+        ORDER BY ds.rowid ASC
+    """, (slot_date, norm_mode))
+    rows = cursor.fetchall()
+
+    # Active appointments in `appointments` table for this date
+    active_apps = {}
+    cursor.execute("""
+        SELECT id, patient_name, phone, time_slot, status
+        FROM appointments
+        WHERE appointment_date = ? AND status IN ('CONFIRMED', 'AWAITING_DOCTOR_APPROVAL')
+    """, (slot_date,))
+    for a in cursor.fetchall():
+        active_apps[a["time_slot"]] = a
+
+    result = []
+    for r in rows:
+        ts = r["time_slot"]
+        booked_app = active_apps.get(ts)
+        is_booked = bool(r["booked_appointment_id"] or booked_app)
+        app_id = r["booked_appointment_id"] or (booked_app["id"] if booked_app else None)
+        p_name = r["patient_name"] or (booked_app["patient_name"] if booked_app else None)
+
+        result.append({
+            "id": r["id"],
+            "slot_date": r["slot_date"],
+            "mode": r["mode"],
+            "time_slot": ts,
+            "is_available": bool(r["is_available"]),
+            "is_booked": is_booked,
+            "booked_appointment_id": app_id,
+            "patient_name": p_name
+        })
+
+    conn.close()
+    return result
+
+def get_week_schedule(start_date_str=None):
+    from datetime import timedelta
+    if start_date_str:
+        try:
+            start_dt = datetime.strptime(start_date_str, "%Y-%m-%d").date()
+        except Exception:
+            start_dt = date.today()
+    else:
+        start_dt = date.today()
+
+    week_data = []
+    days_map = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+    for i in range(7):
+        cur_date = start_dt + timedelta(days=i)
+        cur_date_str = cur_date.strftime("%Y-%m-%d")
+        day_name = days_map[cur_date.weekday()]
+
+        online_slots = get_slots_for_date(cur_date_str, "online")
+        offline_slots = get_slots_for_date(cur_date_str, "offline")
+
+        online_avail = sum(1 for s in online_slots if s["is_available"] and not s["is_booked"])
+        online_booked = sum(1 for s in online_slots if s["is_booked"])
+
+        offline_avail = sum(1 for s in offline_slots if s["is_available"] and not s["is_booked"])
+        offline_booked = sum(1 for s in offline_slots if s["is_booked"])
+
+        week_data.append({
+            "date": cur_date_str,
+            "day_name": day_name,
+            "formatted": cur_date.strftime("%d %b, %Y"),
+            "is_today": (cur_date == date.today()),
+            "online": {
+                "total": len(online_slots),
+                "available": online_avail,
+                "booked": online_booked,
+                "is_day_off": (online_avail == 0 and online_booked == 0),
+                "slots": online_slots
+            },
+            "offline": {
+                "total": len(offline_slots),
+                "available": offline_avail,
+                "booked": offline_booked,
+                "is_day_off": (offline_avail == 0 and offline_booked == 0),
+                "slots": offline_slots
+            }
+        })
+
+    return week_data
+
+def toggle_slot_availability(slot_date, mode, time_slot, is_available):
+    norm_mode = normalize_slot_mode(mode)
+    conn = get_db()
+    cursor = conn.cursor()
+    seed_slots_for_date_mode(cursor, slot_date, norm_mode)
+
+    cursor.execute("""
+        UPDATE doctor_slots
+        SET is_available = ?
+        WHERE slot_date = ? AND mode = ? AND time_slot = ?
+    """, (1 if is_available else 0, slot_date, norm_mode, time_slot))
+    conn.commit()
+    conn.close()
+    return True
+
+def toggle_day_availability(slot_date, mode, is_available):
+    norm_mode = normalize_slot_mode(mode)
+    conn = get_db()
+    cursor = conn.cursor()
+    seed_slots_for_date_mode(cursor, slot_date, norm_mode)
+
+    cursor.execute("""
+        UPDATE doctor_slots
+        SET is_available = ?
+        WHERE slot_date = ? AND mode = ?
+    """, (1 if is_available else 0, slot_date, norm_mode))
+    conn.commit()
+    conn.close()
+    return True
+
+def book_slot(slot_date, mode, time_slot, appointment_id):
+    if not slot_date or not time_slot:
+        return False
+    norm_mode = normalize_slot_mode(mode)
+    conn = get_db()
+    cursor = conn.cursor()
+    seed_slots_for_date_mode(cursor, slot_date, norm_mode)
+
+    cursor.execute("""
+        UPDATE doctor_slots
+        SET booked_appointment_id = ?, is_available = 1
+        WHERE slot_date = ? AND mode = ? AND time_slot = ?
+    """, (appointment_id, slot_date, norm_mode, time_slot))
+    conn.commit()
+    conn.close()
+    return True
+
+def free_slot(appointment_id):
+    if not appointment_id:
+        return
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+        UPDATE doctor_slots
+        SET booked_appointment_id = NULL
+        WHERE booked_appointment_id = ?
+    """, (appointment_id,))
+    conn.commit()
+    conn.close()
 
 if __name__ == "__main__":
     init_db()

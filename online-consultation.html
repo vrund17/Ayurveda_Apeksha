@@ -94,26 +94,26 @@
 
   <!-- ================= STICKY MAIN HEADER ================= -->
   <header class="sticky top-0 z-40 glass-nav shadow-[0_2px_15px_-3px_rgba(23,76,60,0.06)] border-b border-[#EDE5D5]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 h-20 flex items-center justify-between gap-2 lg:gap-3 xl:gap-5">
       
       <!-- Brand Logo & Doctor Details -->
-      <a href="index.html" class="flex items-center gap-3.5 group flex-shrink-0">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#103429] via-[#174C3C] to-[#20624e] flex items-center justify-center text-amber-300 shadow-md group-hover:scale-105 transition-transform duration-300 border border-gold/40 flex-shrink-0">
-          <i data-lucide="leaf" class="w-6 h-6 text-gold"></i>
+      <a href="index.html" class="flex items-center gap-2.5 xl:gap-3.5 group flex-shrink-0">
+        <div class="w-10 h-10 xl:w-11 xl:h-11 rounded-2xl bg-gradient-to-br from-[#103429] via-[#174C3C] to-[#20624e] flex items-center justify-center text-amber-300 shadow-md group-hover:scale-105 transition-transform duration-300 border border-gold/40 flex-shrink-0">
+          <i data-lucide="leaf" class="w-5 h-5 xl:w-5.5 xl:h-5.5 text-gold"></i>
         </div>
         <div class="flex flex-col">
-          <div class="flex items-center gap-2">
-            <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-charcoal doc-name whitespace-nowrap">Dr. Apkesha Patel</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sage-soft text-forest border border-sage tracking-wider whitespace-nowrap">BAMS</span>
+          <div class="flex items-center gap-1.5 xl:gap-2">
+            <span class="font-serif text-lg sm:text-xl xl:text-2xl font-bold tracking-tight text-charcoal doc-name whitespace-nowrap">Dr. Apkesha Patel</span>
+            <span class="text-[9.5px] xl:text-[10px] font-bold px-1.5 xl:px-2 py-0.5 rounded-full bg-sage-soft text-forest border border-sage tracking-wider whitespace-nowrap">BAMS</span>
           </div>
-          <span class="text-[11px] text-stone-500 font-medium tracking-wide whitespace-nowrap mt-0.5">
-            AYUSH Medical Officer (Govt. PHC, Gujarat)
+          <span class="text-[10px] xl:text-[11px] text-stone-500 font-medium tracking-wide whitespace-nowrap mt-0.5">
+            AYUSH Medical Officer <span class="hidden xl:inline">(Govt. PHC, Gujarat)</span>
           </span>
         </div>
       </a>
 
       <!-- Desktop Navigation Links -->
-      <nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-xs sm:text-[13.5px] font-semibold text-charcoal">
+      <nav class="hidden lg:flex items-center gap-2 xl:gap-4 2xl:gap-6 text-xs xl:text-[13px] font-semibold text-charcoal">
         <a href="index.html" data-i18n="navHome" class="nav-link whitespace-nowrap">Home</a>
         <a href="about.html" data-i18n="navAbout" class="nav-link whitespace-nowrap">About</a>
         <a href="services.html" data-i18n="navServices" class="nav-link whitespace-nowrap">Services</a>
@@ -124,13 +124,13 @@
       </nav>
 
       <!-- Action Buttons -->
-      <div class="hidden sm:flex items-center gap-2.5 flex-shrink-0">
-        <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="doc-whatsapp-link py-2 px-4 rounded-xl border border-stone-300/80 bg-white hover:bg-emerald-50/50 hover:border-emerald-600/40 text-forest transition-all flex items-center gap-1.5 text-xs font-bold whitespace-nowrap shadow-2xs" title="Direct WhatsApp Enquiry">
+      <div class="hidden sm:flex items-center gap-2 xl:gap-2.5 flex-shrink-0">
+        <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="doc-whatsapp-link rounded-xl border border-stone-300/80 bg-white hover:bg-emerald-50/50 hover:border-emerald-600/40 text-forest transition-all flex items-center gap-1.5 font-bold whitespace-nowrap shadow-2xs" title="Direct WhatsApp Enquiry">
           <i data-lucide="message-circle" class="w-4 h-4 text-[#25D366] flex-shrink-0"></i>
           <span data-i18n="btnWhatsApp" class="whitespace-nowrap">WhatsApp</span>
         </a>
-        <a href="book-appointment.html" class="py-2.5 px-5 sm:px-6 btn-book-nav flex-shrink-0 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-bold text-xs sm:text-[13px] shadow-sm hover:shadow-md transition-all flex items-center gap-2 whitespace-nowrap">
-          <i data-lucide="calendar" class="w-4 h-4 text-gold flex-shrink-0"></i>
+        <a href="book-appointment.html" class="btn-book-nav rounded-xl bg-forest hover:bg-forest-dark text-ivory font-bold shadow-sm hover:shadow-md transition-all flex items-center gap-1.5 xl:gap-2 whitespace-nowrap">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 xl:w-4 xl:h-4 text-gold flex-shrink-0"></i>
           <span data-i18n="btnBookNow" class="whitespace-nowrap">Book Consultation</span>
         </a>
       </div>

@@ -52,6 +52,11 @@ def serve_index():
 def serve_admin():
     return send_from_directory(BASE_DIR, "admin.html")
 
+@app.route("/doctor")
+@app.route("/doctor/")
+def serve_doctor():
+    return send_from_directory(BASE_DIR, "doctor.html")
+
 @app.route("/<path:filename>")
 def serve_static(filename):
     # Security check: prevent directory traversal
@@ -77,25 +82,93 @@ def api_doctor_info():
         return jsonify({"success": True, "settings": db.get_settings()})
 
     settings = db.get_settings()
-    # Add real-time standard slot options
-    settings["slots_online"] = [
-        "02:00 PM – 02:30 PM",
-        "02:30 PM – 03:00 PM",
-        "03:00 PM – 03:30 PM",
-        "04:00 PM – 04:30 PM",
-        "08:30 PM – 09:00 PM",
-        "09:00 PM – 09:30 PM"
-    ]
-    settings["slots_offline"] = [
-        "05:00 PM – 05:30 PM",
-        "05:30 PM – 06:00 PM",
-        "06:00 PM – 06:30 PM",
-        "06:30 PM – 07:00 PM",
-        "07:00 PM – 07:30 PM",
-        "07:30 PM – 08:00 PM",
-        "08:00 PM – 08:30 PM"
-    ]
+    settings["slots_online"] = db.DEFAULT_SLOTS_ONLINE
+    settings["slots_offline"] = db.DEFAULT_SLOTS_OFFLINE
     return jsonify({"success": True, "doctor": settings})
+
+# ============================================================
+# API: DOCTOR AUTHENTICATION
+# ============================================================
+@app.route("/api/auth/login", methods=["POST"])
+def api_auth_login():
+    data = request.get_json() or {}
+    username = (data.get("username") or "").strip()
+    password = (data.get("password") or "").strip()
+
+    if username == "admin" and password == "admin":
+        import uuid
+        token = f"DOC-AUTH-{uuid.uuid4().hex}"
+        return jsonify({
+            "success": True,
+            "token": token,
+            "user": {
+                "username": "admin",
+                "role": "doctor",
+                "name": "Dr. Apkesha Patel"
+            },
+            "message": "Doctor authenticated successfully"
+        })
+    else:
+        return jsonify({"success": False, "error": "Invalid doctor credentials. Please use username 'admin' and password 'admin'."}), 401
+
+# ============================================================
+# API: 7-DAY SCHEDULE & DOCTOR SLOTS MANAGEMENT
+# ============================================================
+@app.route("/api/slots", methods=["GET"])
+def api_get_slots():
+    slot_date = request.args.get("date") or datetime.now().strftime("%Y-%m-%d")
+    mode = request.args.get("mode") or "online"
+    slots = db.get_slots_for_date(slot_date, mode)
+    return jsonify({
+        "success": True,
+        "date": slot_date,
+        "mode": db.normalize_slot_mode(mode),
+        "slots": slots
+    })
+
+@app.route("/api/slots/week", methods=["GET"])
+def api_get_week_slots():
+    start_date = request.args.get("start")
+    week = db.get_week_schedule(start_date)
+    return jsonify({
+        "success": True,
+        "week": week
+    })
+
+@app.route("/api/slots/toggle", methods=["POST"])
+def api_toggle_slot():
+    data = request.get_json() or {}
+    slot_date = data.get("date") or data.get("slot_date")
+    mode = data.get("mode") or "online"
+    time_slot = data.get("time_slot") or data.get("time")
+    is_available = data.get("is_available", True)
+
+    if not slot_date or not time_slot:
+        return jsonify({"success": False, "error": "Date and time slot required"}), 400
+
+    db.toggle_slot_availability(slot_date, mode, time_slot, is_available)
+    return jsonify({
+        "success": True,
+        "message": f"Slot {time_slot} updated to {'Available' if is_available else 'Blocked'}",
+        "slots": db.get_slots_for_date(slot_date, mode)
+    })
+
+@app.route("/api/slots/day", methods=["POST"])
+def api_toggle_day():
+    data = request.get_json() or {}
+    slot_date = data.get("date") or data.get("slot_date")
+    mode = data.get("mode") or "online"
+    is_available = data.get("is_available", True)
+
+    if not slot_date:
+        return jsonify({"success": False, "error": "Date is required"}), 400
+
+    db.toggle_day_availability(slot_date, mode, is_available)
+    return jsonify({
+        "success": True,
+        "message": f"All slots on {slot_date} ({mode}) marked {'Available' if is_available else 'Off'}",
+        "slots": db.get_slots_for_date(slot_date, mode)
+    })
 
 # ============================================================
 # API: APPOINTMENTS
@@ -129,6 +202,9 @@ def api_appointments():
         is_online = "online" in str(consultation_mode).lower()
         fee = float(settings.get("online_fee", 600.0) if is_online else settings.get("in_clinic_fee", 500.0))
 
+        pay_status = data.get("payment_status", "PENDING")
+        initial_status = data.get("status") or ("CONFIRMED" if pay_status in ("PAID", "SUCCESS") else "AWAITING_DOCTOR_APPROVAL")
+
         appointment_data = {
             "id": data.get("id"),
             "patient_name": patient_name.strip(),
@@ -141,37 +217,33 @@ def api_appointments():
             "health_concern": data.get("health_concern") or data.get("concern") or "general",
             "notes": (data.get("notes") or "").strip(),
             "fee": fee,
-            "status": "AWAITING_DOCTOR_APPROVAL",
-            "payment_status": data.get("payment_status", "PENDING"),
+            "status": initial_status,
+            "payment_status": pay_status,
             "assessment_data": data.get("assessment_data")
         }
 
         created = db.create_appointment(appointment_data)
+        db.book_slot(appointment_date, created["consultation_mode"], time_slot, created["id"])
 
-        # Generate WhatsApp message for Dr. Apkesha Patel's availability confirmation
+        # Doctor WhatsApp availability reference
         doc_phone = settings.get("whatsapp", "918347675394").replace("+", "").replace(" ", "")
         doc_msg = (
-            f"🌿 *NEW CONSULTATION REQUEST - DOCTOR AVAILABILITY REQUIRED*\n\n"
-            f"Namaste Dr. Apkesha Patel, a patient has requested an appointment:\n\n"
+            f"🌿 *NEW CONSULTATION REQUEST - DOCTOR NOTIFICATION*\n\n"
+            f"Namaste Dr. Apkesha Patel, a patient has scheduled an appointment:\n\n"
             f"• Ref ID: {created['id']}\n"
             f"• Patient Name: {patient_name.strip()}\n"
             f"• Mobile: {phone.strip()}\n"
             f"• Mode: {created['consultation_mode']}\n"
-            f"• Requested Date: {appointment_date}\n"
-            f"• Requested Slot: {time_slot}\n"
+            f"• Date: {appointment_date}\n"
+            f"• Slot: {time_slot}\n"
             f"• Concern: {created['health_concern']}\n"
-            f"• Consultation Fee: ₹{fee:.2f}\n\n"
-            f"👉 *Doctor Action Links:*\n"
-            f"✅ *TO CONFIRM (YES - I am Available):*\n"
-            f"http://localhost:8000/api/doctor/decision?id={created['id']}&action=confirm\n\n"
-            f"❌ *TO DECLINE & REFUND (NO - I am Unavailable):*\n"
-            f"http://localhost:8000/api/doctor/decision?id={created['id']}&action=cancel\n"
+            f"• Consultation Fee: ₹{fee:.2f}\n"
         )
         doc_wa_url = f"https://wa.me/{doc_phone}?text={urllib.parse.quote(doc_msg)}"
 
         return jsonify({
             "success": True,
-            "message": "Appointment request submitted. Sent to Dr. Apkesha Patel for availability confirmation.",
+            "message": "Appointment booked successfully! Proceed to payment confirmation.",
             "appointment": created,
             "doctor_whatsapp_url": doc_wa_url,
             "doctor_whatsapp_msg": doc_msg

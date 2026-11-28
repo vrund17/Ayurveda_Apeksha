@@ -100,7 +100,7 @@ class AyurvedaBackendTests(unittest.TestCase):
         self.assertEqual(data['payment']['status'], 'SUCCESS')
         self.assertEqual(data['payment']['payment_method'], 'upi_qr')
         self.assertEqual(data['appointment']['payment_status'], 'PAID')
-        self.assertEqual(data['appointment']['status'], 'AWAITING_DOCTOR_APPROVAL')
+        self.assertEqual(data['appointment']['status'], 'CONFIRMED')
         print("✅ test_05_payment_verify_upi passed!")
 
     def test_06_payment_verify_card(self):
@@ -326,6 +326,45 @@ class AyurvedaBackendTests(unittest.TestCase):
         data = res_info.get_json()
         self.assertEqual(data['doctor']['razorpay_key_id'], 'rzp_test_sample123')
         print("✅ test_19_settings_razorpay_update passed!")
+
+    def test_20_slots_and_auth(self):
+        # 1. Test Doctor Login Authentication
+        login_res = self.client.post('/api/auth/login', json={"username": "admin", "password": "admin"})
+        self.assertEqual(login_res.status_code, 200)
+        auth_data = login_res.get_json()
+        self.assertTrue(auth_data['success'])
+        self.assertEqual(auth_data['user']['username'], 'admin')
+
+        # Invalid credentials test
+        invalid_login = self.client.post('/api/auth/login', json={"username": "wrong", "password": "bad"})
+        self.assertEqual(invalid_login.status_code, 401)
+
+        # 2. Test 7-Day Slot Schedule
+        week_res = self.client.get('/api/slots/week')
+        self.assertEqual(week_res.status_code, 200)
+        week_data = week_res.get_json()
+        self.assertTrue(week_data['success'])
+        self.assertEqual(len(week_data['week']), 7)
+
+        # 3. Test Toggle Slot Availability
+        today_str = week_data['week'][0]['date']
+        toggle_res = self.client.post('/api/slots/toggle', json={
+            "date": today_str,
+            "mode": "online",
+            "time_slot": "02:00 PM – 02:30 PM",
+            "is_available": False
+        })
+        self.assertEqual(toggle_res.status_code, 200)
+
+        # 4. Test Single Date Slots
+        slots_res = self.client.get(f'/api/slots?date={today_str}&mode=online')
+        self.assertEqual(slots_res.status_code, 200)
+        s_data = slots_res.get_json()
+        self.assertTrue(s_data['success'])
+        target_slot = next((s for s in s_data['slots'] if s['time_slot'] == "02:00 PM – 02:30 PM"), None)
+        self.assertIsNotNone(target_slot)
+        self.assertFalse(target_slot['is_available'])
+        print("✅ test_20_slots_and_auth passed!")
 
 if __name__ == '__main__':
     unittest.main()

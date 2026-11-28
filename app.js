@@ -33,7 +33,7 @@ const I18N = {
   en: {
     langName: "English",
     topNotice: "AYUSH Medical Officer • Govt. Primary Health Centre (PHC), Gujarat • 4–5 Years Healthcare Experience",
-    navAbout: "About Doctor",
+    navAbout: "About",
     navServices: "Services",
     navOnline: "Online OPD",
     navOffline: "Clinic Visit",
@@ -43,8 +43,6 @@ const I18N = {
     btnWhatsApp: "WhatsApp",
     myBookingsLabel: "My Requests",
     navHome: "Home",
-    navOnline: "Online Consultation",
-    navOffline: "In-Person Clinic",
     navPrivacy: "Privacy Policy",
     navDisclaimer: "Medical Disclaimer",
     
@@ -190,7 +188,7 @@ const I18N = {
 
   gu: {
     langName: "ગુજરાતી",
-    topNotice: "પૂર્વ આયુષ મેડિકલ ઓફિસર • સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC), ગુજરાત • ૪–૫ વર્ષનો આરોગ્ય સેવા અનુભવ",
+    topNotice: "આયુષ મેડિકલ ઓફિસર • સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC), ગુજરાત • ૪–૫ વર્ષનો આરોગ્ય સેવા અનુભવ",
     navAbout: "પરિચય",
     navServices: "સેવાઓ",
     navOnline: "ઓનલાઇન OPD",
@@ -201,8 +199,6 @@ const I18N = {
     btnWhatsApp: "વોટ્સએપ",
     myBookingsLabel: "મારી વિનંતીઓ",
     navHome: "હોમ",
-    navOnline: "ઓનલાઇન પરામર્શ",
-    navOffline: "રૂબરૂ ક્લિનિક",
     navPrivacy: "પ્રાઇવસી પોલિસી",
     navDisclaimer: "તબીબી ડિસ્ક્લેમર",
 
@@ -348,19 +344,17 @@ const I18N = {
 
   hi: {
     langName: "हिन्दी",
-    topNotice: "पूर्व आयुष मेडिकल ऑफिसर • सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC), गुजरात • ४–५ वर्ष का स्वास्थ्य सेवा अनुभव",
+    topNotice: "आयुष मेडिकल ऑफिसर • सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC), गुजरात • ४–५ वर्ष का स्वास्थ्य सेवा अनुभव",
     navAbout: "परिचय",
     navServices: "सेवाएं",
     navOnline: "ऑनलाइन OPD",
-    navOffline: "प्रत्यक्ष क्लिनिक",
+    navOffline: "क्लिनिक विजिट",
     navFaq: "प्रश्नोत्तरी",
     navContact: "संपर्क",
     btnBookNow: "परामर्श बुक करें",
     btnWhatsApp: "व्हाट्सएप",
     myBookingsLabel: "मेरी नियुक्तियां",
     navHome: "होम",
-    navOnline: "ऑनलाइन परामर्श",
-    navOffline: "प्रत्यक्ष क्लिनिक",
     navPrivacy: "गोपनीयता नीति",
     navDisclaimer: "चिकित्सीय अस्वीकरण",
 
@@ -627,6 +621,26 @@ const SERVICES_DATA = [
       en: "Disturbed sleep, mental burnout, restlessness, work stress",
       gu: "ઊંઘ ન આવવી, માનસિક થાક, અતિશય ચિંતા",
       hi: "नींद न आना, अत्यधिक मानसिक थकान, बेचैनी"
+    }
+  },
+  {
+    id: "hairfall",
+    icon: "sparkles",
+    category: "Hair & Scalp Health",
+    title: {
+      en: "Hair Fall, Hair Loss & Scalp Care",
+      gu: "વાળ ખરવા (ખાલિત્ય) અને ખોડો પરામર્શ",
+      hi: "बाल झड़ना (खालित्य), रूसी एवं केश स्वास्थ्य"
+    },
+    desc: {
+      en: "Root-cause Ayurvedic management of Khalitya (hair thinning/hair fall), Palitya (premature greying), and chronic dandruff. Targeted Pitta-Vata pacification, Asthi Dhatu nourishment, Shirodhara, Nasya therapy, Bhringraj-Amla herbal hair formulations, and individualized nutritional protocols.",
+      gu: "વાળ ખરવા (ખાલિત્ય), અકાળે સફેદ થવા (પાલિત્ય) અને ખોડાની સમસ્યાનું પિત્ત-વાત દોષ અને અસ્થિ ધાતુ આધારિત મૂળથી આયુર્વેદિક નિદાન અને કેશ્ય રસાયણ સારવાર.",
+      hi: "खालित्य (बालों का झड़ना), पालित्य (असमय सफेद होना) एवं रूसी (डैंड्रफ) का पित्त-वात संतुलन और अस्थि धातु पोषण द्वारा जड़ से आयुर्वेदिक उपचार।"
+    },
+    idealFor: {
+      en: "Excessive hair thinning, telogen effluvium, stubborn dandruff, scalp itchiness, post-stress hair loss",
+      gu: "અતિશય વાળ ખરવા, માથામાં ખોડો, વાળ પાતળા થવા, માથાની ખંજવાળ",
+      hi: "अत्यधिक बाल झड़ना, बालों का पतला होना, जिद्दी रूसी, सिर में खुजली"
     }
   }
 ];
@@ -1257,52 +1271,137 @@ function initDateInput() {
   const dateInput = document.getElementById('appointmentDate');
   if (dateInput) {
     const today = new Date();
-    // Default to tomorrow
-    today.setDate(today.getDate() + 1);
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const dd = String(today.getDate()).padStart(2, '0');
     const minDate = `${yyyy}-${mm}-${dd}`;
     dateInput.min = minDate;
-    dateInput.value = minDate;
+    if (!dateInput.value || dateInput.value < minDate) {
+      dateInput.value = minDate;
+    }
+
+    // Restrict date selection to the next 7 days in accordance with weekly schedule
+    const maxDateObj = new Date();
+    maxDateObj.setDate(maxDateObj.getDate() + 7);
+    const maxYyyy = maxDateObj.getFullYear();
+    const maxMm = String(maxDateObj.getMonth() + 1).padStart(2, '0');
+    const maxDd = String(maxDateObj.getDate()).padStart(2, '0');
+    dateInput.max = `${maxYyyy}-${maxMm}-${maxDd}`;
+
+    if (!dateInput.dataset.slotBound) {
+      dateInput.dataset.slotBound = 'true';
+      dateInput.addEventListener('change', () => {
+        updateTimeSlotsUI();
+      });
+    }
   }
 }
 
-function updateTimeSlotsUI() {
+async function updateTimeSlotsUI() {
   const container = document.getElementById('timeSlotsContainer');
   if (!container) return;
 
   const mode = document.querySelector('input[name="consultationMode"]:checked')?.value || 'online';
-  
-  const slotsOnline = [
-    { id: 't1', label: '02:00 PM – 02:30 PM' },
-    { id: 't2', label: '02:30 PM – 03:00 PM' },
-    { id: 't3', label: '03:00 PM – 03:30 PM' },
-    { id: 't4', label: '04:00 PM – 04:30 PM' },
-    { id: 't5', label: '08:30 PM – 09:00 PM' },
-    { id: 't6', label: '09:00 PM – 09:30 PM' }
+  const normMode = mode.toLowerCase().includes('online') ? 'online' : 'offline';
+  const dateInput = document.getElementById('appointmentDate');
+  const selectedDate = dateInput?.value || new Date().toISOString().split('T')[0];
+
+  const defaultSlotsOnline = [
+    "02:00 PM – 02:30 PM", "02:30 PM – 03:00 PM", "03:00 PM – 03:30 PM", "03:30 PM – 04:00 PM",
+    "07:00 PM – 07:30 PM", "07:30 PM – 08:00 PM", "08:00 PM – 08:30 PM", "08:30 PM – 09:00 PM"
+  ];
+  const defaultSlotsOffline = [
+    "09:30 AM – 10:00 AM", "10:00 AM – 10:30 AM", "10:30 AM – 11:00 AM", "11:00 AM – 11:30 AM",
+    "11:30 AM – 12:00 PM", "05:00 PM – 05:30 PM", "05:30 PM – 06:00 PM", "06:00 PM – 06:30 PM", "06:30 PM – 07:00 PM"
   ];
 
-  const slotsOffline = [
-    { id: 'c1', label: '05:00 PM – 05:30 PM' },
-    { id: 'c2', label: '05:30 PM – 06:00 PM' },
-    { id: 'c3', label: '06:00 PM – 06:30 PM' },
-    { id: 'c4', label: '06:30 PM – 07:00 PM' },
-    { id: 'c5', label: '07:00 PM – 07:30 PM' },
-    { id: 'c6', label: '07:30 PM – 08:00 PM' },
-    { id: 'c7', label: '08:00 PM – 08:30 PM' }
-  ];
+  let rawSlots = [];
 
-  const slots = mode === 'online' ? slotsOnline : slotsOffline;
+  try {
+    const res = await fetch(`/api/slots?date=${encodeURIComponent(selectedDate)}&mode=${encodeURIComponent(normMode)}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && Array.isArray(data.slots)) {
+        rawSlots = data.slots;
+      }
+    }
+  } catch (err) {
+    console.warn("Unable to fetch live slots from backend, using local state:", err);
+  }
 
-  container.innerHTML = slots.map((s, idx) => `
-    <label class="cursor-pointer">
-      <input type="radio" name="timeSlot" value="${s.label}" class="sr-only peer" ${idx === 0 ? 'checked' : ''} required>
-      <div class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-800 text-xs font-semibold text-center peer-checked:bg-[#174C3C] peer-checked:text-[#FAF8F1] peer-checked:border-[#174C3C] hover:bg-stone-50 transition-all shadow-2xs">
-        ${s.label}
+  // Fallback to local storage or defaults if API unavailable
+  if (!rawSlots.length) {
+    const defaults = normMode === 'online' ? defaultSlotsOnline : defaultSlotsOffline;
+    const localOverrides = JSON.parse(localStorage.getItem('ayurveda_doctor_slots_v1') || '{}');
+    const dayKey = `${selectedDate}_${normMode}`;
+    const dayOverrides = localOverrides[dayKey] || {};
+
+    // Also check local appointments
+    const bookedSlotsSet = new Set(
+      appointments
+        .filter(a => a.appointment_date === selectedDate && a.status !== 'CANCELLED_REFUNDED')
+        .map(a => a.time_slot)
+    );
+
+    rawSlots = defaults.map(ts => {
+      const isOverriddenOff = dayOverrides[ts] === false;
+      const isBooked = bookedSlotsSet.has(ts);
+      return {
+        time_slot: ts,
+        is_available: !isOverriddenOff,
+        is_booked: isBooked
+      };
+    });
+  }
+
+  const availableSlots = rawSlots.filter(s => s.is_available && !s.is_booked);
+
+  if (availableSlots.length === 0) {
+    container.innerHTML = `
+      <div class="col-span-full p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs text-center space-y-1">
+        <div class="font-bold flex items-center justify-center gap-1.5 text-amber-800">
+          <i data-lucide="calendar-x" class="w-4 h-4"></i>
+          <span>No Confirmed Available Slots for Selected Date</span>
+        </div>
+        <p class="text-[11px] text-stone-600">
+          Dr. Apkesha Patel is fully booked or on leave on <strong>${selectedDate}</strong>. Please select another date for this week.
+        </p>
       </div>
-    </label>
-  `).join('');
+    `;
+    if (window.lucide) window.lucide.createIcons();
+    return;
+  }
+
+  let hasSelected = false;
+  container.innerHTML = rawSlots.map(s => {
+    const isBooked = !!s.is_booked;
+    const isOff = !s.is_available;
+    const isDisabled = isBooked || isOff;
+    const shouldCheck = !isDisabled && !hasSelected;
+    if (shouldCheck) hasSelected = true;
+
+    if (isDisabled) {
+      const badgeText = isBooked ? 'Booked' : 'Off';
+      return `
+        <div class="px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-100/70 text-stone-400 text-xs font-semibold text-center flex items-center justify-between gap-1 opacity-70 cursor-not-allowed" title="${isBooked ? 'Slot already booked by another patient' : 'Doctor unavailable for this slot'}">
+          <span class="truncate">${s.time_slot}</span>
+          <span class="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${isBooked ? 'bg-red-100 text-red-700' : 'bg-stone-200 text-stone-600'}">${badgeText}</span>
+        </div>
+      `;
+    }
+
+    return `
+      <label class="cursor-pointer group">
+        <input type="radio" name="timeSlot" value="${s.time_slot}" class="sr-only peer" ${shouldCheck ? 'checked' : ''} required>
+        <div class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-800 text-xs font-semibold text-center peer-checked:bg-[#174C3C] peer-checked:text-[#FAF8F1] peer-checked:border-[#174C3C] peer-checked:shadow-sm hover:bg-stone-50 transition-all shadow-2xs flex items-center justify-between gap-1">
+          <span class="truncate">${s.time_slot}</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 peer-checked:bg-amber-300 flex-shrink-0" title="Doctor confirmed available"></span>
+        </div>
+      </label>
+    `;
+  }).join('');
+
+  if (window.lucide) window.lucide.createIcons();
 }
 
 function setupEventListeners() {
@@ -1439,7 +1538,7 @@ function handleAppointmentSubmit(e) {
         health_concern: healthConcern,
         notes: patientNotes,
         fee: fee,
-        status: 'AWAITING_DOCTOR_APPROVAL',
+        status: 'PENDING',
         payment_status: 'PENDING'
       };
     }
@@ -1451,12 +1550,7 @@ function handleAppointmentSubmit(e) {
     updateTimeSlotsUI();
     updateBookingFeeLabel();
 
-    // Automatically send availability inquiry to Dr. Apkesha Patel's official WhatsApp (+91 83476 75394)
-    if (data.doctor_whatsapp_url) {
-      window.open(data.doctor_whatsapp_url, '_blank');
-      showToast(currentLang === 'gu' ? 'ડૉ. અપેક્ષા પટેલના વોટ્સએપ પર ઉપલબ્ધતા ચકાસવા માટે મેસેજ મોકલી રહ્યા છીએ...' : (currentLang === 'hi' ? 'डॉ. अपेक्षा पटेल के व्हाट्सएप पर उपलब्धता जांच हेतु संदेश भेजा जा रहा है...' : 'Forwarding availability request to Dr. Apkesha Patel on WhatsApp...'));
-    }
-
+    // Proceed directly to payment checkout to confirm the slot
     openPaymentCheckout(createdApp);
   })
   .catch(err => {
@@ -1474,7 +1568,7 @@ function handleAppointmentSubmit(e) {
       health_concern: healthConcern,
       notes: patientNotes,
       fee: fee,
-      status: 'AWAITING_DOCTOR_APPROVAL',
+      status: 'PENDING',
       payment_status: 'PENDING'
     };
     appointments.unshift(fallbackApp);
@@ -1484,25 +1578,6 @@ function handleAppointmentSubmit(e) {
     initDateInput();
     updateTimeSlotsUI();
     updateBookingFeeLabel();
-
-    // Dispatch WhatsApp inquiry to doctor
-    const docPhone = (doctorData.whatsapp || "918347675394").replace(/[^0-9]/g, '');
-    const docMsg = encodeURIComponent(
-      `🌿 *NEW CONSULTATION REQUEST - AVAILABILITY CHECK*\n\n` +
-      `Namaste Dr. Apkesha Patel, a patient has requested an appointment:\n` +
-      `• Ref ID: ${fallbackApp.id}\n` +
-      `• Patient Name: ${patientName}\n` +
-      `• Mobile: ${patientPhone}\n` +
-      `• Consultation Type: ${fallbackApp.consultation_mode}\n` +
-      `• Requested Date: ${appointmentDate}\n` +
-      `• Requested Slot: ${timeSlot}\n` +
-      `• Concern: ${healthConcern}\n` +
-      `• Fee: ₹${fee}\n\n` +
-      `👉 *Please confirm your availability:*\n` +
-      `✅ Confirm (Available): http://localhost:8000/api/doctor/decision?id=${fallbackApp.id}&action=confirm\n` +
-      `❌ Cancel & Refund (Unavailable): http://localhost:8000/api/doctor/decision?id=${fallbackApp.id}&action=cancel`
-    );
-    window.open(`https://wa.me/${docPhone}?text=${docMsg}`, '_blank');
 
     openPaymentCheckout(fallbackApp);
   });
@@ -2048,11 +2123,11 @@ function renderPaymentSuccessScreen(app, payment) {
   const modalHeader = modal?.querySelector('.text-center.pb-2');
   if (modalHeader) {
     modalHeader.innerHTML = `
-      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-2 border border-amber-300">
-        <i data-lucide="clock" class="w-6 h-6 text-amber-700"></i>
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-2 border border-emerald-300 shadow-sm">
+        <i data-lucide="check-circle" class="w-6 h-6 text-emerald-700"></i>
       </div>
-      <h3 class="font-serif text-xl sm:text-2xl font-bold text-[#26332D]">Appointment Request Received</h3>
-      <p class="text-xs text-stone-500 mt-0.5">Awaiting Dr. Apkesha Patel's Availability Confirmation</p>
+      <h3 class="font-serif text-xl sm:text-2xl font-bold text-[#26332D]">Consultation Confirmed</h3>
+      <p class="text-xs text-stone-500 mt-0.5">Your Slot is Confirmed with Dr. Apkesha Patel</p>
     `;
   }
 
@@ -2064,44 +2139,30 @@ function renderPaymentSuccessScreen(app, payment) {
   const slipId = payment.transaction_ref || payment.receipt_number || app.id;
 
   const waText = encodeURIComponent(
-    `🌿 *NEW CONSULTATION REQUEST - AVAILABILITY CHECK*\n\n` +
-    `Namaste Dr. Apkesha Patel, I have submitted an appointment request on your website:\n\n` +
+    `🌿 *CONFIRMED CONSULTATION DETAILS - DR. APKESHA PATEL*\n\n` +
+    `Namaste Dr. Apkesha Patel, I have booked and confirmed my consultation on your website:\n\n` +
     `• Reference ID: ${app.id}\n` +
     `• Patient Name: ${patientName}\n` +
     `• Consultation Type: ${consultMode}\n` +
-    `• Requested Date: ${appDate}\n` +
-    `• Requested Slot: ${timeSlot}\n` +
-    `• Payment Status: ${isClinicPay ? 'Pay at Lunawada Clinic' : 'Paid Online (Verified)'}\n` +
+    `• Scheduled Slot: ${appDate} (${timeSlot})\n` +
+    `• Payment Status: ${isClinicPay ? 'Pay at Clinic' : 'Paid Online (Verified)'}\n` +
     `• Transaction Ref: ${slipId}\n\n` +
-    `👉 Please reply to confirm your availability:\n` +
-    `✅ Confirm (Available): http://localhost:8000/api/doctor/decision?id=${app.id}&action=confirm\n` +
-    `❌ Cancel & Refund (Unavailable): http://localhost:8000/api/doctor/decision?id=${app.id}&action=cancel\n\n` +
-    `Thank you!`
+    `Looking forward to the consultation. Dhanyavaad!`
   );
   const waUrl = `https://wa.me/${doctorData.whatsapp}?text=${waText}`;
 
   details.innerHTML = `
-    <!-- Reassuring Availability Check Banner -->
-    <div class="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 space-y-2 text-xs animate-fadeIn">
+    <!-- Confirmed Consultation Notice -->
+    <div class="mb-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-1.5 text-xs animate-fadeIn shadow-2xs">
       <div class="flex items-center gap-2">
-        <i data-lucide="message-square" class="w-5 h-5 text-amber-700 flex-shrink-0"></i>
-        <strong class="font-bold uppercase tracking-wider text-xs text-amber-900">
-          AVAILABILITY CHECK DISPATCHED TO DR. APKESHA PATEL
+        <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 flex-shrink-0"></i>
+        <strong class="font-bold uppercase tracking-wider text-xs text-emerald-900">
+          CONSULTATION CONFIRMED & PAYMENT CAPTURED
         </strong>
       </div>
-      <p class="leading-relaxed text-amber-900 text-[11px]">
-        Your appointment request and payment reference have been captured! An availability alert has been sent to Dr. Apkesha Patel's official WhatsApp desk.
+      <p class="leading-relaxed text-emerald-900 text-[11px]">
+        Your payment was successfully verified! Dr. Apkesha Patel’s consultation link / clinic slot is confirmed.
       </p>
-      <div class="p-2.5 rounded-xl bg-white/80 border border-amber-200 text-[11px] space-y-1">
-        <div class="flex items-center gap-1.5 text-emerald-800 font-semibold">
-          <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i>
-          <span>If Dr. Apkesha confirms (YES): Your slot is booked and video link / clinic arrival details are sent.</span>
-        </div>
-        <div class="flex items-center gap-1.5 text-red-800 font-semibold">
-          <i data-lucide="x" class="w-3.5 h-3.5 text-red-600"></i>
-          <span>If Dr. Apkesha is unavailable (NO): Booking is cancelled and a 100% full refund is immediately returned.</span>
-        </div>
-      </div>
     </div>
 
     <!-- Official Summary Card -->
@@ -2121,8 +2182,18 @@ function renderPaymentSuccessScreen(app, payment) {
         </span>
       </div>
       <div class="flex items-center justify-between">
-        <span class="text-stone-500">Requested Slot:</span>
+        <span class="text-stone-500">Scheduled Slot:</span>
         <strong class="font-semibold text-stone-900">${appDate} (${timeSlot})</strong>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-stone-500">Payment Channel:</span>
+        <span class="font-medium uppercase">${(app.payment_method || 'Direct').replace('_', ' ')}</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-stone-500">${isClinicPay ? 'Slip Number:' : 'Transaction Ref:'}</span>
+        <span class="font-mono font-semibold text-stone-800">${slipId}</span>
+      </div>
+    </div>
       </div>
       <div class="flex items-center justify-between">
         <span class="text-stone-500">Payment Channel:</span>
