@@ -500,47 +500,27 @@ const I18N = {
 };
 
 // ============================================================
-// AUTHENTIC CONSULTATION SERVICES DATA (6 Verified Categories)
+// AUTHENTIC CONSULTATION SERVICES DATA (Unified Categories)
 // ============================================================
 const SERVICES_DATA = [
   {
     id: "general",
     icon: "stethoscope",
-    category: "General Consultation",
+    category: "General Health & Wellness",
     title: {
-      en: "General Ayurvedic Consultation",
-      gu: "સામાન્ય આયુર્વેદિક પરામર્શ",
-      hi: "सामान्य आयुर्वेदिक परामर्श"
+      en: "General Ayurvedic Consultation, Lifestyle & Wellness",
+      gu: "સામાન્ય આયુર્વેદિક પરામર્શ, દિનચર્યા અને વેલનેસ માર્ગદર્શન",
+      hi: "सामान्य आयुर्वेदिक परामर्श, दिनचर्या एवं समग्र वेलनेस"
     },
     desc: {
-      en: "Comprehensive health evaluation including Prakriti (body constitution) analysis, Agni (digestive fire) assessment, and personalised preventative lifestyle guidance.",
-      gu: "પ્રકૃતિ વિશ્લેષણ, પાચક અગ્નિની ચકાસણી અને શારીરિક સંતુલન જાળવવા માટેનું સંપૂર્ણ આયુર્વેદિક આરોગ્ય માર્ગદર્શન.",
-      hi: "प्रकृति विश्लेषण, जठराग्नि परीक्षण एवं शारीरिक संतुलन बनाए रखने हेतु समग्र आयुर्वेदिक स्वास्थ्य परामर्श।"
+      en: "Comprehensive health evaluation combining Prakriti (body constitution) analysis, Agni (digestive fire) assessment, classical Dinacharya (daily routine), Ritucharya (seasonal adaptation), and personalized preventative lifestyle & dietary guidance.",
+      gu: "પ્રકૃતિ વિશ્લેષણ, પાચક અગ્નિની ચકાસણી, શાસ્ત્રીય દિનચર્યા, ઋતુચર્યા અને પથ્ય આહાર દ્વારા શરીરના કુદરતી જૈવિક સંતુલન અને સ્વાસ્થ્ય સંવર્ધન માટેનું સંપૂર્ણ આયુર્વેદિક માર્ગદર્શન.",
+      hi: "प्रकृति विश्लेषण, जठराग्नि परीक्षण, शास्त्रीय दिनचर्या, ऋतुचर्या और अनुकूल खान-पान द्वारा संपूर्ण शारीरिक संतुलन और प्राकृतिक स्वास्थ्य संवर्धन हेतु समग्र परामर्श।"
     },
     idealFor: {
-      en: "Fatigue, low immunity, seasonal imbalances, preventative wellness",
-      gu: "શારીરિક થાક, રોગપ્રતિકારક શક્તિનો અભાવ, ઋતુજન્ય અસમતુલા",
-      hi: "थकान, कमजोर रोग प्रतिरोधक क्षमता, मौसमी असंतुलन"
-    }
-  },
-  {
-    id: "lifestyle",
-    icon: "sun",
-    category: "Wellness & Routine",
-    title: {
-      en: "Lifestyle & Wellness Guidance",
-      gu: "દિનચર્યા અને જીવનશૈલી માર્ગદર્શન",
-      hi: "दिनचर्या एवं जीवनशैली मार्गदर्शन"
-    },
-    desc: {
-      en: "Align your daily biological rhythms with nature using classical Dinacharya (daily routine), Ritucharya (seasonal adaptation), and restorative mindfulness practices.",
-      gu: "શાસ્ત્રીય દિનચર્યા, ઋતુચર્યા અને પથ્ય આહાર દ્વારા શરીરના કુદરતી જૈવિક ચક્રને પુનઃ સ્થાપિત કરવાનું માર્ગદર્શન.",
-      hi: "शास्त्रीय दिनचर्या, ऋतुचर्या और अनुकूल खान-पान द्वारा शरीर के जैविक चक्र को प्राकृतिक रूप से संतुलित करना।"
-    },
-    idealFor: {
-      en: "Erratic sleep cycles, sedentary fatigue, metabolic stagnation",
-      gu: "અનિયમિત ઊંઘ, બેઠાડુ જીવનથી થતો થાક, આળસ",
-      hi: "अनिद्रा, सुस्ती, शारीरिक आलस्य और अनियमित दिनचर्या"
+      en: "Fatigue, low immunity, erratic sleep, seasonal imbalances, sedentary lifestyle, preventative wellness",
+      gu: "શારીરિક થાક, રોગપ્રતિકારક શક્તિનો અભાવ, અનિયમિત ઊંઘ, બેઠાડુ જીવન, ઋતુજન્ય અસમતુલા",
+      hi: "थकान, कमजोर रोग प्रतिरोधक क्षमता, अनिद्रा, अनियमित दिनचर्या और मौसमी असंतुलन"
     }
   },
   {
