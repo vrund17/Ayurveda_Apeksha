@@ -229,6 +229,9 @@ def api_doctor_info():
     settings = db.get_settings()
     settings["slots_online"] = db.DEFAULT_SLOTS_ONLINE
     settings["slots_offline"] = db.DEFAULT_SLOTS_OFFLINE
+    # Never expose Razorpay Key Secret to the frontend
+    if "razorpay_key_secret" in settings:
+        settings["razorpay_key_secret"] = "••••••••••••" if settings["razorpay_key_secret"] else ""
     return jsonify({"success": True, "doctor": settings})
 
 # ============================================================
@@ -240,17 +243,24 @@ def api_auth_login():
     if not security_limiter.check_login_rate(ip):
         return jsonify({
             "success": False,
-            "error": "Too many failed login attempts. IP temporarily locked for 15 minutes for cyber protection."
+            "error": "Too many failed login attempts. Please try again after 15 minutes."
         }), 429
 
     data = request.get_json() or {}
     username = sanitize_text(data.get("username") or "", 50)
     password = (data.get("password") or "").strip()
 
+    if not username or not password:
+        security_limiter.record_failed_login(ip)
+        return jsonify({
+            "success": False,
+            "error": "Invalid username or password."
+        }), 401
+
     if db.verify_doctor_password(username, password):
         security_limiter.reset_login(ip)
         token = db.create_doctor_session(username)
-        return jsonify({
+        resp = make_response(jsonify({
             "success": True,
             "token": token,
             "user": {
@@ -258,14 +268,83 @@ def api_auth_login():
                 "role": "doctor",
                 "name": "Dr. Apkesha Patel"
             },
-            "message": "Doctor authenticated successfully with encrypted session"
-        })
+            "message": "Authenticated successfully"
+        }))
+        # Set HttpOnly secure cookie for session persistence
+        is_secure = request.scheme == "https" or request.headers.get("X-Forwarded-Proto") == "https"
+        resp.set_cookie(
+            "doc_auth_token",
+            token,
+            httponly=True,
+            secure=is_secure,
+            samesite="Lax",
+            max_age=86400,
+            path="/"
+        )
+        return resp
     else:
         security_limiter.record_failed_login(ip)
         return jsonify({
             "success": False,
-            "error": "Invalid doctor credentials. Please check your username and password."
+            "error": "Invalid username or password."
         }), 401
+
+@app.route("/api/auth/logout", methods=["POST"])
+def api_auth_logout():
+    """Securely revokes the doctor session and clears the auth cookie."""
+    token = get_auth_token()
+    if token:
+        db.revoke_doctor_session(token)
+    resp = make_response(jsonify({"success": True, "message": "Logged out successfully"}))
+    resp.set_cookie("doc_auth_token", "", httponly=True, secure=True, samesite="Lax", max_age=0, path="/")
+    return resp
+
+@app.route("/api/auth/check", methods=["GET"])
+def api_auth_check():
+    """Checks whether the current session is still valid (server-side verification)."""
+    if is_doctor_authenticated():
+        return jsonify({"success": True, "authenticated": True})
+    return jsonify({"success": False, "authenticated": False}), 401
+
+@app.route("/api/auth/change-password", methods=["POST"])
+def api_auth_change_password():
+    """Allows authenticated doctor to change their password securely."""
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Authentication required"}), 401
+
+    data = request.get_json() or {}
+    current_password = (data.get("current_password") or "").strip()
+    new_password = (data.get("new_password") or "").strip()
+    confirm_password = (data.get("confirm_password") or "").strip()
+
+    if not current_password or not new_password:
+        return jsonify({"success": False, "error": "Current password and new password are required"}), 400
+
+    if new_password != confirm_password:
+        return jsonify({"success": False, "error": "New password and confirmation do not match"}), 400
+
+    if len(new_password) < 8:
+        return jsonify({"success": False, "error": "New password must be at least 8 characters long"}), 400
+
+    # Verify current password via the token's associated username
+    token = get_auth_token()
+    conn = db.get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT username FROM doctor_sessions WHERE token = ?", (token,))
+    session_row = cursor.fetchone()
+    conn.close()
+
+    if not session_row:
+        return jsonify({"success": False, "error": "Invalid session"}), 401
+
+    username = session_row["username"]
+    if not db.verify_doctor_password(username, current_password):
+        return jsonify({"success": False, "error": "Current password is incorrect"}), 401
+
+    if db.set_doctor_password(username, new_password):
+        return jsonify({"success": True, "message": "Password changed successfully. Please log in again."})
+    else:
+        return jsonify({"success": False, "error": "Failed to update password"}), 500
 
 # ============================================================
 # API: 7-DAY SCHEDULE & DOCTOR SLOTS MANAGEMENT
@@ -506,8 +585,18 @@ def api_appointment_detail(app_id):
 def api_doctor_decision():
     """
     Called when Dr. Apkesha Patel clicks 'Confirm (Available)' or 'Decline & Refund (Unavailable)'
-    from WhatsApp or the Admin portal.
+    from WhatsApp or the Admin portal. Requires doctor authentication for POST/JSON requests.
     """
+    # Require authentication for programmatic (fetch/API) access
+    wants_json = (
+        request.is_json
+        or "application/json" in request.headers.get("Accept", "")
+        or request.args.get("format") == "json"
+        or "text/html" not in request.headers.get("Accept", "")
+    )
+    if wants_json and not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+
     body_json = request.get_json(silent=True) or {}
     app_id = request.args.get("id") or request.form.get("id") or body_json.get("id")
     action = request.args.get("action") or request.form.get("action") or body_json.get("action", "confirm")
@@ -664,9 +753,15 @@ def api_doctor_refund():
 # ============================================================
 
 def get_razorpay_client():
-    settings = db.get_settings()
-    key_id = os.environ.get("RAZORPAY_KEY_ID") or settings.get("razorpay_key_id", "rzp_test_AyurvedaPatel")
-    key_secret = os.environ.get("RAZORPAY_KEY_SECRET") or settings.get("razorpay_key_secret", "test_secret_abc")
+    key_id = os.environ.get("RAZORPAY_KEY_ID") or ""
+    key_secret = os.environ.get("RAZORPAY_KEY_SECRET") or ""
+    if not key_id or not key_secret:
+        # Fallback to database settings (never return hardcoded test keys)
+        settings = db.get_settings()
+        key_id = settings.get("razorpay_key_id", "")
+        key_secret = settings.get("razorpay_key_secret", "")
+    if not key_id or not key_secret:
+        return None, "", ""
     try:
         return razorpay.Client(auth=(key_id, key_secret)), key_id, key_secret
     except Exception:
@@ -694,7 +789,7 @@ def api_razorpay_create_order():
     receipt = f"RCP-{appointment['id'].replace('AP-', '')}"
     order_id = None
 
-    if client and not key_id.startswith("rzp_test_AyurvedaPatel") and os.environ.get("RAZORPAY_KEY_ID"):
+    if client and key_id and key_secret:
         try:
             rzp_order = client.order.create(data={
                 "amount": amount_paise,
@@ -779,8 +874,6 @@ def api_razorpay_verify():
                 is_valid = True
             except Exception:
                 pass
-    elif razorpay_signature == "test_signature_valid" or (str(razorpay_payment_id).startswith("pay_test") and not os.environ.get("RAZORPAY_KEY_SECRET")):
-        is_valid = True
 
     if not is_valid:
         db.record_razorpay_failure(appointment_id, razorpay_order_id, "SIGNATURE_VERIFICATION_FAILED", "Cryptographic signature mismatch")
@@ -825,7 +918,7 @@ def api_razorpay_webhook():
     """
     raw_body = request.get_data()
     webhook_signature = request.headers.get("X-Razorpay-Signature", "")
-    webhook_secret = os.environ.get("RAZORPAY_WEBHOOK_SECRET") or "whsec_ayurveda_apeksha_secret"
+    webhook_secret = os.environ.get("RAZORPAY_WEBHOOK_SECRET") or ""
 
     if webhook_signature and webhook_secret:
         expected_sig = hmac.new(webhook_secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()

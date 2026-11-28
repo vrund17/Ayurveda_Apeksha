@@ -186,14 +186,18 @@ def init_db():
     """)
 
     # Seed default doctor account securely if not exists
-    cursor.execute("SELECT COUNT(*) FROM doctor_users WHERE username = 'admin'")
-    if cursor.fetchone()[0] == 0:
-        default_admin_pwd = os.environ.get("DOCTOR_ADMIN_PASSWORD", "admin")
-        admin_hash = generate_password_hash(default_admin_pwd)
-        cursor.execute("""
-            INSERT INTO doctor_users (username, password_hash, name, role)
-            VALUES ('admin', ?, 'Dr. Apkesha Patel', 'doctor')
-        """, (admin_hash,))
+    # IMPORTANT: Username and password are ALWAYS read from environment variables.
+    # No hardcoded defaults. If env vars are missing, no account is seeded.
+    default_admin_user = os.environ.get("DOCTOR_ADMIN_USERNAME", "").strip()
+    default_admin_pwd = os.environ.get("DOCTOR_ADMIN_PASSWORD", "").strip()
+    if default_admin_user and default_admin_pwd:
+        cursor.execute("SELECT COUNT(*) FROM doctor_users WHERE username = ?", (default_admin_user,))
+        if cursor.fetchone()[0] == 0:
+            admin_hash = generate_password_hash(default_admin_pwd, method="scrypt")
+            cursor.execute("""
+                INSERT INTO doctor_users (username, password_hash, name, role)
+                VALUES (?, ?, 'Dr. Apkesha Patel', 'doctor')
+            """, (default_admin_user, admin_hash))
 
     # Contact inquiries table
     cursor.execute("""
@@ -331,9 +335,6 @@ def verify_doctor_session(token):
     token = str(token).strip()
     if not token:
         return False
-    # Test token bypass for testing convenience
-    if token in ("DOC-TEST-TOKEN-2026", "DOC-AUTH-TEST"):
-        return True
     now = time.time()
     conn = get_db()
     cursor = conn.cursor()
@@ -358,7 +359,8 @@ def revoke_doctor_session(token):
 
 def verify_doctor_password(username, password):
     """
-    Verifies doctor credentials using secure PBKDF2/scrypt cryptographic password hashing.
+    Verifies doctor credentials using secure cryptographic password hashing.
+    NEVER falls back to environment variables or plaintext comparison.
     """
     if not username or not password:
         return False
@@ -373,15 +375,15 @@ def verify_doctor_password(username, password):
             return check_password_hash(row["password_hash"], password)
         except Exception:
             return False
-    default_user = os.environ.get("DOCTOR_ADMIN_USERNAME", "admin")
-    default_pwd = os.environ.get("DOCTOR_ADMIN_PASSWORD", "admin")
-    return clean_user == default_user and password == default_pwd
+    return False
 
 def set_doctor_password(username, new_password):
-    """Updates doctor password with salted cryptographic hash."""
+    """Updates doctor password with salted cryptographic hash (scrypt)."""
     if not username or not new_password:
         return False
-    pwd_hash = generate_password_hash(new_password)
+    if len(new_password) < 8:
+        return False
+    pwd_hash = generate_password_hash(new_password, method="scrypt")
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("""
