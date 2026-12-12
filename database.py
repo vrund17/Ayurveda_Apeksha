@@ -384,17 +384,68 @@ def init_db():
     )
     """)
 
-    # Seed admin user strictly from environment variables (never hardcoded defaults)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    )
+    """)
+
+    cursor.execute(f"""
+    CREATE TABLE IF NOT EXISTS doctor_sessions (
+        token TEXT PRIMARY KEY,
+        username TEXT NOT NULL,
+        created_at {real_type} NOT NULL,
+        expires_at {real_type} NOT NULL
+    )
+    """)
+
+    # Initialize or cleanly update the single doctor account from environment variables.
+    # Preserves existing account (updates username/password hash in place rather than duplicating).
+    import hashlib
     default_admin_user = (os.environ.get("DOCTOR_ADMIN_USERNAME") or "").strip()
     default_admin_pwd = (os.environ.get("DOCTOR_ADMIN_PASSWORD") or "").strip()
     if default_admin_user and default_admin_pwd:
-        cursor.execute("SELECT COUNT(*) AS cnt FROM doctor_users WHERE username = ?", (default_admin_user,))
-        if cursor.fetchone()["cnt"] == 0:
-            admin_hash = generate_password_hash(default_admin_pwd, method="scrypt")
-            cursor.execute(
-                "INSERT INTO doctor_users (username, password_hash, name, role) VALUES (?, ?, 'Dr. Apkesha Patel', 'doctor')",
-                (default_admin_user, admin_hash)
-            )
+        is_weak_default = (default_admin_user.lower() == "admin" and default_admin_pwd.lower() == "admin")
+        if not is_weak_default:
+            env_fp = hashlib.sha256(f"{default_admin_user}:{default_admin_pwd}".encode("utf-8")).hexdigest()
+            cursor.execute("SELECT value FROM settings WHERE key = 'env_admin_fingerprint'")
+            fp_row = cursor.fetchone()
+            existing_fp = fp_row["value"] if fp_row else ""
+
+            cursor.execute("SELECT username FROM doctor_users ORDER BY created_at ASC")
+            existing_users = cursor.fetchall()
+
+            if not existing_users:
+                admin_hash = generate_password_hash(default_admin_pwd, method="scrypt")
+                cursor.execute(
+                    "INSERT INTO doctor_users (username, password_hash, name, role) VALUES (?, ?, 'Dr. Apkesha Patel', 'doctor')",
+                    (default_admin_user, admin_hash)
+                )
+                cursor.execute("""
+                    INSERT INTO settings (key, value) VALUES ('env_admin_fingerprint', ?)
+                    ON CONFLICT(key) DO UPDATE SET value = excluded.value
+                """, (env_fp,))
+            elif existing_fp != env_fp:
+                # Reset/sync the existing primary doctor account without creating duplicate rows
+                primary_username = existing_users[0]["username"]
+                admin_hash = generate_password_hash(default_admin_pwd, method="scrypt")
+                if primary_username == default_admin_user:
+                    cursor.execute(
+                        "UPDATE doctor_users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE username = ?",
+                        (admin_hash, primary_username)
+                    )
+                else:
+                    cursor.execute("DELETE FROM doctor_users WHERE username = ?", (primary_username,))
+                    cursor.execute("""
+                        INSERT INTO doctor_users (username, password_hash, name, role, updated_at)
+                        VALUES (?, ?, 'Dr. Apkesha Patel', 'doctor', CURRENT_TIMESTAMP)
+                        ON CONFLICT(username) DO UPDATE SET password_hash = excluded.password_hash, updated_at = CURRENT_TIMESTAMP
+                    """, (default_admin_user, admin_hash))
+                cursor.execute("""
+                    INSERT INTO settings (key, value) VALUES ('env_admin_fingerprint', ?)
+                    ON CONFLICT(key) DO UPDATE SET value = excluded.value
+                """, (env_fp,))
 
     cursor.execute(f"""
     CREATE TABLE IF NOT EXISTS contacts (
@@ -420,22 +471,6 @@ def init_db():
     )
     """)
 
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS settings (
-        key TEXT PRIMARY KEY,
-        value TEXT NOT NULL
-    )
-    """)
-
-    cursor.execute(f"""
-    CREATE TABLE IF NOT EXISTS doctor_sessions (
-        token TEXT PRIMARY KEY,
-        username TEXT NOT NULL,
-        created_at {real_type} NOT NULL,
-        expires_at {real_type} NOT NULL
-    )
-    """)
-
     default_settings = {
         "doctor_name": "Dr. Apkesha Patel",
         "degree": "BAMS – Bachelor of Ayurvedic Medicine and Surgery",
@@ -450,7 +485,7 @@ def init_db():
         "upi_id": "apexapatel316@okaxis",
         "upi_payee_name": "Dr Apkesha Patel Ayurveda",
         "merchant_code": "AYUR-LUNAWADA-01",
-        "payment_policy": "online_required_clinic_optional",
+        "payment_policy": "required_all",
         "schedule_config": json.dumps(DEFAULT_SCHEDULE_CONFIG)
     }
 

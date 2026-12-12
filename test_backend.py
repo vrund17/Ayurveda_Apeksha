@@ -53,7 +53,7 @@ class AyurvedaSystemTests(unittest.TestCase):
         os.environ.pop("RAZORPAY_KEY_SECRET", None)
         os.environ.pop("RAZORPAY_WEBHOOK_SECRET", None)
 
-    def _create_helper_appointment(self, mode="online", date_val=None, time_slot="02:00 PM – 02:30 PM", reason="Optional test note"):
+    def _create_helper_appointment(self, mode="online", date_val=None, time_slot="02:00 PM – 02:30 PM", reason="Chronic digestion acidity and bloating for 3 months"):
         is_online = "online" in mode.lower()
         p = {
             "patient_name": "Test Patient",
@@ -79,16 +79,18 @@ class AyurvedaSystemTests(unittest.TestCase):
         self.assertEqual(doc["doctor_name"], "Dr. Apkesha Patel")
         self.assertEqual(float(doc["online_fee"]), 600.0)
         self.assertEqual(float(doc["in_clinic_fee"]), 500.0)
+        self.assertEqual(doc["payment_policy"], "required_all")
         self.assertFalse(doc["razorpay_configured"])
 
-    def test_02_booking_validation_and_optional_reason(self):
+    def test_02_booking_validation_and_required_reason(self):
         # 1. Invalid phone rejected
         r1 = self.client.post("/api/appointments", json={
             "patient_name": "Ramesh Patel",
             "phone": "12345",
             "appointment_date": self.future_date_1,
             "time_slot": "02:00 PM – 02:30 PM",
-            "consultation_mode": "Online Video Call"
+            "consultation_mode": "Online Video Call",
+            "reason_for_consultation": "Valid reason more than ten chars"
         })
         self.assertEqual(r1.status_code, 400)
 
@@ -98,11 +100,23 @@ class AyurvedaSystemTests(unittest.TestCase):
             "phone": "9825012345",
             "appointment_date": self.past_date,
             "time_slot": "02:00 PM – 02:30 PM",
-            "consultation_mode": "Online Video Call"
+            "consultation_mode": "Online Video Call",
+            "reason_for_consultation": "Valid reason more than ten chars"
         })
         self.assertEqual(r2.status_code, 400)
 
-        # 3. Optional empty reason accepted & multilingual Gujarati/Hindi accepted
+        # 2b. Empty / too-short reason rejected (compulsory >= 10 chars)
+        r_short = self.client.post("/api/appointments", json={
+            "patient_name": "Ramesh Patel",
+            "phone": "9825012345",
+            "appointment_date": self.future_date_1,
+            "time_slot": "02:00 PM – 02:30 PM",
+            "consultation_mode": "Online Video Call",
+            "reason_for_consultation": "Short"
+        })
+        self.assertEqual(r_short.status_code, 400)
+
+        # 3. Valid Gujarati reason accepted & online fee is ₹600
         r3 = self.client.post("/api/appointments", json={
             "patient_name": "દિલીપભાઈ શાહ",
             "phone": "9825099887",
@@ -111,12 +125,13 @@ class AyurvedaSystemTests(unittest.TestCase):
             "appointment_date": self.future_date_1,
             "time_slot": "02:00 PM – 02:30 PM",
             "consultation_mode": "Online Video Call",
-            "reason_for_consultation": ""
+            "reason_for_consultation": "પાચન અને એસિડિટીની સમસ્યા માટે પરામર્શ"
         })
         self.assertEqual(r3.status_code, 201)
         self.assertEqual(r3.get_json()["appointment"]["fee"], 600.0)
+        self.assertTrue(r3.get_json()["payment_required"])
 
-        # 4. In-person clinic fee is ₹500
+        # 4. In-person clinic fee is ₹500 and requires payment under required_all
         r4 = self.client.post("/api/appointments", json={
             "patient_name": "अमित शर्मा",
             "phone": "9876543210",
@@ -124,10 +139,12 @@ class AyurvedaSystemTests(unittest.TestCase):
             "appointment_date": self.future_date_1,
             "time_slot": "05:00 PM – 05:30 PM",
             "consultation_mode": "In-Person (Lunawada)",
-            "reason_for_consultation": "जोड़ों के दर्द हेतु परामर्श"
+            "reason_for_consultation": "जोड़ों के दर्द और सूजन हेतु परामर्श"
         })
         self.assertEqual(r4.status_code, 201)
         self.assertEqual(r4.get_json()["appointment"]["fee"], 500.0)
+        self.assertTrue(r4.get_json()["payment_required"])
+        self.assertFalse(r4.get_json()["allow_pay_at_clinic"])
 
     def test_03_double_booking_and_blocked_date_prevention(self):
         r1 = self._create_helper_appointment(date_val=self.future_date_2, time_slot="02:30 PM – 03:00 PM")
@@ -189,20 +206,41 @@ class AyurvedaSystemTests(unittest.TestCase):
         self.assertEqual(bad_verify.status_code, 400)
         self.assertEqual(db.get_appointment(app_id)["status"], "Payment Failed")
 
-        # Valid signature confirms appointment
+        # Unverified receipt must be rejected
+        self.assertEqual(self.client.get(f"/api/payments/{app_id}/receipt.pdf?phone=9824011223").status_code, 400)
+
+        # Valid signature confirms appointment & triggers HTML email notification
         pay_id = "pay_test_002"
         msg = f"order_real_mock_001|{pay_id}".encode("utf-8")
         sig = hmac.new(b"unit_test_secret_xyz", msg, hashlib.sha256).hexdigest()
 
-        good_verify = self.client.post("/api/payments/razorpay/verify", json={
-            "appointment_id": app_id,
-            "razorpay_order_id": "order_real_mock_001",
-            "razorpay_payment_id": pay_id,
-            "razorpay_signature": sig
-        })
+        os.environ["SMTP_HOST"] = "smtp.gmail.com"
+        os.environ["SMTP_PORT"] = "587"
+        os.environ["SMTP_USER"] = "sender@example.com"
+        os.environ["SMTP_PASSWORD"] = "app-pass-123"
+        mock_smtp = MagicMock()
+        with patch("server.smtplib.SMTP", return_value=mock_smtp):
+            good_verify = self.client.post("/api/payments/razorpay/verify", json={
+                "appointment_id": app_id,
+                "razorpay_order_id": "order_real_mock_001",
+                "razorpay_payment_id": pay_id,
+                "razorpay_signature": sig
+            })
+        os.environ.pop("SMTP_HOST", None)
+        os.environ.pop("SMTP_USER", None)
+        os.environ.pop("SMTP_PASSWORD", None)
+
         self.assertEqual(good_verify.status_code, 200)
         self.assertEqual(good_verify.get_json()["appointment"]["status"], "Confirmed")
         self.assertEqual(good_verify.get_json()["appointment"]["payment_status"], "Successful")
+        # Doctor email + Patient email dispatched as multipart HTML+plain
+        import email as py_email
+        self.assertEqual(mock_smtp.sendmail.call_count, 2)
+        doctor_parsed = py_email.message_from_string(mock_smtp.sendmail.call_args_list[0][0][2])
+        html_parts = [p.get_payload(decode=True).decode("utf-8") for p in doctor_parsed.walk() if p.get_content_type() == "text/html"]
+        self.assertTrue(html_parts)
+        self.assertIn("pay_test_002", html_parts[0])
+        self.assertIn("Chronic digestion acidity", html_parts[0])
 
         # Duplicate verify is idempotent
         dup_verify = self.client.post("/api/payments/razorpay/verify", json={
@@ -225,12 +263,15 @@ class AyurvedaSystemTests(unittest.TestCase):
         self.assertEqual(pdf_ok.status_code, 200)
         self.assertTrue(pdf_ok.data.startswith(b"%PDF"))
 
-    def test_06_cancelled_payment_releases_slot_and_clinic_policy(self):
+    def test_06_cancelled_payment_releases_slot_and_safe_retry(self):
+        os.environ["RAZORPAY_KEY_ID"] = "rzp_test_unit123456"
+        os.environ["RAZORPAY_KEY_SECRET"] = "unit_test_secret_xyz"
+
         # Online slot created then cancelled
         r1 = self._create_helper_appointment(date_val=self.future_date_3, time_slot="07:00 PM – 07:30 PM")
         app_id = r1.get_json()["appointment"]["id"]
 
-        # Online cannot use pay-at-clinic
+        # Clinic & Online both disallow pay-at-clinic when policy is required_all
         r_clinic_for_online = self.client.post("/api/payments/pay-at-clinic", json={"appointment_id": app_id})
         self.assertEqual(r_clinic_for_online.status_code, 403)
 
@@ -239,9 +280,22 @@ class AyurvedaSystemTests(unittest.TestCase):
         self.assertEqual(r_cancel.status_code, 200)
         self.assertEqual(r_cancel.get_json()["appointment"]["status"], "Payment Cancelled")
 
-        # Slot can now be booked again
+        # Safe payment retry re-reserves slot for the same appointment if still free
+        fake_client = MagicMock()
+        fake_client.order.create.return_value = {"id": "order_retry_001", "amount": 60000, "currency": "INR"}
+        with patch("server.razorpay.Client", return_value=fake_client):
+            retry_res = self.client.post("/api/payments/razorpay/create-order", json={"appointment_id": app_id})
+            self.assertEqual(retry_res.status_code, 200)
+
+        # Cancel again to release slot, then another patient books the slot
+        self.client.post("/api/payments/razorpay/cancelled", json={"appointment_id": app_id})
         r2 = self._create_helper_appointment(date_val=self.future_date_3, time_slot="07:00 PM – 07:30 PM")
         self.assertEqual(r2.status_code, 201)
+
+        # Retry for cancelled app_id must now fail cleanly with 409 because slot is taken
+        with patch("server.razorpay.Client", return_value=fake_client):
+            retry_taken = self.client.post("/api/payments/razorpay/create-order", json={"appointment_id": app_id})
+            self.assertEqual(retry_taken.status_code, 409)
 
     def test_07_admin_auth_security_and_portal_endpoints(self):
         # Unauthenticated blocked across all protected routes

@@ -21,7 +21,7 @@ const DEFAULT_DOCTOR_DATA = {
   onlineFee: 600,
   bookingWindowDays: 14,
   razorpayConfigured: false,
-  paymentPolicy: "online_required_clinic_optional",
+  paymentPolicy: "required_all",
   opdTimings: "Mon – Sat: 5:00 PM – 8:30 PM & Sun: 9:30 AM – 1:00 PM (By Prior Appointment)",
   teleTimings: "Daily: 2:00 PM – 4:30 PM & 8:30 PM – 9:30 PM (Pan-India & Worldwide Video Call)",
   aboutBio: "Dr. Apkesha Patel is an experienced Ayurvedic physician (BAMS) with 4+ years of dedicated professional healthcare experience, including foundational clinical service as an AYUSH Medical Officer at a Government Primary Health Centre (PHC) in Gujarat. Her practice combines authentic classical Ayurvedic principles (Hetu Viparita Chikitsa, Prakriti evaluation, and Pathya-Apathya nutritional guidance) with modern clinical acumen to provide root-cause relief for chronic disorders. Fluent in Gujarati, Hindi, and English, she offers both convenient online consultations for patients worldwide and in-person consultations in Lunawada, Mahisagar, Gujarat."
@@ -159,8 +159,8 @@ const I18N = {
     lblEmail: "Email Address (Optional)",
     phEmail: "e.g. name@example.com",
     lblLang: "Preferred Consultation Language *",
-    lblReason: "Consultation Reason / Symptoms (Optional)",
-    phReason: "Briefly share your symptoms, duration, or health goal (optional)...",
+    lblReason: "Brief Reason for Consultation *",
+    phReason: "Briefly share your symptoms, duration, or health goal (minimum 10 characters)...",
     btnSubmitRequest: "Proceed to Booking & Payment",
     formNotice: "Patient Privacy: Your personal and clinical information is strictly confidential and never shared with third parties.",
 
@@ -176,6 +176,7 @@ const I18N = {
     errEmailInvalid: "Please enter a valid email address or leave it blank.",
     errDatePast: "Please select today or a future date.",
     errSlotRequired: "Please select an available time slot.",
+    errReasonRequired: "Please enter a brief reason for consultation (at least 10 characters).",
     errServerBooking: "Could not save appointment. Please check your selection and try again.",
     loadingReserving: "Reserving slot...",
 
@@ -312,8 +313,8 @@ const I18N = {
     lblEmail: "ઇમેઇલ એડ્રેસ (વૈકલ્પિક)",
     phEmail: "દા.ત. name@example.com",
     lblLang: "પરામર્શ માટે પસંદગીની ભાષા *",
-    lblReason: "પરામર્શનું કારણ / લક્ષણો (વૈકલ્પિક)",
-    phReason: "તમારા લક્ષણો અથવા સ્વાસ્થ્ય સમસ્યા ટૂંકમાં લખો (વૈકલ્પિક)...",
+    lblReason: "પરામર્શનું ટૂંકું કારણ *",
+    phReason: "તમારા લક્ષણો અથવા સ્વાસ્થ્ય સમસ્યા ટૂંકમાં લખો (ઓછામાં ઓછા ૧૦ અક્ષર)...",
     btnSubmitRequest: "બુકિંગ અને પેમેન્ટ માટે આગળ વધો",
     formNotice: "ગોપનીયતા સૂચના: તમારી અંગત અને તબીબી વિગતો સંપૂર્ણપણે ગોપનીય રાખવામાં આવે છે.",
 
@@ -328,6 +329,7 @@ const I18N = {
     errEmailInvalid: "કૃપા કરીને માન્ય ઇમેઇલ દાખલ કરો અથવા ખાલી રાખો.",
     errDatePast: "કૃપા કરીને આજની કે આવનારી તારીખ પસંદ કરો.",
     errSlotRequired: "કૃપા કરીને ઉપલબ્ધ સમય સ્લોટ પસંદ કરો.",
+    errReasonRequired: "કૃપા કરીને પરામર્શનું ટૂંકું કારણ લખો (ઓછામાં ઓછા ૧૦ અક્ષર).",
     errServerBooking: "એપોઇન્ટમેન્ટ સેવ થઈ શકી નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
     loadingReserving: "સ્લોટ રિઝર્વ થઈ રહ્યો છે...",
 
@@ -463,8 +465,8 @@ const I18N = {
     lblEmail: "ईमेल पता (वैकल्पिक)",
     phEmail: "जैसे name@example.com",
     lblLang: "परामर्श की पसंदीदा भाषा *",
-    lblReason: "परामर्श का कारण / लक्षण (वैकल्पिक)",
-    phReason: "अपने लक्षण या स्वास्थ्य लक्ष्य संक्षेप में लिखें (वैकल्पिक)...",
+    lblReason: "परामर्श का संक्षिप्त कारण *",
+    phReason: "अपने लक्षण या स्वास्थ्य लक्ष्य संक्षेप में लिखें (कम से कम १० अक्षर)...",
     btnSubmitRequest: "बुकिंग और भुगतान के लिए आगे बढ़ें",
     formNotice: "रोगी गोपनीयता: आपकी व्यक्तिगत और चिकित्सीय जानकारी पूर्णतः गोपनीय रखी जाती है।",
 
@@ -479,6 +481,7 @@ const I18N = {
     errEmailInvalid: "कृपया मान्य ईमेल पता दर्ज करें या खाली छोड़ें।",
     errDatePast: "कृपया आज की या आने वाली तिथि चुनें।",
     errSlotRequired: "कृपया उपलब्ध समय स्लॉट चुनें।",
+    errReasonRequired: "कृपया परामर्श का संक्षिप्त कारण लिखें (कम से कम १० अक्षर)।",
     errServerBooking: "अपॉइंटमेंट सहेजा नहीं जा सका। कृपया पुनः प्रयास करें।",
     loadingReserving: "स्लॉट आरक्षित किया जा रहा है...",
 
@@ -936,7 +939,7 @@ function loadDoctorData() {
         if (data.doctor.clinic_address) doctorData.address = data.doctor.clinic_address;
         if (data.doctor.booking_window_days) doctorData.bookingWindowDays = parseInt(data.doctor.booking_window_days, 10) || 14;
         doctorData.razorpayConfigured = !!data.doctor.razorpay_configured;
-        doctorData.paymentPolicy = data.doctor.payment_policy || 'online_required_clinic_optional';
+        doctorData.paymentPolicy = data.doctor.payment_policy || 'required_all';
         renderDynamicDoctorData();
         updateBookingFeeLabel();
         initDateInput();
@@ -1346,6 +1349,12 @@ async function handleAppointmentSubmit(e) {
     return;
   }
 
+  if (!patientNotes || patientNotes.length < 10) {
+    setBookingFormError(t('errReasonRequired'));
+    document.getElementById('patientNotes')?.focus();
+    return;
+  }
+
   const isOnline = consultMode === 'online';
   const payload = {
     patient_name: patientName,
@@ -1427,7 +1436,8 @@ function openPaymentCheckoutModal(appData, bookingMeta = {}) {
   if (!modal || !details) return;
 
   const isOnline = (appData.consultation_mode || '').toLowerCase().includes('online');
-  const allowClinic = !!bookingMeta.allow_pay_at_clinic || (!isOnline && doctorData.paymentPolicy !== 'required_all');
+  const policy = bookingMeta.payment_policy || doctorData.paymentPolicy || 'required_all';
+  const allowClinic = policy === 'online_required_clinic_optional' && !isOnline && (bookingMeta.allow_pay_at_clinic !== false);
 
   const header = modal.querySelector('.text-center.pb-2');
   if (header) {
@@ -1769,38 +1779,72 @@ function closeBookingModal() {
 // ============================================================
 // MY BOOKINGS MODAL (SECURE SELF-LOOKUP)
 // ============================================================
-async function openMyBookingsModal() {
-  const modal = document.getElementById('myBookingsModal');
-  const list = document.getElementById('myBookingsList');
-  if (!modal || !list) return;
+async function lookupPatientBooking() {
+  const refInput = document.getElementById('lookupBookingId');
+  const phoneInput = document.getElementById('lookupBookingPhone');
+  const statusEl = document.getElementById('lookupBookingStatus');
+  if (!refInput || !phoneInput || !statusEl) return;
 
-  list.innerHTML = `<div class="p-6 text-center text-xs text-stone-500">Syncing your bookings...</div>`;
-  modal.classList.remove('hidden');
-
-  if (appointments.length > 0) {
-    await Promise.all(appointments.map(async (a) => {
-      if (!a.id || !a.phone) return;
-      try {
-        const res = await fetch(`/api/appointments/${encodeURIComponent(a.id)}?phone=${encodeURIComponent(a.phone)}`);
-        const data = await res.json();
-        if (res.ok && data.success && data.appointment) Object.assign(a, data.appointment);
-      } catch (_) {}
-    }));
-    saveAppointments();
+  const refId = refInput.value.trim().toUpperCase();
+  const validDigits = normalizePhoneInput(phoneInput.value.trim());
+  if (!refId || !validDigits) {
+    statusEl.textContent = 'Enter both your Reference ID (e.g. AP-123456) and 10-digit mobile number.';
+    statusEl.className = 'text-[11px] text-red-700 font-medium';
+    statusEl.classList.remove('hidden');
+    return;
   }
 
+  statusEl.textContent = 'Looking up booking...';
+  statusEl.className = 'text-[11px] text-stone-600';
+  statusEl.classList.remove('hidden');
+
+  try {
+    const res = await fetch(`/api/appointments/${encodeURIComponent(refId)}?phone=${encodeURIComponent('+91 ' + validDigits)}`);
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.appointment) {
+      throw new Error(data.error || 'Booking not found for that Reference ID & mobile number.');
+    }
+    const found = data.appointment;
+    appointments = [found, ...appointments.filter(a => a.id !== found.id)];
+    saveAppointments();
+    statusEl.classList.add('hidden');
+    renderMyBookingsList();
+  } catch (err) {
+    statusEl.textContent = err.message || 'Booking lookup failed.';
+    statusEl.className = 'text-[11px] text-red-700 font-medium';
+  }
+}
+
+function renderMyBookingsList() {
+  const list = document.getElementById('myBookingsList');
+  if (!list) return;
+
+  const lookupBox = `
+    <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 text-xs">
+      <div class="font-semibold text-[#23302A]">Find Booking &amp; Receipt from Another Device</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input type="text" id="lookupBookingId" placeholder="Ref ID (e.g. AP-123456)" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs font-mono">
+        <input type="tel" id="lookupBookingPhone" placeholder="10-digit mobile" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs">
+      </div>
+      <div id="lookupBookingStatus" class="hidden"></div>
+      <button type="button" onclick="lookupPatientBooking()" class="px-3.5 py-1.5 rounded-lg bg-[#174C3C] hover:bg-[#0f3529] text-white font-semibold text-[11px]">
+        Find Booking
+      </button>
+    </div>
+  `;
+
   if (!appointments.length) {
-    list.innerHTML = `
-      <div class="text-center py-8 space-y-2 text-stone-500">
+    list.innerHTML = lookupBox + `
+      <div class="text-center py-6 space-y-2 text-stone-500">
         <i data-lucide="calendar-x" class="w-9 h-9 mx-auto text-stone-400"></i>
         <p class="text-xs font-medium">No bookings recorded in this browser yet.</p>
       </div>
     `;
   } else {
-    list.innerHTML = appointments.map(a => {
+    list.innerHTML = lookupBox + appointments.map(a => {
       const psl = (a.payment_status || '').toLowerCase();
       const stl = (a.status || '').toLowerCase();
-      const isPaid = ['successful', 'paid', 'success'].includes(psl);
+      const isPaid = ['successful', 'paid', 'success'].includes(psl) && ['confirmed', 'completed'].includes(stl);
       const isClinic = psl === 'pay_at_clinic';
       const isRefunded = stl.includes('refund') || psl.includes('refund');
       const isFailed = stl.includes('fail') || stl.includes('cancel') || psl === 'failed';
@@ -1826,7 +1870,7 @@ async function openMyBookingsModal() {
             ${isPaid
               ? `<a href="${pdfUrl}" target="_blank" download="Receipt_${escapeHtml(a.id)}.pdf" class="px-3 py-1.5 rounded-lg bg-[#174C3C] text-white font-semibold text-[11px] inline-flex items-center gap-1"><i data-lucide="download" class="w-3 h-3"></i> Receipt PDF</a>`
               : (!isClinic && !isRefunded
-                ? `<button onclick='closeMyBookingsModal(); openPaymentCheckoutModal(${JSON.stringify(a).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-[#174C3C] text-white font-semibold text-[11px]">Complete Payment</button>`
+                ? `<button onclick='closeMyBookingsModal(); openPaymentCheckoutModal(${JSON.stringify(a).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-[#174C3C] text-white font-semibold text-[11px]">Complete / Retry Payment</button>`
                 : '<span></span>')}
             <a href="https://wa.me/${doctorData.whatsapp}?text=${encodeURIComponent('Hello Dr. Apkesha, checking appointment ' + a.id)}" target="_blank" rel="noopener noreferrer" class="text-[#174C3C] font-semibold hover:underline">WhatsApp Desk</a>
           </div>
@@ -1835,6 +1879,29 @@ async function openMyBookingsModal() {
     }).join('');
   }
   initLucideIcons();
+}
+
+async function openMyBookingsModal() {
+  const modal = document.getElementById('myBookingsModal');
+  const list = document.getElementById('myBookingsList');
+  if (!modal || !list) return;
+
+  list.innerHTML = `<div class="p-6 text-center text-xs text-stone-500">Syncing your bookings...</div>`;
+  modal.classList.remove('hidden');
+
+  if (appointments.length > 0) {
+    await Promise.all(appointments.map(async (a) => {
+      if (!a.id || !a.phone) return;
+      try {
+        const res = await fetch(`/api/appointments/${encodeURIComponent(a.id)}?phone=${encodeURIComponent(a.phone)}`);
+        const data = await res.json();
+        if (res.ok && data.success && data.appointment) Object.assign(a, data.appointment);
+      } catch (_) {}
+    }));
+    saveAppointments();
+  }
+
+  renderMyBookingsList();
 }
 
 function closeMyBookingsModal() {

@@ -50,12 +50,12 @@
         <p class="text-xs text-stone-500">Sign in to manage appointments, patient records, verified payments, and consultation schedules.</p>
       </div>
 
-      <form id="doctorLoginForm" onsubmit="handleDoctorLogin(event)" class="space-y-4 text-xs">
+      <form id="doctorLoginForm" onsubmit="handleDoctorLogin(event)" autocomplete="off" class="space-y-4 text-xs">
         <div>
           <label for="loginUsername" class="block font-semibold text-stone-700 mb-1.5">Username</label>
           <div class="relative">
             <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
-            <input type="text" id="loginUsername" required autocomplete="username" placeholder="Enter doctor username"
+            <input type="text" id="loginUsername" name="doc_user_account" required autocomplete="off" autocapitalize="none" spellcheck="false" value="" placeholder="Enter doctor username"
               class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest text-sm">
           </div>
         </div>
@@ -64,7 +64,7 @@
           <label for="loginPassword" class="block font-semibold text-stone-700 mb-1.5">Password</label>
           <div class="relative">
             <i data-lucide="lock" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
-            <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Enter password"
+            <input type="password" id="loginPassword" name="doc_pass_account" required autocomplete="new-password" value="" placeholder="Enter password"
               class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest text-sm">
             <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700" aria-label="Show or hide password">
               <i data-lucide="eye" class="w-4 h-4" id="togglePwdIcon"></i>
@@ -286,6 +286,8 @@
           <button onclick="setQuickApptView('pending')" data-qview="pending" class="qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium">Pending</button>
           <button onclick="setQuickApptView('confirmed')" data-qview="confirmed" class="qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium">Confirmed</button>
           <button onclick="setQuickApptView('completed')" data-qview="completed" class="qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium">Completed</button>
+          <button onclick="setQuickApptView('failed')" data-qview="failed" class="qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium">Failed Payments</button>
+          <button onclick="setQuickApptView('refunded')" data-qview="refunded" class="qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium">Refunded</button>
         </div>
 
         <!-- Search & Filter Bar -->
@@ -571,8 +573,8 @@
             <div>
               <label class="block font-semibold text-stone-700 mb-1">Booking &amp; Payment Policy</label>
               <select id="setPaymentPolicy" class="w-full p-2.5 rounded-xl border border-stone-200 bg-white">
+                <option value="required_all">Online Payment Required for Both Online &amp; In-Person (Recommended)</option>
                 <option value="online_required_clinic_optional">Online Requires Razorpay • Clinic Allows Pay-at-Clinic or Razorpay</option>
-                <option value="required_all">Online Payment Required for Both Online &amp; In-Person</option>
                 <option value="request_only">Request Only (No Upfront Online Payment Required)</option>
               </select>
             </div>
@@ -728,7 +730,21 @@
 
     const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+    function clearEmptyLoginInputs() {
+      const u = document.getElementById('loginUsername');
+      const p = document.getElementById('loginPassword');
+      if (u && !u.dataset.userTyped) u.value = '';
+      if (p && !p.dataset.userTyped) p.value = '';
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      const u = document.getElementById('loginUsername');
+      const p = document.getElementById('loginPassword');
+      if (u) u.addEventListener('input', () => { u.dataset.userTyped = '1'; });
+      if (p) p.addEventListener('input', () => { p.dataset.userTyped = '1'; });
+      clearEmptyLoginInputs();
+      setTimeout(clearEmptyLoginInputs, 150);
+
       checkDoctorAuth();
       document.getElementById('settingsForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -736,6 +752,8 @@
       });
       if (window.lucide) window.lucide.createIcons();
     });
+
+    window.addEventListener('pageshow', clearEmptyLoginInputs);
 
     function showToast(msg, isError = false) {
       const t = document.getElementById('adminToast');
@@ -848,6 +866,10 @@
       allAppointments = [];
       allPatients = [];
       allPayments = [];
+      const u = document.getElementById('loginUsername');
+      const p = document.getElementById('loginPassword');
+      if (u) { delete u.dataset.userTyped; u.value = ''; }
+      if (p) { delete p.dataset.userTyped; p.value = ''; }
       document.getElementById('adminAppShell').classList.add('hidden');
       document.getElementById('loginGate').classList.remove('hidden');
     }
@@ -1088,6 +1110,8 @@
         if (currentQuickView === 'pending' && !(s.includes('pending') || s.includes('awaiting') || ps === 'created')) return false;
         if (currentQuickView === 'confirmed' && s !== 'confirmed') return false;
         if (currentQuickView === 'completed' && s !== 'completed') return false;
+        if (currentQuickView === 'failed' && !(s.includes('fail') || ps === 'failed')) return false;
+        if (currentQuickView === 'refunded' && !(s.includes('refund') || ps.includes('refund'))) return false;
 
         if (search) {
           const hay = `${a.patient_name || ''} ${a.phone || ''} ${a.id || ''} ${a.email || ''}`.toLowerCase();
@@ -1176,7 +1200,7 @@
               <button onclick="openRescheduleModal('${escapeHtml(a.id)}')" class="px-2 py-1 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700 text-[10px] font-semibold">Reschedule</button>
               <button onclick="openStatusModal('${escapeHtml(a.id)}')" class="px-2 py-1 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700 text-[10px] font-semibold">Details</button>
               ${!isRefunded && !sLower.includes('cancel') ? `<button onclick="cancelAndRefundSlot('${escapeHtml(a.id)}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px] font-semibold">${isPaid ? 'Cancel & Refund' : 'Cancel'}</button>` : ''}
-              ${isPaid ? `<a href="/api/payments/${encodeURIComponent(a.id)}/receipt.pdf" target="_blank" class="px-2 py-1 rounded-lg bg-stone-800 text-white text-[10px] font-semibold inline-block">PDF</a>` : ''}
+              ${isPaid && (isConfirmed || isCompleted) ? `<a href="/api/payments/${encodeURIComponent(a.id)}/receipt.pdf" target="_blank" class="px-2 py-1 rounded-lg bg-stone-800 text-white text-[10px] font-semibold inline-block">PDF</a>` : ''}
               <a href="${waLink}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-[#25D366] text-white text-[10px] font-semibold inline-block">WA</a>
             </td>
           </tr>
@@ -1253,6 +1277,7 @@
         <div><strong>Slot:</strong> ${escapeHtml(app.appointment_date)} (${escapeHtml(app.time_slot)}) • <strong>Mode:</strong> ${escapeHtml(app.consultation_mode)}</div>
         <div><strong>Reason:</strong> ${escapeHtml(app.reason_for_consultation || app.notes || 'Not specified')}</div>
         ${app.transaction_id ? `<div><strong>Transaction ID:</strong> <span class="font-mono">${escapeHtml(app.transaction_id)}</span></div>` : ''}
+        ${app.refund_id ? `<div><strong>Refund ID:</strong> <span class="font-mono">${escapeHtml(app.refund_id)}</span> (${escapeHtml(app.refund_status || 'Processed')})</div>` : ''}
       `;
       document.getElementById('modalStatusSelect').value = app.status;
       document.getElementById('modalPaymentSelect').value = app.payment_status;
