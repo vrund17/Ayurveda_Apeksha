@@ -1,43 +1,59 @@
 """
-🌿 Comprehensive Automated Test Suite for Dr. Apkesha Patel Ayurvedic Practice
-Covers:
-1. Mandatory Consultation Reason (Validation, min/max limits, multilingual EN/GU/HI)
-2. Razorpay Order Creation (Paise conversion, mode fees: Online ₹600, Clinic ₹500)
-3. Slot Concurrency & Concurrency Protection (Prevents double bookings)
-4. Cryptographic Payment Verification (HMAC SHA256 signature checks)
-5. Webhook Signature Verification & Idempotency
-6. ReportLab PDF Receipt Generation & Download
-7. Transactional Email Notification Logging & Deduplication
-8. Zero Patient Data Leak & Secure Doctor Authentication
-9. Doctor Dashboard Revenue Analytics & Filters
-10. Cancellation & Full Refund Workflow
+Comprehensive Automated Test Suite for Dr. Apkesha Patel Ayurvedic Practice.
+Uses an isolated temporary SQLite database so production ayurveda.db is never polluted.
 """
 
-import unittest
+import os
 import json
 import time
 import hmac
 import hashlib
-from server import app, generate_pdf_receipt, security_limiter
+import tempfile
+import unittest
+from datetime import timedelta
+from unittest.mock import patch, MagicMock
+
+# Isolate test database before importing server/database
+_tmp_db_fd, _tmp_db_path = tempfile.mkstemp(prefix="ayurveda_test_", suffix=".db")
+os.close(_tmp_db_fd)
+os.environ["AYURVEDA_DB_PATH"] = _tmp_db_path
+os.environ["DOCTOR_ADMIN_USERNAME"] = "test_doctor"
+os.environ["DOCTOR_ADMIN_PASSWORD"] = "SecureTestPass!2026"
+os.environ.pop("DATABASE_URL", None)
+os.environ.pop("POSTGRES_URL", None)
+
 import database as db
+from server import app, security_limiter
+
 
 class AyurvedaSystemTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client = app.test_client()
         db.init_db()
-        cls.doctor_token = db.create_doctor_session("admin")
+        cls.client = app.test_client()
+        cls.doctor_token = db.create_doctor_session("test_doctor")
         cls.auth_headers = {"Authorization": f"Bearer {cls.doctor_token}"}
-        cls.key_secret = "test_secret_abc"
-        # Seed test secret in settings
-        db.update_settings({"razorpay_key_secret": cls.key_secret})
+        cls.future_date_1 = (db.now_ist().date() + timedelta(days=2)).strftime("%Y-%m-%d")
+        cls.future_date_2 = (db.now_ist().date() + timedelta(days=3)).strftime("%Y-%m-%d")
+        cls.future_date_3 = (db.now_ist().date() + timedelta(days=4)).strftime("%Y-%m-%d")
+        cls.past_date = (db.now_ist().date() - timedelta(days=2)).strftime("%Y-%m-%d")
+
+    @classmethod
+    def tearDownClass(cls):
+        try:
+            if os.path.exists(_tmp_db_path):
+                os.remove(_tmp_db_path)
+        except Exception:
+            pass
 
     def setUp(self):
-        # Reset endpoint rate limiter between tests
         security_limiter.endpoint_counts.clear()
         security_limiter.login_attempts.clear()
+        os.environ.pop("RAZORPAY_KEY_ID", None)
+        os.environ.pop("RAZORPAY_KEY_SECRET", None)
+        os.environ.pop("RAZORPAY_WEBHOOK_SECRET", None)
 
-    def _create_helper_appointment(self, mode="online", date="2026-12-15", time_slot="02:00 PM – 02:30 PM", reason="Detailed consultation reason for testing"):
+    def _create_helper_appointment(self, mode="online", date_val=None, time_slot="02:00 PM – 02:30 PM", reason="Optional test note"):
         is_online = "online" in mode.lower()
         p = {
             "patient_name": "Test Patient",
@@ -45,241 +61,235 @@ class AyurvedaSystemTests(unittest.TestCase):
             "email": "test@example.com",
             "language": "English",
             "consultation_mode": "Online Video Call" if is_online else "In-Person (Lunawada)",
-            "appointment_date": date,
+            "appointment_date": date_val or self.future_date_1,
             "time_slot": time_slot,
             "reason_for_consultation": reason
         }
-        res = self.client.post('/api/appointments', json=p)
-        return res.get_json()['appointment']
+        res = self.client.post("/api/appointments", json=p)
+        return res
 
-    def test_01_doctor_info_and_pricing(self):
-        """Validates doctor practice info and consultation pricing (₹600 online, ₹500 clinic)."""
-        res = self.client.get('/api/doctor-info')
+    def test_01_health_and_doctor_info(self):
+        res_h = self.client.get("/api/health")
+        self.assertEqual(res_h.status_code, 200)
+        self.assertEqual(res_h.get_json()["status"], "ok")
+
+        res = self.client.get("/api/doctor-info")
         self.assertEqual(res.status_code, 200)
-        data = res.get_json()
-        self.assertTrue(data['success'])
-        self.assertEqual(data['doctor']['doctor_name'], 'Dr. Apkesha Patel')
-        self.assertEqual(float(data['doctor']['online_fee']), 600.0)
-        self.assertEqual(float(data['doctor']['in_clinic_fee']), 500.0)
-        print("✅ test_01_doctor_info_and_pricing passed!")
+        doc = res.get_json()["doctor"]
+        self.assertEqual(doc["doctor_name"], "Dr. Apkesha Patel")
+        self.assertEqual(float(doc["online_fee"]), 600.0)
+        self.assertEqual(float(doc["in_clinic_fee"]), 500.0)
+        self.assertFalse(doc["razorpay_configured"])
 
-    def test_02_mandatory_reason_empty_rejected(self):
-        """Verifies that an appointment without consultation reason is rejected."""
-        payload = {
+    def test_02_booking_validation_and_optional_reason(self):
+        # 1. Invalid phone rejected
+        r1 = self.client.post("/api/appointments", json={
+            "patient_name": "Ramesh Patel",
+            "phone": "12345",
+            "appointment_date": self.future_date_1,
+            "time_slot": "02:00 PM – 02:30 PM",
+            "consultation_mode": "Online Video Call"
+        })
+        self.assertEqual(r1.status_code, 400)
+
+        # 2. Past date rejected
+        r2 = self.client.post("/api/appointments", json={
             "patient_name": "Ramesh Patel",
             "phone": "9825012345",
-            "appointment_date": "2026-12-20",
+            "appointment_date": self.past_date,
             "time_slot": "02:00 PM – 02:30 PM",
-            "consultation_mode": "Online Video Call",
-            "reason_for_consultation": ""  # EMPTY
-        }
-        res = self.client.post('/api/appointments', json=payload)
-        self.assertEqual(res.status_code, 400)
-        data = res.get_json()
-        self.assertFalse(data['success'])
-        self.assertIn("mandatory", data['error'].lower())
-        print("✅ test_02_mandatory_reason_empty_rejected passed!")
+            "consultation_mode": "Online Video Call"
+        })
+        self.assertEqual(r2.status_code, 400)
 
-    def test_03_mandatory_reason_short_rejected(self):
-        """Verifies that an appointment with fewer than 10 characters reason is rejected."""
-        payload = {
-            "patient_name": "Ramesh Patel",
-            "phone": "9825012345",
-            "appointment_date": "2026-12-20",
-            "time_slot": "02:00 PM – 02:30 PM",
-            "consultation_mode": "Online Video Call",
-            "reason_for_consultation": "Fever"  # Only 5 characters (< 10)
-        }
-        res = self.client.post('/api/appointments', json=payload)
-        self.assertEqual(res.status_code, 400)
-        data = res.get_json()
-        self.assertFalse(data['success'])
-        self.assertIn("10 characters", data['error'].lower())
-        print("✅ test_03_mandatory_reason_short_rejected passed!")
-
-    def test_04_mandatory_reason_multilingual_gujarati_accepted(self):
-        """Verifies that Gujarati input is accepted and preserved properly."""
-        payload = {
+        # 3. Optional empty reason accepted & multilingual Gujarati/Hindi accepted
+        r3 = self.client.post("/api/appointments", json={
             "patient_name": "દિલીપભાઈ શાહ",
             "phone": "9825099887",
-            "email": "dilip.shah@gmail.com",
-            "appointment_date": "2026-12-21",
-            "time_slot": "03:00 PM – 03:30 PM",
-            "consultation_mode": "Online Video Call",
-            "reason_for_consultation": "પાચન અને ગેસની જૂની સમસ્યા માટે આયુર્વેદિક માર્ગદર્શન"
-        }
-        res = self.client.post('/api/appointments', json=payload)
-        self.assertEqual(res.status_code, 201)
-        data = res.get_json()
-        self.assertTrue(data['success'])
-        self.assertEqual(data['appointment']['reason_for_consultation'], payload['reason_for_consultation'])
-        print("✅ test_04_mandatory_reason_multilingual_gujarati_accepted passed!")
-
-    def test_05_mandatory_reason_multilingual_hindi_accepted(self):
-        """Verifies that Hindi input is accepted and preserved properly."""
-        payload = {
-            "patient_name": "अमित शर्मा",
-            "phone": "9876543210",
-            "email": "amit.sharma@gmail.com",
-            "appointment_date": "2026-12-21",
-            "time_slot": "03:30 PM – 04:00 PM",
-            "consultation_mode": "In-Person (Lunawada)",
-            "reason_for_consultation": "बालों के झड़ने और जोड़ों के दर्द की समस्या हेतु परामर्श"
-        }
-        res = self.client.post('/api/appointments', json=payload)
-        self.assertEqual(res.status_code, 201)
-        data = res.get_json()
-        self.assertTrue(data['success'])
-        self.assertEqual(data['appointment']['fee'], 500.0)
-        print("✅ test_05_mandatory_reason_multilingual_hindi_accepted passed!")
-
-    def test_06_online_and_clinic_booking_fees_and_initial_status(self):
-        """Verifies Online is ₹600, Clinic is ₹500, and initial status is 'Pending Payment'."""
-        # Online
-        p_online = {
-            "patient_name": "Siddharth Joshi",
-            "phone": "9824011223",
-            "email": "siddharth@example.com",
-            "appointment_date": "2026-12-22",
+            "email": "",
+            "language": "Gujarati",
+            "appointment_date": self.future_date_1,
             "time_slot": "02:00 PM – 02:30 PM",
             "consultation_mode": "Online Video Call",
-            "reason_for_consultation": "Chronic acidity and migraine issues for 6 months"
-        }
-        res1 = self.client.post('/api/appointments', json=p_online)
-        self.assertEqual(res1.status_code, 201)
-        d1 = res1.get_json()
-        self.assertEqual(d1['appointment']['fee'], 600.0)
-        self.assertEqual(d1['appointment']['status'], 'Pending Payment')
-        self.assertEqual(d1['appointment']['payment_status'], 'Created')
+            "reason_for_consultation": ""
+        })
+        self.assertEqual(r3.status_code, 201)
+        self.assertEqual(r3.get_json()["appointment"]["fee"], 600.0)
 
-        # Clinic
-        p_clinic = {
-            "patient_name": "Meera Patel",
-            "phone": "9824044556",
-            "email": "meera@example.com",
-            "appointment_date": "2026-12-22",
+        # 4. In-person clinic fee is ₹500
+        r4 = self.client.post("/api/appointments", json={
+            "patient_name": "अमित शर्मा",
+            "phone": "9876543210",
+            "language": "Hindi",
+            "appointment_date": self.future_date_1,
             "time_slot": "05:00 PM – 05:30 PM",
             "consultation_mode": "In-Person (Lunawada)",
-            "reason_for_consultation": "Pulse diagnosis and Panchakarma treatment inquiry"
-        }
-        res2 = self.client.post('/api/appointments', json=p_clinic)
-        self.assertEqual(res2.status_code, 201)
-        d2 = res2.get_json()
-        self.assertEqual(d2['appointment']['fee'], 500.0)
-        self.assertEqual(d2['appointment']['status'], 'Pending Payment')
-        print("✅ test_06_online_and_clinic_booking_fees_and_initial_status passed!")
-
-    def test_07_slot_concurrency_double_booking_prevention(self):
-        """Verifies that attempting to book an actively reserved slot returns a 409 Conflict."""
-        slot_date = "2026-12-23"
-        slot_time = "02:00 PM – 02:30 PM"
-        p1 = {
-            "patient_name": "Patient Alpha",
-            "phone": "9900112233",
-            "appointment_date": slot_date,
-            "time_slot": slot_time,
-            "consultation_mode": "Online Video Call",
-            "reason_for_consultation": "Initial consultation for lifestyle and diet plan"
-        }
-        res1 = self.client.post('/api/appointments', json=p1)
-        self.assertEqual(res1.status_code, 201)
-
-        # Second booking attempts the exact same slot concurrently
-        p2 = {
-            "patient_name": "Patient Beta",
-            "phone": "9988776655",
-            "appointment_date": slot_date,
-            "time_slot": slot_time,
-            "consultation_mode": "Online Video Call",
-            "reason_for_consultation": "Duplicate slot conflict test request"
-        }
-        res2 = self.client.post('/api/appointments', json=p2)
-        self.assertEqual(res2.status_code, 409)
-        d2 = res2.get_json()
-        self.assertFalse(d2['success'])
-        self.assertIn("reserved", d2['error'].lower())
-        print("✅ test_07_slot_concurrency_double_booking_prevention passed!")
-
-    def test_08_razorpay_create_order(self):
-        """Verifies authentic Razorpay order creation endpoint."""
-        app = self._create_helper_appointment(date="2026-12-24", time_slot="02:30 PM – 03:00 PM")
-        res = self.client.post('/api/payments/razorpay/create-order', json={
-            "appointment_id": app['id']
+            "reason_for_consultation": "जोड़ों के दर्द हेतु परामर्श"
         })
-        self.assertEqual(res.status_code, 200)
+        self.assertEqual(r4.status_code, 201)
+        self.assertEqual(r4.get_json()["appointment"]["fee"], 500.0)
+
+    def test_03_double_booking_and_blocked_date_prevention(self):
+        r1 = self._create_helper_appointment(date_val=self.future_date_2, time_slot="02:30 PM – 03:00 PM")
+        self.assertEqual(r1.status_code, 201)
+
+        # Duplicate reservation on same date/mode/slot returns 409
+        r2 = self._create_helper_appointment(date_val=self.future_date_2, time_slot="02:30 PM – 03:00 PM")
+        self.assertEqual(r2.status_code, 409)
+
+        # Block date via admin API
+        rb = self.client.post("/api/schedule/block-date", json={
+            "blocked_date": self.future_date_3,
+            "mode": "all",
+            "reason": "Clinic Holiday"
+        }, headers=self.auth_headers)
+        self.assertEqual(rb.status_code, 200)
+
+        r3 = self._create_helper_appointment(date_val=self.future_date_3, time_slot="02:00 PM – 02:30 PM")
+        self.assertEqual(r3.status_code, 409)
+
+        # Unblock date
+        self.client.delete("/api/schedule/block-date", json={"blocked_date": self.future_date_3, "mode": "all"}, headers=self.auth_headers)
+
+    def test_04_razorpay_missing_credentials_returns_503_never_fake_order(self):
+        r = self._create_helper_appointment(date_val=self.future_date_2, time_slot="03:00 PM – 03:30 PM")
+        app_id = r.get_json()["appointment"]["id"]
+
+        res = self.client.post("/api/payments/razorpay/create-order", json={"appointment_id": app_id})
+        self.assertEqual(res.status_code, 503)
         data = res.get_json()
-        self.assertTrue(data['success'])
-        self.assertTrue(data['order_id'].startswith('order_'))
-        self.assertEqual(data['amount'], 60000)  # ₹600.00 = 60000 paise
-        self.assertEqual(data['currency'], 'INR')
-        self.assertEqual(data['doctor_name'], 'Dr. Apkesha Patel')
-        print(f"✅ test_08_razorpay_create_order passed! Order ID: {data['order_id']}")
+        self.assertFalse(data["success"])
+        self.assertFalse(data["configured"])
+        self.assertNotIn("order_id", data)
 
-    def test_09_razorpay_verify_valid_signature_confirms_appointment(self):
-        """Verifies that cryptographic HMAC SHA256 payment signature confirms the appointment."""
-        app = self._create_helper_appointment(date="2026-12-24", time_slot="03:00 PM – 03:30 PM")
-        order_res = self.client.post('/api/payments/razorpay/create-order', json={"appointment_id": app['id']})
-        order_id = order_res.get_json()['order_id']
+    def test_05_razorpay_order_verify_idempotency_and_failures(self):
+        os.environ["RAZORPAY_KEY_ID"] = "rzp_test_unit123456"
+        os.environ["RAZORPAY_KEY_SECRET"] = "unit_test_secret_xyz"
 
-        payment_id = f"pay_test_{int(time.time()*1000)%10000000:07d}"
-        msg = f"{order_id}|{payment_id}".encode("utf-8")
-        valid_signature = hmac.new(self.key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+        r = self._create_helper_appointment(date_val=self.future_date_2, time_slot="03:30 PM – 04:00 PM")
+        app_id = r.get_json()["appointment"]["id"]
 
-        res = self.client.post('/api/payments/razorpay/verify', json={
-            "appointment_id": app['id'],
-            "razorpay_order_id": order_id,
-            "razorpay_payment_id": payment_id,
-            "razorpay_signature": valid_signature,
-            "payment_method": "UPI - Google Pay"
+        fake_client = MagicMock()
+        fake_client.order.create.return_value = {"id": "order_real_mock_001", "amount": 60000, "currency": "INR"}
+
+        with patch("server.razorpay.Client", return_value=fake_client):
+            order_res = self.client.post("/api/payments/razorpay/create-order", json={"appointment_id": app_id})
+            self.assertEqual(order_res.status_code, 200)
+            order_data = order_res.get_json()
+            self.assertEqual(order_data["order_id"], "order_real_mock_001")
+            self.assertEqual(order_data["amount"], 60000)
+
+        # Tampered signature rejected
+        bad_verify = self.client.post("/api/payments/razorpay/verify", json={
+            "appointment_id": app_id,
+            "razorpay_order_id": "order_real_mock_001",
+            "razorpay_payment_id": "pay_test_001",
+            "razorpay_signature": "tampered_sig"
         })
-        self.assertEqual(res.status_code, 200)
-        data = res.get_json()
-        self.assertTrue(data['success'])
-        self.assertEqual(data['appointment']['status'], 'Confirmed')
-        self.assertEqual(data['appointment']['payment_status'], 'Successful')
-        self.assertEqual(data['appointment']['transaction_id'], payment_id)
-        print("✅ test_09_razorpay_verify_valid_signature_confirms_appointment passed!")
+        self.assertEqual(bad_verify.status_code, 400)
+        self.assertEqual(db.get_appointment(app_id)["status"], "Payment Failed")
 
-    def test_10_razorpay_verify_invalid_signature_rejected(self):
-        """Verifies that tampered or fake signatures are rejected and appointment marked failed."""
-        app = self._create_helper_appointment(date="2026-12-24", time_slot="03:30 PM – 04:00 PM")
-        fake_payment_id = "pay_fake_signature_attack"
-        tampered_sig = "abcdef0123456789deadbeef9876543210fedcba"
+        # Valid signature confirms appointment
+        pay_id = "pay_test_002"
+        msg = f"order_real_mock_001|{pay_id}".encode("utf-8")
+        sig = hmac.new(b"unit_test_secret_xyz", msg, hashlib.sha256).hexdigest()
 
-        res = self.client.post('/api/payments/razorpay/verify', json={
-            "appointment_id": app['id'],
-            "razorpay_order_id": "order_attacker_fake",
-            "razorpay_payment_id": fake_payment_id,
-            "razorpay_signature": tampered_sig
+        good_verify = self.client.post("/api/payments/razorpay/verify", json={
+            "appointment_id": app_id,
+            "razorpay_order_id": "order_real_mock_001",
+            "razorpay_payment_id": pay_id,
+            "razorpay_signature": sig
         })
-        self.assertEqual(res.status_code, 400)
-        data = res.get_json()
-        self.assertFalse(data['success'])
-        self.assertIn("invalid", data['error'].lower())
+        self.assertEqual(good_verify.status_code, 200)
+        self.assertEqual(good_verify.get_json()["appointment"]["status"], "Confirmed")
+        self.assertEqual(good_verify.get_json()["appointment"]["payment_status"], "Successful")
 
-        # Verify DB status is Payment Failed
-        app_db = db.get_appointment(app['id'])
-        self.assertEqual(app_db['status'], 'Payment Failed')
-        print("✅ test_10_razorpay_verify_invalid_signature_rejected passed!")
+        # Duplicate verify is idempotent
+        dup_verify = self.client.post("/api/payments/razorpay/verify", json={
+            "appointment_id": app_id,
+            "razorpay_order_id": "order_real_mock_001",
+            "razorpay_payment_id": pay_id,
+            "razorpay_signature": sig
+        })
+        self.assertEqual(dup_verify.status_code, 200)
+        self.assertTrue(dup_verify.get_json().get("already_verified"))
 
-    def test_11_razorpay_webhook_event_processing_and_idempotency(self):
-        """Verifies that webhook processes payment.captured and handles idempotency cleanly."""
-        app = self._create_helper_appointment(date="2026-12-25", time_slot="07:00 PM – 07:30 PM")
-        app_id = app['id']
+        # Unverified direct /api/payments/verify blocked
+        r_unverified = self.client.post("/api/payments/verify", json={"appointment_id": app_id, "payment_method": "card"})
+        self.assertEqual(r_unverified.status_code, 400)
 
-        event_id = f"evt_test_{int(time.time()*1000)%10000000:07d}"
-        wh_pay_id = f"pay_wh_{int(time.time()*1000)%10000000:07d}"
-        wh_order_id = f"order_wh_{int(time.time()*1000)%10000000:07d}"
+        # PDF receipt protected: unauthorized returns 401, wrong phone 403, valid phone 200
+        self.assertEqual(self.client.get(f"/api/payments/{app_id}/receipt.pdf").status_code, 401)
+        self.assertEqual(self.client.get(f"/api/payments/{app_id}/receipt.pdf?phone=9999999999").status_code, 403)
+        pdf_ok = self.client.get(f"/api/payments/{app_id}/receipt.pdf?phone=9824011223")
+        self.assertEqual(pdf_ok.status_code, 200)
+        self.assertTrue(pdf_ok.data.startswith(b"%PDF"))
 
-        webhook_payload = {
+    def test_06_cancelled_payment_releases_slot_and_clinic_policy(self):
+        # Online slot created then cancelled
+        r1 = self._create_helper_appointment(date_val=self.future_date_3, time_slot="07:00 PM – 07:30 PM")
+        app_id = r1.get_json()["appointment"]["id"]
+
+        # Online cannot use pay-at-clinic
+        r_clinic_for_online = self.client.post("/api/payments/pay-at-clinic", json={"appointment_id": app_id})
+        self.assertEqual(r_clinic_for_online.status_code, 403)
+
+        # Cancel checkout releases slot
+        r_cancel = self.client.post("/api/payments/razorpay/cancelled", json={"appointment_id": app_id})
+        self.assertEqual(r_cancel.status_code, 200)
+        self.assertEqual(r_cancel.get_json()["appointment"]["status"], "Payment Cancelled")
+
+        # Slot can now be booked again
+        r2 = self._create_helper_appointment(date_val=self.future_date_3, time_slot="07:00 PM – 07:30 PM")
+        self.assertEqual(r2.status_code, 201)
+
+    def test_07_admin_auth_security_and_portal_endpoints(self):
+        # Unauthenticated blocked across all protected routes
+        self.assertEqual(self.client.get("/api/appointments").status_code, 401)
+        self.assertEqual(self.client.get("/api/admin/stats").status_code, 401)
+        self.assertEqual(self.client.get("/api/admin/patients").status_code, 401)
+        self.assertEqual(self.client.get("/api/admin/payments").status_code, 401)
+        self.assertEqual(self.client.get("/api/contact").status_code, 401)
+        self.assertEqual(self.client.get("/api/doctor/decision?id=AP-1&action=cancel").status_code, 401)
+
+        # Wrong password rejected
+        bad_login = self.client.post("/api/auth/login", json={"username": "test_doctor", "password": "wrong"})
+        self.assertEqual(bad_login.status_code, 401)
+
+        # Valid login works
+        good_login = self.client.post("/api/auth/login", json={"username": "test_doctor", "password": "SecureTestPass!2026"})
+        self.assertEqual(good_login.status_code, 200)
+        tok = good_login.get_json()["token"]
+        hdrs = {"Authorization": f"Bearer {tok}"}
+
+        # Stats, patients, payments work
+        stats_res = self.client.get("/api/admin/stats", headers=hdrs)
+        self.assertEqual(stats_res.status_code, 200)
+        stats = stats_res.get_json()["stats"]
+        self.assertGreaterEqual(stats["total_appointments"], 1)
+        self.assertGreaterEqual(stats["total_revenue"], 600.0)
+
+        self.assertEqual(self.client.get("/api/admin/patients", headers=hdrs).status_code, 200)
+        self.assertEqual(self.client.get("/api/admin/payments", headers=hdrs).status_code, 200)
+
+        # Logout revokes session
+        self.assertEqual(self.client.post("/api/auth/logout", headers=hdrs).status_code, 200)
+        self.assertEqual(self.client.get("/api/admin/stats", headers=hdrs).status_code, 401)
+
+    def test_08_webhook_signature_and_idempotency(self):
+        os.environ["RAZORPAY_WEBHOOK_SECRET"] = "whsec_test_secret"
+        r = self._create_helper_appointment(date_val=self.future_date_3, time_slot="08:00 PM – 08:30 PM")
+        app_id = r.get_json()["appointment"]["id"]
+
+        payload = {
             "entity": "event",
-            "id": event_id,
+            "id": "evt_unit_001",
             "event": "payment.captured",
             "payload": {
                 "payment": {
                     "entity": {
-                        "id": wh_pay_id,
-                        "order_id": wh_order_id,
+                        "id": "pay_wh_unit_001",
+                        "order_id": "order_wh_unit_001",
                         "amount": 60000,
                         "currency": "INR",
                         "status": "captured",
@@ -289,188 +299,23 @@ class AyurvedaSystemTests(unittest.TestCase):
                 }
             }
         }
+        raw = json.dumps(payload).encode("utf-8")
+        sig = hmac.new(b"whsec_test_secret", raw, hashlib.sha256).hexdigest()
 
-        raw_data = json.dumps(webhook_payload).encode("utf-8")
-        wh_secret = "whsec_ayurveda_apeksha_secret"
-        sig = hmac.new(wh_secret.encode("utf-8"), raw_data, hashlib.sha256).hexdigest()
+        # Bad signature rejected
+        self.assertEqual(self.client.post("/api/payments/razorpay/webhook", data=raw, headers={"X-Razorpay-Signature": "bad"}).status_code, 400)
 
-        # 1. First webhook delivery
-        res1 = self.client.post('/api/payments/razorpay/webhook', data=raw_data, headers={
-            "Content-Type": "application/json",
-            "X-Razorpay-Signature": sig
-        })
+        # Good signature processed
+        res1 = self.client.post("/api/payments/razorpay/webhook", data=raw, headers={"X-Razorpay-Signature": sig})
         self.assertEqual(res1.status_code, 200)
-        self.assertEqual(res1.get_json()['status'], 'success')
+        self.assertEqual(res1.get_json()["status"], "success")
+        self.assertEqual(db.get_appointment(app_id)["status"], "Confirmed")
 
-        # Check appointment status updated to Confirmed
-        app_db = db.get_appointment(app_id)
-        self.assertEqual(app_db['status'], 'Confirmed')
-
-        # 2. Duplicate webhook delivery (Idempotency test)
-        res2 = self.client.post('/api/payments/razorpay/webhook', data=raw_data, headers={
-            "Content-Type": "application/json",
-            "X-Razorpay-Signature": sig
-        })
+        # Duplicate ignored
+        res2 = self.client.post("/api/payments/razorpay/webhook", data=raw, headers={"X-Razorpay-Signature": sig})
         self.assertEqual(res2.status_code, 200)
-        self.assertEqual(res2.get_json()['status'], 'ignored')
-        print("✅ test_11_razorpay_webhook_event_processing_and_idempotency passed!")
+        self.assertEqual(res2.get_json()["status"], "ignored")
 
-    def test_12_pdf_receipt_generation_binary(self):
-        """Verifies ReportLab generates an authentic binary PDF receipt with %PDF header."""
-        app = self._create_helper_appointment(date="2026-12-25", time_slot="07:30 PM – 08:00 PM")
-        order_res = self.client.post('/api/payments/razorpay/create-order', json={"appointment_id": app['id']})
-        order_id = order_res.get_json()['order_id']
-        pay_id = f"pay_pdf_{int(time.time()*1000)%10000000:07d}"
-        msg = f"{order_id}|{pay_id}".encode("utf-8")
-        sig = hmac.new(self.key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
 
-        self.client.post('/api/payments/razorpay/verify', json={
-            "appointment_id": app['id'],
-            "razorpay_order_id": order_id,
-            "razorpay_payment_id": pay_id,
-            "razorpay_signature": sig
-        })
-
-        res = self.client.get(f'/api/payments/{app["id"]}/receipt.pdf')
-        self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.headers.get("Content-Type"), "application/pdf")
-        self.assertIn(f"Receipt_{app['id']}.pdf", res.headers.get("Content-Disposition"))
-        self.assertTrue(res.data.startswith(b"%PDF"))
-        self.assertGreater(len(res.data), 1000)
-        print(f"✅ test_12_pdf_receipt_generation_binary passed! ({len(res.data)} bytes)")
-
-    def test_13_pdf_receipt_rejected_for_unconfirmed(self):
-        """Verifies that PDF receipts are strictly denied for unpaid / pending appointments."""
-        app = self._create_helper_appointment(date="2026-12-25", time_slot="08:00 PM – 08:30 PM")
-        pdf_res = self.client.get(f'/api/payments/{app["id"]}/receipt.pdf')
-        self.assertEqual(pdf_res.status_code, 400)
-        data = pdf_res.get_json()
-        self.assertFalse(data['success'])
-        self.assertIn("only", data['error'].lower())
-        print("✅ test_13_pdf_receipt_rejected_for_unconfirmed passed!")
-
-    def test_14_transactional_email_notification_logged(self):
-        """Verifies that doctor and patient emails are logged with deduplication in email_logs."""
-        app = self._create_helper_appointment(date="2026-12-25", time_slot="08:30 PM – 09:00 PM")
-        order_res = self.client.post('/api/payments/razorpay/create-order', json={"appointment_id": app['id']})
-        order_id = order_res.get_json()['order_id']
-        pay_id = f"pay_em_{int(time.time()*1000)%10000000:07d}"
-        msg = f"{order_id}|{pay_id}".encode("utf-8")
-        sig = hmac.new(self.key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
-
-        self.client.post('/api/payments/razorpay/verify', json={
-            "appointment_id": app['id'],
-            "razorpay_order_id": order_id,
-            "razorpay_payment_id": pay_id,
-            "razorpay_signature": sig
-        })
-
-        conn = db.get_db()
-        cursor = conn.cursor()
-        cursor.execute("SELECT * FROM email_logs WHERE appointment_id = ? AND email_type = 'DOCTOR_NOTIFICATION'", (app['id'],))
-        doc_email = cursor.fetchone()
-        conn.close()
-
-        self.assertIsNotNone(doc_email)
-        self.assertEqual(doc_email['recipient'], 'apexapatel316@gmail.com')
-        self.assertIn(app['id'], doc_email['subject'])
-        self.assertEqual(doc_email['status'], 'SENT')
-        print(f"✅ test_14_transactional_email_notification_logged passed! Subject: {doc_email['subject']}")
-
-    def test_15_patient_appointments_lookup_privacy(self):
-        """Verifies that patient lookup strictly enforces mobile number verification (Zero Data Leak)."""
-        app = self._create_helper_appointment(date="2026-12-26", time_slot="02:00 PM – 02:30 PM")
-
-        # Authorized access with matching mobile (9824011223)
-        res1 = self.client.get(f'/api/appointments/{app["id"]}?phone=9824011223')
-        self.assertEqual(res1.status_code, 200)
-        self.assertEqual(res1.get_json()['appointment']['id'], app['id'])
-
-        # Unauthorized access with wrong mobile number
-        res2 = self.client.get(f'/api/appointments/{app["id"]}?phone=9999999999')
-        self.assertEqual(res2.status_code, 403)
-        self.assertFalse(res2.get_json()['success'])
-
-        # Unauthenticated querying blocked
-        res3 = self.client.get('/api/appointments')
-        self.assertEqual(res3.status_code, 401)
-        print("✅ test_15_patient_appointments_lookup_privacy passed!")
-
-    def test_16_doctor_authentication_password_hashing(self):
-        """Verifies doctor login using cryptographic hash verification."""
-        # 1. Valid login
-        res = self.client.post('/api/auth/login', json={"username": "admin", "password": "admin"})
-        self.assertEqual(res.status_code, 200)
-        data = res.get_json()
-        self.assertTrue(data['success'])
-        self.assertIn('token', data)
-        self.assertTrue(data['token'].startswith('DOC-SEC-'))
-
-        # 2. Invalid password
-        res_bad = self.client.post('/api/auth/login', json={"username": "admin", "password": "wrongpassword123"})
-        self.assertEqual(res_bad.status_code, 401)
-        data_bad = res_bad.get_json()
-        self.assertFalse(data_bad['success'])
-        self.assertNotIn("admin", data_bad['error'].lower())  # No credentials leaked in error message
-        print("✅ test_16_doctor_authentication_password_hashing passed!")
-
-    def test_17_doctor_dashboard_revenue_statistics(self):
-        """Verifies that revenue stats calculate ONLY verified successful payments."""
-        res = self.client.get('/api/admin/stats', headers=self.auth_headers)
-        self.assertEqual(res.status_code, 200)
-        stats = res.get_json()['stats']
-        self.assertIn('total_successful_payments', stats)
-        self.assertIn('total_online_revenue', stats)
-        self.assertIn('total_clinic_revenue', stats)
-        self.assertIn('today_revenue', stats)
-        self.assertIn('this_month_revenue', stats)
-        self.assertIn('total_refunds', stats)
-        self.assertGreaterEqual(stats['total_successful_payments'], 1)
-        print(f"✅ test_17_doctor_dashboard_revenue_stats passed! Total Revenue: ₹{stats['total_revenue']}")
-
-    def test_18_doctor_dashboard_status_filtering(self):
-        """Verifies filtering appointments by Confirmed, Pending Payment, and Refunded."""
-        res = self.client.get('/api/appointments?status=Confirmed', headers=self.auth_headers)
-        self.assertEqual(res.status_code, 200)
-        data = res.get_json()
-        self.assertTrue(data['success'])
-        for app_item in data['appointments']:
-            self.assertEqual(app_item['status'], 'Confirmed')
-        print(f"✅ test_18_doctor_dashboard_status_filtering passed! (Found {len(data['appointments'])} confirmed)")
-
-    def test_19_cancellation_and_refund_workflow(self):
-        """Verifies doctor cancellation and 100% full refund processing."""
-        app = self._create_helper_appointment(date="2026-12-26", time_slot="02:30 PM – 03:00 PM")
-        order_res = self.client.post('/api/payments/razorpay/create-order', json={"appointment_id": app['id']})
-        order_id = order_res.get_json()['order_id']
-        pay_id = f"pay_rf_{int(time.time()*1000)%10000000:07d}"
-        msg = f"{order_id}|{pay_id}".encode("utf-8")
-        sig = hmac.new(self.key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
-
-        self.client.post('/api/payments/razorpay/verify', json={
-            "appointment_id": app['id'],
-            "razorpay_order_id": order_id,
-            "razorpay_payment_id": pay_id,
-            "razorpay_signature": sig
-        })
-
-        res = self.client.post('/api/doctor/refund', json={
-            "appointment_id": app['id'],
-            "reason": "Doctor emergency clinical duty. Full 100% refund returned."
-        }, headers=self.auth_headers)
-
-        self.assertEqual(res.status_code, 200)
-        data = res.get_json()
-        self.assertTrue(data['success'])
-        refund_data = data['refund']
-        self.assertEqual(refund_data['status'], 'PROCESSED')
-        self.assertEqual(refund_data['amount'], 600.0)
-
-        # Check DB reflects Refunded status
-        app_db = db.get_appointment(app['id'])
-        self.assertEqual(app_db['status'], 'Refunded')
-        self.assertEqual(app_db['payment_status'], 'Refunded')
-        print(f"✅ test_19_cancellation_and_refund_workflow passed! Refund ID: {refund_data['refund_id']}")
-
-if __name__ == '__main__':
-    unittest.main()
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

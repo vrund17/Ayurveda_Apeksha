@@ -3,97 +3,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clinic Practice Portal | Dr. Apkesha Patel</title>
-  
-  <!-- Google Fonts -->
+  <title>Doctor Admin Portal | Dr. Apkesha Patel (BAMS)</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
             forest: { DEFAULT: '#174C3C', light: '#206550', dark: '#0F3529' },
-            sage: { DEFAULT: '#A8BFA5', light: '#C8D9C5', dark: '#758F72' },
+            sage: { DEFAULT: '#A8BFA5', light: '#C8D9C5', soft: '#EEF3ED', dark: '#758F72' },
             ivory: '#FAF8F1',
-            warmBeige: '#EDE5D5',
-            gold: '#B89A5A',
+            beige: '#EDE5D5',
+            gold: { DEFAULT: '#B89A5A', dark: '#967C42' },
             charcoal: '#26332D'
           },
           fontFamily: {
-            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
-            sans: ['Plus Jakarta Sans', 'sans-serif']
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
           }
         }
       }
     }
   </script>
 </head>
-<body class="bg-stone-100 text-charcoal font-sans antialiased min-h-screen">
+<body class="bg-[#F6F5F0] text-charcoal font-sans antialiased min-h-screen">
 
-  <!-- Top Nav Bar -->
-  <header class="bg-forest text-ivory sticky top-0 z-40 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-ivory/10 border border-ivory/20 flex items-center justify-center text-ivory">
-          <i data-lucide="shield-plus" class="w-5 h-5 text-gold"></i>
+  <!-- ================= DOCTOR AUTHENTICATION GATE ================= -->
+  <div id="loginGate" class="fixed inset-0 z-50 bg-[#0F2E24]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-9 shadow-2xl border border-stone-200 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-forest text-ivory flex items-center justify-center mx-auto shadow-md border border-gold/40">
+          <i data-lucide="shield-check" class="w-7 h-7 text-gold"></i>
         </div>
+        <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-forest bg-sage-soft px-3 py-1 rounded-full border border-sage">
+          Authorized Doctor Access Only
+        </span>
+        <h1 class="font-serif text-2xl font-bold text-charcoal">Dr. Apkesha Patel Practice Portal</h1>
+        <p class="text-xs text-stone-500">Sign in to manage appointments, patient records, verified payments, and consultation schedules.</p>
+      </div>
+
+      <form id="doctorLoginForm" onsubmit="handleDoctorLogin(event)" class="space-y-4 text-xs">
         <div>
-          <h1 class="font-serif font-bold text-lg sm:text-xl leading-tight">Dr. Apkesha Patel</h1>
-          <p class="text-[11px] text-ivory/70">Clinic Practice Management & Consultation Desk</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <a href="/" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-ivory transition-colors flex items-center gap-1.5">
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">View Website</span>
-        </a>
-        <button onclick="refreshData()" class="text-xs px-3 py-1.5 rounded-lg bg-gold hover:bg-gold/90 text-forest font-bold transition-colors flex items-center gap-1.5 shadow-xs">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refreshIcon"></i>
-          <span>Refresh</span>
-        </button>
-        <button onclick="handleDoctorLogout()" class="text-xs px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-100 border border-red-400/30 font-semibold transition-colors flex items-center gap-1.5" title="Doctor Logout">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-          <span>Logout</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Doctor Authentication Wall Overlay -->
-  <div id="loginGate" class="fixed inset-0 z-50 bg-[#0f2e24]/95 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-stone-200 text-center space-y-6 animate-fadeIn">
-      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#103429] to-[#20624e] text-amber-300 flex items-center justify-center mx-auto shadow-md border border-amber-300/30">
-        <i data-lucide="shield-check" class="w-8 h-8 text-amber-300"></i>
-      </div>
-      <div>
-        <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Doctor Access Only</span>
-        <h2 class="font-serif text-2xl font-bold text-[#26332D] mt-2">Dr. Apkesha Patel Consultation Desk</h2>
-        <p class="text-xs text-stone-500 mt-1">Please enter your doctor credentials to manage slots, appointments, and refunds.</p>
-      </div>
-
-      <form id="doctorLoginForm" onsubmit="handleDoctorLogin(event)" class="space-y-4 text-left text-xs">
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">Username</label>
+          <label for="loginUsername" class="block font-semibold text-stone-700 mb-1.5">Username</label>
           <div class="relative">
-            <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute left-3 top-3"></i>
-            <input type="text" id="loginUsername" required autocomplete="username" placeholder="Enter your username" class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-forest text-sm font-medium">
+            <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
+            <input type="text" id="loginUsername" required autocomplete="username" placeholder="Enter doctor username"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest text-sm">
           </div>
         </div>
+
         <div>
-          <label class="block font-bold text-stone-700 mb-1">Password</label>
+          <label for="loginPassword" class="block font-semibold text-stone-700 mb-1.5">Password</label>
           <div class="relative">
-            <i data-lucide="lock" class="w-4 h-4 text-stone-400 absolute left-3 top-3"></i>
-            <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Enter your password" class="w-full pl-9 pr-10 py-2.5 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-forest text-sm font-medium">
-            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-stone-400 hover:text-stone-600 focus:outline-none" title="Show/Hide Password">
+            <i data-lucide="lock" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3"></i>
+            <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Enter password"
+              class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest text-sm">
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700" aria-label="Show or hide password">
               <i data-lucide="eye" class="w-4 h-4" id="togglePwdIcon"></i>
             </button>
           </div>
@@ -101,370 +74,677 @@
 
         <div id="loginError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs text-center font-medium"></div>
 
-        <button type="submit" id="loginSubmitBtn" class="w-full py-3 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
-          <i data-lucide="log-in" class="w-4 h-4 text-amber-300"></i>
-          <span>Secure Doctor Login</span>
+        <button type="submit" id="loginSubmitBtn"
+          class="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4 text-gold"></i>
+          <span>Sign In to Doctor Desk</span>
         </button>
 
-        <p class="text-[11px] text-stone-500 text-center font-medium">
-          🔒 Authorized clinical access only. Protected with server-side session authentication.
-        </p>
+        <div class="pt-2 flex items-center justify-between text-[11px] text-stone-500">
+          <a href="/" class="hover:text-forest font-medium flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Website
+          </a>
+          <span>Protected Session Auth</span>
+        </div>
       </form>
     </div>
   </div>
 
-  <!-- Main Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    
-    <!-- Real-Time Metrics & Verified Revenue Statistics Overview -->
-    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-      <!-- Total Successful Payments -->
-      <div class="bg-white p-4 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-xs">
-        <div class="flex items-center justify-between text-emerald-800 mb-1.5">
-          <span class="text-xs font-bold">Successful Payments</span>
-          <i data-lucide="check-check" class="w-4 h-4 text-emerald-600"></i>
-        </div>
-        <p class="text-2xl font-bold text-emerald-900" id="statSuccessfulPayments">--</p>
-        <span class="text-[10px] text-emerald-700">Verified captured payments</span>
-      </div>
+  <!-- ================= AUTHENTICATED ADMIN SHELL ================= -->
+  <div id="adminAppShell" class="hidden min-h-screen flex flex-col">
 
-      <!-- Online Consultation Revenue -->
-      <div class="bg-white p-4 rounded-2xl border border-blue-200 bg-blue-50/20 shadow-xs">
-        <div class="flex items-center justify-between text-blue-800 mb-1.5">
-          <span class="text-xs font-bold">Online OPD Revenue</span>
-          <i data-lucide="video" class="w-4 h-4 text-blue-600"></i>
+    <!-- Top Header -->
+    <header class="bg-forest text-ivory sticky top-0 z-40 shadow-sm border-b border-forest-dark">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="leaf" class="w-5 h-5 text-gold"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-serif font-bold text-base sm:text-lg leading-tight truncate">Dr. Apkesha Patel — Practice Desk</h1>
+            <p class="text-[11px] text-ivory/75 truncate">BAMS • AYUSH Medical Officer • Lunawada &amp; Online OPD</p>
+          </div>
         </div>
-        <p class="text-2xl font-bold text-blue-900" id="statOnlineRevenue">₹--</p>
-        <span class="text-[10px] text-blue-700">Teleconsultation receipts</span>
-      </div>
 
-      <!-- Clinic Consultation Revenue -->
-      <div class="bg-white p-4 rounded-2xl border border-forest/20 bg-forest/5 shadow-xs">
-        <div class="flex items-center justify-between text-forest mb-1.5">
-          <span class="text-xs font-bold">Clinic OPD Revenue</span>
-          <i data-lucide="building-2" class="w-4 h-4 text-forest"></i>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <a href="/" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-ivory transition-colors flex items-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Website</span>
+          </a>
+          <button onclick="refreshData()" class="text-xs px-3 py-1.5 rounded-lg bg-gold hover:bg-gold-dark text-forest-dark font-bold transition-colors flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refreshIcon"></i>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+          <button onclick="handleDoctorLogout()" class="text-xs px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-100 border border-red-400/30 font-semibold transition-colors flex items-center gap-1.5">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Logout</span>
+          </button>
         </div>
-        <p class="text-2xl font-bold text-forest" id="statClinicRevenue">₹--</p>
-        <span class="text-[10px] text-stone-500">Lunawada clinic OPD</span>
       </div>
+    </header>
 
-      <!-- Today's Revenue -->
-      <div class="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/20 shadow-xs">
-        <div class="flex items-center justify-between text-amber-800 mb-1.5">
-          <span class="text-xs font-bold">Today's Revenue</span>
-          <i data-lucide="trending-up" class="w-4 h-4 text-amber-600"></i>
-        </div>
-        <p class="text-2xl font-bold text-amber-900" id="statTodayRevenue">₹--</p>
-        <span class="text-[10px] text-amber-700">Payments verified today</span>
+    <!-- Admin Navigation Tabs -->
+    <div class="bg-white border-b border-stone-200 sticky top-16 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 sm:gap-4 overflow-x-auto text-xs sm:text-sm font-medium text-stone-600">
+        <button onclick="switchTab('overview')" id="tabBtnOverview" class="py-3.5 px-3 border-b-2 border-forest text-forest font-semibold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Overview</span>
+        </button>
+        <button onclick="switchTab('appointments')" id="tabBtnAppointments" class="py-3.5 px-3 border-b-2 border-transparent hover:text-charcoal whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i><span>Appointments</span>
+          <span id="badgeApptCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-stone-100 text-stone-700 font-semibold">0</span>
+        </button>
+        <button onclick="switchTab('patients')" id="tabBtnPatients" class="py-3.5 px-3 border-b-2 border-transparent hover:text-charcoal whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4"></i><span>Patients</span>
+        </button>
+        <button onclick="switchTab('payments')" id="tabBtnPayments" class="py-3.5 px-3 border-b-2 border-transparent hover:text-charcoal whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="indian-rupee" class="w-4 h-4"></i><span>Payments</span>
+        </button>
+        <button onclick="switchTab('slots')" id="tabBtnSlots" class="py-3.5 px-3 border-b-2 border-transparent hover:text-charcoal whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="calendar-range" class="w-4 h-4"></i><span>Schedule</span>
+        </button>
+        <button onclick="switchTab('contacts')" id="tabBtnContacts" class="py-3.5 px-3 border-b-2 border-transparent hover:text-charcoal whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="mail" class="w-4 h-4"></i><span>Inquiries</span>
+          <span id="badgeContactCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-stone-100 text-stone-700 font-semibold">0</span>
+        </button>
+        <button onclick="switchTab('settings')" id="tabBtnSettings" class="py-3.5 px-3 border-b-2 border-transparent hover:text-charcoal whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="settings" class="w-4 h-4"></i><span>Settings</span>
+        </button>
       </div>
-
-      <!-- This Month's Revenue -->
-      <div class="bg-white p-4 rounded-2xl border border-purple-200 bg-purple-50/20 shadow-xs">
-        <div class="flex items-center justify-between text-purple-800 mb-1.5">
-          <span class="text-xs font-bold">This Month's Revenue</span>
-          <i data-lucide="calendar" class="w-4 h-4 text-purple-600"></i>
-        </div>
-        <p class="text-2xl font-bold text-purple-900" id="statMonthRevenue">₹--</p>
-        <span class="text-[10px] text-purple-700">Current calendar month</span>
-      </div>
-
-      <!-- Total Refunds Processed -->
-      <div class="bg-white p-4 rounded-2xl border border-red-200 bg-red-50/20 shadow-xs">
-        <div class="flex items-center justify-between text-red-800 mb-1.5">
-          <span class="text-xs font-bold">Total Refunds</span>
-          <i data-lucide="refresh-cw" class="w-4 h-4 text-red-600"></i>
-        </div>
-        <p class="text-2xl font-bold text-red-900" id="statTotalRefunds">₹--</p>
-        <span class="text-[10px] text-red-700">100% full refunds returned</span>
-      </div>
-    </section>
-
-    <!-- Navigation Tabs -->
-    <div class="border-b border-stone-200 flex gap-4 sm:gap-6 text-xs sm:text-sm font-semibold text-stone-600 flex-wrap">
-      <button onclick="switchTab('slots')" id="tabBtnSlots" class="pb-3 border-b-2 border-forest text-forest flex items-center gap-2">
-        <i data-lucide="calendar-range" class="w-4 h-4"></i>
-        <span>7-Day Schedule Controller</span>
-      </button>
-      <button onclick="switchTab('appointments')" id="tabBtnAppointments" class="pb-3 border-b-2 border-transparent hover:text-stone-900 flex items-center gap-2 text-stone-500">
-        <i data-lucide="calendar" class="w-4 h-4"></i>
-        <span>Consultation Requests</span>
-      </button>
-      <button onclick="switchTab('contacts')" id="tabBtnContacts" class="pb-3 border-b-2 border-transparent hover:text-stone-900 flex items-center gap-2 text-stone-500">
-        <i data-lucide="mail" class="w-4 h-4"></i>
-        <span>Contact Inquiries</span>
-        <span id="badgeContactCount" class="px-2 py-0.5 rounded-full text-[10px] bg-stone-200 text-stone-700">0</span>
-      </button>
-      <button onclick="switchTab('settings')" id="tabBtnSettings" class="pb-3 border-b-2 border-transparent hover:text-stone-900 flex items-center gap-2 text-stone-500">
-        <i data-lucide="settings" class="w-4 h-4"></i>
-        <span>Clinic & Fee Settings</span>
-      </button>
     </div>
 
-    <!-- TAB 0: 7-DAY SCHEDULE & SLOTS CONTROLLER -->
-    <section id="tabSlots" class="space-y-6">
-      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">Doctor Availability Desk</span>
-            <span class="text-xs text-stone-400">• Upcoming 7 Days</span>
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 flex-1">
+
+      <!-- Toast Banner -->
+      <div id="adminToast" class="hidden fixed bottom-6 right-6 z-50 bg-forest text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 border border-gold/40"></div>
+
+      <!-- ==================== TAB 1: OVERVIEW ==================== -->
+      <section id="tabOverview" class="space-y-6">
+        <!-- System Readiness Bar -->
+        <div id="systemStatusBar" class="bg-white rounded-2xl p-4 border border-stone-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2 font-semibold text-charcoal">
+            <i data-lucide="activity" class="w-4 h-4 text-forest"></i>
+            <span>Platform Readiness</span>
           </div>
-          <h2 class="font-serif text-xl sm:text-2xl font-bold text-forest mt-1">7-Day Consultation Slot Availability Controller</h2>
-          <p class="text-xs text-stone-500 mt-0.5">Doctor confirms availability for the next week. Patients only see slots confirmed as available here. Cancel any booked slot to trigger an automatic 100% full refund.</p>
+          <div id="systemBadges" class="flex flex-wrap items-center gap-2"></div>
         </div>
 
-        <div class="flex items-center gap-2 bg-stone-100 p-1 rounded-xl border border-stone-200">
-          <button onclick="setSlotModeFilter('online')" id="btnSlotModeOnline" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-forest shadow-xs">
-            Online Video OPD
-          </button>
-          <button onclick="setSlotModeFilter('offline')" id="btnSlotModeOffline" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 transition-all hover:text-stone-900">
-            Lunawada Clinic
-          </button>
-        </div>
-      </div>
-
-      <!-- Schedule Cards Grid -->
-      <div id="weekScheduleCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <div class="p-8 text-center text-stone-400 col-span-full">Loading weekly schedule...</div>
-      </div>
-    </section>
-
-    <!-- TAB 1: APPOINTMENTS -->
-    <section id="tabAppointments" class="space-y-4 hidden">
-      <!-- Filters and Search -->
-      <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 flex-wrap">
-          <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-3"></i>
-            <input type="text" id="filterSearch" oninput="applyFilters()" placeholder="Search patient name, phone, or Ref ID..." class="pl-9 pr-4 py-2 rounded-xl border border-stone-200 text-xs w-64 focus:outline-forest">
-          </div>
-          <select id="filterStatus" onchange="applyFilters()" class="py-2 px-3 rounded-xl border border-stone-200 text-xs focus:outline-forest font-medium">
-            <option value="">All Appointments</option>
-            <option value="Pending Payment">Pending Payment</option>
-            <option value="Confirmed">Confirmed</option>
-            <option value="Completed">Completed</option>
-            <option value="Cancelled">Cancelled</option>
-            <option value="Failed Payments">Failed Payments</option>
-            <option value="Refunded">Refunded</option>
-          </select>
-          <select id="filterMode" onchange="applyFilters()" class="py-2 px-3 rounded-xl border border-stone-200 text-xs focus:outline-forest font-medium">
-            <option value="">All Consultation Modes</option>
-            <option value="Online">Online Video Call</option>
-            <option value="In-Person">In-Person (Lunawada)</option>
-          </select>
-        </div>
-
-        <div class="text-xs text-stone-500 font-medium">
-          Showing <span id="showingCount" class="font-bold text-forest">0</span> appointments
-        </div>
-      </div>
-
-      <!-- Appointments List Table -->
-      <div class="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[10px]">
-              <tr>
-                <th class="p-4">Ref &amp; Patient</th>
-                <th class="p-4">Mode &amp; Timing</th>
-                <th class="p-4">Brief Reason for Consultation *</th>
-                <th class="p-4">Fee &amp; Payment</th>
-                <th class="p-4">Status</th>
-                <th class="p-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="appointmentsTableBody" class="divide-y divide-stone-100">
-              <tr>
-                <td colspan="6" class="p-8 text-center text-stone-400">Loading consultations...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: CONTACT INQUIRIES -->
-    <section id="tabContacts" class="space-y-4 hidden">
-      <div class="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[10px]">
-              <tr>
-                <th class="p-4">Date</th>
-                <th class="p-4">Sender</th>
-                <th class="p-4">Contact Details</th>
-                <th class="p-4">Subject & Message</th>
-                <th class="p-4 text-right">Contact Patient</th>
-              </tr>
-            </thead>
-            <tbody id="contactsTableBody" class="divide-y divide-stone-100">
-              <tr>
-                <td colspan="5" class="p-8 text-center text-stone-400">Loading inquiries...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: SETTINGS -->
-    <section id="tabSettings" class="space-y-6 hidden">
-      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-xs max-w-3xl space-y-6">
-        <div>
-          <h2 class="font-serif text-xl sm:text-2xl font-bold text-forest">Clinic & Practice Configuration</h2>
-          <p class="text-xs text-stone-500 mt-1">Update consultation fees, UPI QR credentials, and clinic contact information.</p>
-        </div>
-
-        <form id="settingsForm" class="space-y-4 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block font-semibold text-stone-700 mb-1">Doctor Name</label>
-              <input type="text" id="setDoctorName" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest">
+        <!-- 8 Core Stat Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+            <div class="flex items-center justify-between text-stone-500 text-xs font-semibold">
+              <span>Total Appointments</span>
+              <i data-lucide="calendar" class="w-4 h-4 text-forest"></i>
             </div>
-            <div>
-              <label class="block font-semibold text-stone-700 mb-1">Clinic Phone / WhatsApp</label>
-              <input type="text" id="setPhone" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest">
-            </div>
+            <p id="statTotalAppointments" class="text-2xl sm:text-3xl font-bold text-charcoal mt-2">--</p>
+            <p class="text-[11px] text-stone-500 mt-1"><span id="statModeSplit">-- Online • -- Clinic</span></p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block font-semibold text-stone-700 mb-1">Online Video Consultation Fee (₹)</label>
-              <input type="number" id="setOnlineFee" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest">
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-2xs">
+            <div class="flex items-center justify-between text-emerald-800 text-xs font-semibold">
+              <span>Today's Appointments</span>
+              <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
             </div>
-            <div>
-              <label class="block font-semibold text-stone-700 mb-1">In-Person Clinic Fee (₹)</label>
-              <input type="number" id="setInClinicFee" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest">
-            </div>
+            <p id="statTodayAppointments" class="text-2xl sm:text-3xl font-bold text-emerald-900 mt-2">--</p>
+            <p class="text-[11px] text-emerald-700 mt-1">Scheduled for today</p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block font-semibold text-stone-700 mb-1">UPI ID (For Direct 0% Commission Bank Settlement)</label>
-              <input type="text" id="setUpiId" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest">
-              <span class="text-[10px] text-stone-400 mt-0.5 block">Funds land directly in doctor's UPI-linked bank account.</span>
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200 bg-blue-50/20 shadow-2xs">
+            <div class="flex items-center justify-between text-blue-800 text-xs font-semibold">
+              <span>Upcoming</span>
+              <i data-lucide="calendar-clock" class="w-4 h-4 text-blue-600"></i>
             </div>
-            <div>
-              <label class="block font-semibold text-stone-700 mb-1">Payee Name (Shown in GPay / PhonePe / Paytm)</label>
-              <input type="text" id="setUpiName" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest">
-            </div>
+            <p id="statUpcomingAppointments" class="text-2xl sm:text-3xl font-bold text-blue-900 mt-2">--</p>
+            <p class="text-[11px] text-blue-700 mt-1">Active future slots</p>
           </div>
 
-          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">
-            <div class="flex items-center gap-2">
-              <i data-lucide="credit-card" class="w-4 h-4 text-forest"></i>
-              <strong class="font-bold text-stone-800">Card & NetBanking Merchant Gateway (Razorpay)</strong>
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 bg-amber-50/20 shadow-2xs">
+            <div class="flex items-center justify-between text-amber-800 text-xs font-semibold">
+              <span>Pending</span>
+              <i data-lucide="hourglass" class="w-4 h-4 text-amber-600"></i>
             </div>
-            <p class="text-[11px] text-stone-500 leading-relaxed">
-              To accept live Credit/Debit cards & NetBanking with automated bank deposit into Dr. Apkesha Patel's account, enter your Razorpay Merchant API keys below:
-            </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <p id="statPendingAppointments" class="text-2xl sm:text-3xl font-bold text-amber-900 mt-2">--</p>
+            <p class="text-[11px] text-amber-700 mt-1">Awaiting payment / confirmation</p>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+            <div class="flex items-center justify-between text-stone-600 text-xs font-semibold">
+              <span>Completed</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-forest"></i>
+            </div>
+            <p id="statCompletedAppointments" class="text-2xl sm:text-3xl font-bold text-forest mt-2">--</p>
+            <p class="text-[11px] text-stone-500 mt-1">Consultations finished</p>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-red-200 bg-red-50/15 shadow-2xs">
+            <div class="flex items-center justify-between text-red-800 text-xs font-semibold">
+              <span>Cancelled / Refunded</span>
+              <i data-lucide="x-circle" class="w-4 h-4 text-red-600"></i>
+            </div>
+            <p id="statCancelledAppointments" class="text-2xl sm:text-3xl font-bold text-red-900 mt-2">--</p>
+            <p class="text-[11px] text-red-700 mt-1">Refunds: <span id="statTotalRefunds">₹0</span></p>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200 shadow-2xs">
+            <div class="flex items-center justify-between text-emerald-800 text-xs font-semibold">
+              <span>Verified Payments</span>
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <p id="statSuccessfulPayments" class="text-2xl sm:text-3xl font-bold text-emerald-900 mt-2">--</p>
+            <p class="text-[11px] text-emerald-700 mt-1">Captured transactions</p>
+          </div>
+
+          <div class="bg-forest text-ivory p-4 sm:p-5 rounded-2xl shadow-sm">
+            <div class="flex items-center justify-between text-ivory/80 text-xs font-semibold">
+              <span>Total Verified Revenue</span>
+              <i data-lucide="indian-rupee" class="w-4 h-4 text-gold"></i>
+            </div>
+            <p id="statTotalRevenue" class="text-2xl sm:text-3xl font-bold text-white mt-2">₹--</p>
+            <p class="text-[11px] text-ivory/80 mt-1">Today: <span id="statTodayRevenue">₹0</span> • Month: <span id="statMonthRevenue">₹0</span></p>
+          </div>
+        </div>
+
+        <!-- Charts & Today's Queue -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- 7-Day Trend Chart -->
+          <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-stone-200 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
               <div>
-                <label class="block font-semibold text-stone-700 mb-1">Razorpay Key ID</label>
-                <input type="text" id="setRazorpayKey" placeholder="rzp_live_... or rzp_test_..." class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest font-mono">
+                <h2 class="font-serif text-lg font-bold text-charcoal">7-Day Consultation &amp; Revenue Trend</h2>
+                <p class="text-xs text-stone-500">Verified revenue and scheduled appointments over the past week</p>
               </div>
-              <div>
-                <label class="block font-semibold text-stone-700 mb-1">Razorpay Key Secret</label>
-                <input type="password" id="setRazorpaySecret" placeholder="••••••••••••••••" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest font-mono">
-              </div>
+              <span class="text-[11px] font-semibold text-forest bg-sage-soft px-2.5 py-1 rounded-full">Live DB</span>
             </div>
+            <div id="trendChartContainer" class="pt-2"></div>
           </div>
 
-          <div>
-            <label class="block font-semibold text-stone-700 mb-1">Clinic Physical Address</label>
-            <input type="text" id="setAddress" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest">
+          <!-- Revenue & Status Breakdown -->
+          <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-stone-200 shadow-2xs space-y-5">
+            <h2 class="font-serif text-lg font-bold text-charcoal">Consultation Mode &amp; Revenue Breakdown</h2>
+            <div id="breakdownChartContainer" class="space-y-4 text-xs"></div>
           </div>
+        </div>
 
-          <div class="pt-4">
-            <button type="submit" class="py-2.5 px-6 rounded-xl bg-forest hover:bg-forest-light text-white font-bold transition-all shadow-md">
-              Save Practice Settings
+        <!-- Today's & Upcoming Quick List -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif text-lg font-bold text-charcoal">Today's &amp; Upcoming Consultations</h2>
+            <button onclick="switchTab('appointments')" class="text-xs font-semibold text-forest hover:underline flex items-center gap-1">
+              <span>Manage All</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-        </form>
+          <div id="overviewUpcomingList" class="divide-y divide-stone-100 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: APPOINTMENTS ==================== -->
+      <section id="tabAppointments" class="space-y-4 hidden">
+        <!-- Quick Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button onclick="setQuickApptView('all')" data-qview="all" class="qview-btn px-3 py-1.5 rounded-full bg-forest text-white font-semibold">All</button>
+          <button onclick="setQuickApptView('today')" data-qview="today" class="qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium">Today's</button>
+          <button onclick="setQuickApptView('upcoming')" data-qview="upcoming" class="qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium">Upcoming</button>
+          <button onclick="setQuickApptView('pending')" data-qview="pending" class="qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium">Pending</button>
+          <button onclick="setQuickApptView('confirmed')" data-qview="confirmed" class="qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium">Confirmed</button>
+          <button onclick="setQuickApptView('completed')" data-qview="completed" class="qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium">Completed</button>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <div class="relative flex-1 min-w-[210px] max-w-xs">
+              <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+              <input type="text" id="filterSearch" oninput="applyFilters()" placeholder="Search name, mobile, or Ref ID..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-forest">
+            </div>
+            <select id="filterMode" onchange="applyFilters()" class="py-2 px-3 rounded-xl border border-stone-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-forest">
+              <option value="">All Modes</option>
+              <option value="Online">Online Video OPD</option>
+              <option value="In-Person">In-Person Clinic</option>
+            </select>
+            <input type="date" id="filterDate" onchange="applyFilters()" class="py-2 px-3 rounded-xl border border-stone-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-forest">
+            <select id="filterStatus" onchange="applyFilters()" class="py-2 px-3 rounded-xl border border-stone-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-forest">
+              <option value="">All Statuses</option>
+              <option value="Pending Payment">Pending Payment</option>
+              <option value="AWAITING_DOCTOR_APPROVAL">Awaiting Confirmation</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+              <option value="Payment Failed">Payment Failed</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+            <button onclick="resetApptFilters()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium">Reset</button>
+          </div>
+          <div class="text-xs text-stone-500 font-medium">
+            Showing <span id="showingCount" class="font-bold text-forest">0</span> records
+          </div>
+        </div>
+
+        <!-- Appointments Table -->
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th class="p-3.5">Ref &amp; Patient</th>
+                  <th class="p-3.5">Mode &amp; Timing</th>
+                  <th class="p-3.5">Reason / Concern</th>
+                  <th class="p-3.5">Fee &amp; Payment</th>
+                  <th class="p-3.5">Status</th>
+                  <th class="p-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentsTableBody" class="divide-y divide-stone-100">
+                <tr><td colspan="6" class="p-8 text-center text-stone-400">Loading appointments...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PATIENTS ==================== -->
+      <section id="tabPatients" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-charcoal">Patient Directory &amp; Consultation History</h2>
+            <p class="text-xs text-stone-500">Protected medical records accessible only to authenticated doctor sessions.</p>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5"></i>
+            <input type="text" id="patientSearch" oninput="renderPatientsTable()" placeholder="Search patient name or phone..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-forest">
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th class="p-3.5">Patient Name</th>
+                  <th class="p-3.5">Contact</th>
+                  <th class="p-3.5">Consultation Types</th>
+                  <th class="p-3.5">Visits</th>
+                  <th class="p-3.5">Last Date</th>
+                  <th class="p-3.5">Latest Payment</th>
+                  <th class="p-3.5 text-right">Records</th>
+                </tr>
+              </thead>
+              <tbody id="patientsTableBody" class="divide-y divide-stone-100">
+                <tr><td colspan="7" class="p-8 text-center text-stone-400">Loading patient directory...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PAYMENTS ==================== -->
+      <section id="tabPayments" class="space-y-4 hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-stone-200">
+            <span class="text-[11px] font-semibold text-stone-500 uppercase">Verified Payments</span>
+            <p id="payStatCount" class="text-2xl font-bold text-forest mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-emerald-200">
+            <span class="text-[11px] font-semibold text-emerald-700 uppercase">Gross Verified Revenue</span>
+            <p id="payStatGross" class="text-2xl font-bold text-emerald-900 mt-1">₹0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-red-200">
+            <span class="text-[11px] font-semibold text-red-700 uppercase">Processed Refunds</span>
+            <p id="payStatRefunds" class="text-2xl font-bold text-red-800 mt-1">₹0</p>
+          </div>
+          <div class="bg-forest text-ivory p-4 rounded-2xl">
+            <span class="text-[11px] font-semibold text-ivory/80 uppercase">Net Revenue</span>
+            <p id="payStatNet" class="text-2xl font-bold text-white mt-1">₹0</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-serif text-lg font-bold text-charcoal">Payment Transactions Ledger</h2>
+          <select id="filterPayStatus" onchange="renderPaymentsTable()" class="py-2 px-3 rounded-xl border border-stone-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-forest">
+            <option value="">All Transactions</option>
+            <option value="SUCCESS">Verified Successful (SUCCESS)</option>
+            <option value="Created">Initiated / Unpaid (Created)</option>
+            <option value="FAILED">Failed</option>
+            <option value="CANCELLED">Cancelled</option>
+            <option value="PENDING_CLINIC">Pay at Clinic</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th class="p-3.5">Payment Date</th>
+                  <th class="p-3.5">Patient</th>
+                  <th class="p-3.5">Appointment ID</th>
+                  <th class="p-3.5">Type</th>
+                  <th class="p-3.5">Transaction ID</th>
+                  <th class="p-3.5">Amount</th>
+                  <th class="p-3.5">Status</th>
+                  <th class="p-3.5 text-right">Receipt</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTableBody" class="divide-y divide-stone-100">
+                <tr><td colspan="8" class="p-8 text-center text-stone-400">Loading payments...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: SCHEDULE MANAGEMENT ==================== -->
+      <section id="tabSlots" class="space-y-6 hidden">
+        <!-- Schedule Rules & Blocked Dates -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-stone-200 space-y-4 text-xs">
+            <div>
+              <h2 class="font-serif text-lg font-bold text-charcoal">Consultation Hours, Working Days &amp; Capacity</h2>
+              <p class="text-stone-500 mt-0.5">Configure default slots, working days, and booking window.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">Slot Capacity (Patients/Slot)</label>
+                <input type="number" id="cfgCapacity" min="1" max="10" value="1" class="w-full p-2.5 rounded-xl border border-stone-200">
+              </div>
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">Booking Window (Days Ahead)</label>
+                <input type="number" id="cfgWindowDays" min="1" max="60" value="14" class="w-full p-2.5 rounded-xl border border-stone-200">
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold text-stone-700 mb-1.5">Online Consultation Working Days</label>
+              <div id="cfgOnlineDays" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div>
+              <label class="block font-semibold text-stone-700 mb-1.5">In-Person Clinic Working Days</label>
+              <div id="cfgOfflineDays" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">Online Time Slots (one per line)</label>
+                <textarea id="cfgOnlineSlots" rows="5" class="w-full p-2.5 rounded-xl border border-stone-200 font-mono text-[11px]"></textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">Clinic Time Slots (one per line)</label>
+                <textarea id="cfgOfflineSlots" rows="5" class="w-full p-2.5 rounded-xl border border-stone-200 font-mono text-[11px]"></textarea>
+              </div>
+            </div>
+            <button onclick="saveScheduleConfig()" class="px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-dark text-white font-semibold">
+              Save Schedule Policy
+            </button>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-stone-200 space-y-4 text-xs">
+            <div>
+              <h2 class="font-serif text-lg font-bold text-charcoal">Block Unavailable Dates (Leave / Holidays)</h2>
+              <p class="text-stone-500 mt-0.5">Prevent patients from booking on specific dates.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input type="date" id="blockDateInput" class="p-2.5 rounded-xl border border-stone-200">
+              <select id="blockModeInput" class="p-2.5 rounded-xl border border-stone-200">
+                <option value="all">Both Online &amp; Clinic</option>
+                <option value="online">Online Only</option>
+                <option value="offline">Clinic Only</option>
+              </select>
+              <input type="text" id="blockReasonInput" placeholder="Reason (optional)" class="p-2.5 rounded-xl border border-stone-200">
+            </div>
+            <button onclick="addBlockedDateAction()" class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold">
+              Block Selected Date
+            </button>
+
+            <div class="pt-3 border-t border-stone-100">
+              <h3 class="font-semibold text-stone-700 mb-2">Currently Blocked Dates</h3>
+              <div id="blockedDatesList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Slot Controller -->
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-charcoal">7-Day Slot Availability Controller</h2>
+            <p class="text-xs text-stone-500">Toggle individual slots or entire days. Cancelling a booked slot triggers a 100% refund if paid.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-stone-100 p-1 rounded-xl border border-stone-200">
+            <button onclick="setSlotModeFilter('online')" id="btnSlotModeOnline" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-forest shadow-2xs">Online Video OPD</button>
+            <button onclick="setSlotModeFilter('offline')" id="btnSlotModeOffline" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600">Lunawada Clinic</button>
+          </div>
+        </div>
+
+        <div id="weekScheduleCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- ==================== TAB 6: CONTACT INQUIRIES ==================== -->
+      <section id="tabContacts" class="space-y-4 hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-stone-50 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th class="p-3.5">Date</th>
+                  <th class="p-3.5">Sender</th>
+                  <th class="p-3.5">Contact</th>
+                  <th class="p-3.5">Subject &amp; Message</th>
+                  <th class="p-3.5 text-right">Reply</th>
+                </tr>
+              </thead>
+              <tbody id="contactsTableBody" class="divide-y divide-stone-100">
+                <tr><td colspan="5" class="p-8 text-center text-stone-400">Loading inquiries...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: SETTINGS & PASSWORD ==================== -->
+      <section id="tabSettings" class="grid grid-cols-1 lg:grid-cols-12 gap-6 hidden">
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-stone-200 space-y-5">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-charcoal">Clinic, Payment Policy &amp; Fee Settings</h2>
+            <p class="text-xs text-stone-500 mt-0.5">Configure consultation fees, payment policy, and Razorpay credentials.</p>
+          </div>
+
+          <form id="settingsForm" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">Doctor Name</label>
+                <input type="text" id="setDoctorName" class="w-full p-2.5 rounded-xl border border-stone-200">
+              </div>
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">Clinic Phone / WhatsApp</label>
+                <input type="text" id="setPhone" class="w-full p-2.5 rounded-xl border border-stone-200">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">Online Consultation Fee (₹)</label>
+                <input type="number" id="setOnlineFee" class="w-full p-2.5 rounded-xl border border-stone-200">
+              </div>
+              <div>
+                <label class="block font-semibold text-stone-700 mb-1">In-Person Clinic Fee (₹)</label>
+                <input type="number" id="setInClinicFee" class="w-full p-2.5 rounded-xl border border-stone-200">
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-stone-700 mb-1">Booking &amp; Payment Policy</label>
+              <select id="setPaymentPolicy" class="w-full p-2.5 rounded-xl border border-stone-200 bg-white">
+                <option value="online_required_clinic_optional">Online Requires Razorpay • Clinic Allows Pay-at-Clinic or Razorpay</option>
+                <option value="required_all">Online Payment Required for Both Online &amp; In-Person</option>
+                <option value="request_only">Request Only (No Upfront Online Payment Required)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-stone-700 mb-1">Clinic Address</label>
+              <input type="text" id="setAddress" class="w-full p-2.5 rounded-xl border border-stone-200">
+            </div>
+
+            <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">
+              <strong class="block text-charcoal">Razorpay Gateway Credentials</strong>
+              <p class="text-[11px] text-stone-500">Recommended: set <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> in server/Vercel environment variables. Keys saved here act as database fallback.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-stone-700 mb-1">Razorpay Key ID</label>
+                  <input type="text" id="setRazorpayKey" placeholder="rzp_live_... or rzp_test_..." class="w-full p-2.5 rounded-xl border border-stone-200 font-mono">
+                </div>
+                <div>
+                  <label class="block font-semibold text-stone-700 mb-1">Razorpay Key Secret</label>
+                  <input type="password" id="setRazorpaySecret" placeholder="Enter secret to update" class="w-full p-2.5 rounded-xl border border-stone-200 font-mono">
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="py-2.5 px-6 rounded-xl bg-forest hover:bg-forest-dark text-white font-semibold">
+              Save Practice Settings
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-stone-200 space-y-5 h-fit">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-charcoal">Change Doctor Password</h2>
+            <p class="text-xs text-stone-500 mt-0.5">Update your admin account password (minimum 8 characters).</p>
+          </div>
+          <form onsubmit="handleChangePassword(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-stone-700 mb-1">Current Password</label>
+              <input type="password" id="pwdCurrent" required class="w-full p-2.5 rounded-xl border border-stone-200">
+            </div>
+            <div>
+              <label class="block font-semibold text-stone-700 mb-1">New Password</label>
+              <input type="password" id="pwdNew" required minlength="8" class="w-full p-2.5 rounded-xl border border-stone-200">
+            </div>
+            <div>
+              <label class="block font-semibold text-stone-700 mb-1">Confirm New Password</label>
+              <input type="password" id="pwdConfirm" required minlength="8" class="w-full p-2.5 rounded-xl border border-stone-200">
+            </div>
+            <button type="submit" class="py-2.5 px-5 rounded-xl bg-charcoal hover:bg-forest text-white font-semibold">
+              Update Password
+            </button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODAL: APPOINTMENT DETAILS & STATUS ================= -->
+  <div id="statusModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 class="font-serif font-bold text-lg text-charcoal" id="modalTitle">Appointment Details</h3>
+        <button onclick="closeStatusModal()" class="text-stone-400 hover:text-stone-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-    </section>
+      <div id="modalPatientSummary" class="p-3.5 rounded-xl bg-ivory border border-beige text-xs space-y-1.5"></div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Appointment Status</label>
+            <select id="modalStatusSelect" class="w-full p-2.5 rounded-xl border border-stone-200">
+              <option value="Pending Payment">Pending Payment</option>
+              <option value="AWAITING_DOCTOR_APPROVAL">Awaiting Confirmation</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Payment Status</label>
+            <select id="modalPaymentSelect" class="w-full p-2.5 rounded-xl border border-stone-200">
+              <option value="Created">Created (Unpaid)</option>
+              <option value="Successful">Successful (Paid)</option>
+              <option value="PAY_AT_CLINIC">Pay at Clinic</option>
+              <option value="Failed">Failed</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-stone-700 mb-1">Consultation Notes</label>
+          <textarea id="modalNotes" rows="3" class="w-full p-2.5 rounded-xl border border-stone-200" placeholder="Clinical notes or follow-up details..."></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
+        <button onclick="closeStatusModal()" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-semibold">Close</button>
+        <button onclick="saveModalStatus()" class="px-5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-dark">Save Changes</button>
+      </div>
+    </div>
+  </div>
 
-  </main>
-
-  <!-- ACTION MODAL: UPDATE STATUS -->
-  <div id="statusModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <!-- ================= MODAL: RESCHEDULE APPOINTMENT ================= -->
+  <div id="rescheduleModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-stone-100 pb-3">
-        <h3 class="font-bold text-sm text-forest" id="modalTitle">Update Appointment</h3>
-        <button onclick="closeStatusModal()" class="text-stone-400 hover:text-stone-600">✕</button>
+        <h3 class="font-serif font-bold text-lg text-charcoal">Reschedule Appointment</h3>
+        <button onclick="closeRescheduleModal()" class="text-stone-400 hover:text-stone-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="space-y-3 text-xs">
+        <p id="reschedInfo" class="text-stone-600"></p>
         <div>
-          <label class="block font-semibold text-stone-700 mb-1">Appointment Status</label>
-          <select id="modalStatusSelect" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest">
-            <option value="AWAITING_DOCTOR_APPROVAL">AWAITING_DOCTOR_APPROVAL (Doctor Availability Check)</option>
-            <option value="CONFIRMED">CONFIRMED (Slot Booked)</option>
-            <option value="PENDING">PENDING (Awaiting Review)</option>
-            <option value="COMPLETED">COMPLETED (Consultation Attended)</option>
-            <option value="CANCELLED">CANCELLED</option>
-            <option value="CANCELLED_REFUNDED">CANCELLED & REFUNDED (100% Refund Issued)</option>
-          </select>
+          <label class="block font-semibold text-stone-700 mb-1">New Date</label>
+          <input type="date" id="reschedDate" onchange="loadRescheduleSlots()" class="w-full p-2.5 rounded-xl border border-stone-200">
         </div>
         <div>
-          <label class="block font-semibold text-stone-700 mb-1">Payment Status</label>
-          <select id="modalPaymentSelect" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest">
-            <option value="PAID">PAID (Online Verified)</option>
-            <option value="PAY_AT_CLINIC">PAY_AT_CLINIC (Cash / Reception)</option>
-            <option value="REFUNDED">REFUNDED (Returned to Patient)</option>
-            <option value="PENDING">PENDING</option>
-          </select>
-        </div>
-        <div>
-          <label class="block font-semibold text-stone-700 mb-1">Internal Clinical Notes</label>
-          <textarea id="modalNotes" rows="2" class="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-forest" placeholder="e.g. Sent Google Meet link via WhatsApp"></textarea>
+          <label class="block font-semibold text-stone-700 mb-1">New Time Slot</label>
+          <select id="reschedSlot" class="w-full p-2.5 rounded-xl border border-stone-200"></select>
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeStatusModal()" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-semibold">Cancel</button>
-        <button onclick="saveModalStatus()" class="px-5 py-2 rounded-xl bg-forest text-white text-xs font-bold hover:bg-forest-light">Update Status</button>
+      <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
+        <button onclick="closeRescheduleModal()" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-semibold">Cancel</button>
+        <button onclick="submitReschedule()" class="px-5 py-2 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest-dark">Confirm Reschedule</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PATIENT HISTORY ================= -->
+  <div id="patientHistoryModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div>
+          <h3 class="font-serif font-bold text-lg text-charcoal" id="patientModalName">Patient Record</h3>
+          <p class="text-xs text-stone-500" id="patientModalMeta"></p>
+        </div>
+        <button onclick="document.getElementById('patientHistoryModal').classList.add('hidden')" class="text-stone-400 hover:text-stone-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="patientHistoryList" class="space-y-3 text-xs"></div>
     </div>
   </div>
 
   <script>
     let allAppointments = [];
+    let allPatients = [];
+    let allPayments = [];
     let weekScheduleData = [];
-    let currentSlotMode = 'online'; // 'online' or 'offline'
+    let scheduleConfig = null;
+    let blockedDates = [];
+    let currentSlotMode = 'online';
+    let currentQuickView = 'all';
     let currentEditingAppId = null;
+    let currentReschedApp = null;
+
+    const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     document.addEventListener('DOMContentLoaded', () => {
       checkDoctorAuth();
-      loadSettings();
-
       document.getElementById('settingsForm').addEventListener('submit', (e) => {
         e.preventDefault();
         saveSettings();
       });
+      if (window.lucide) window.lucide.createIcons();
     });
 
-    // ============================================================
-    // DOCTOR AUTHENTICATION, SECURE SESSION & PASSWORD TOGGLE
-    // ============================================================
-    function togglePasswordVisibility() {
-      const pwdInput = document.getElementById('loginPassword');
-      const icon = document.getElementById('togglePwdIcon');
-      if (pwdInput.type === 'password') {
-        pwdInput.type = 'text';
-        icon.setAttribute('data-lucide', 'eye-off');
-      } else {
-        pwdInput.type = 'password';
-        icon.setAttribute('data-lucide', 'eye');
-      }
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    function getAuthHeaders(extra = {}) {
-      const token = sessionStorage.getItem('doctor_token');
-      const headers = { ...extra };
-      if (token) {
-        headers['Authorization'] = 'Bearer ' + token;
-        headers['X-Doctor-Token'] = token;
-      }
-      return headers;
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('adminToast');
+      if (!t) return;
+      t.textContent = msg;
+      t.className = `fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold border ${
+        isError ? 'bg-red-700 text-white border-red-400' : 'bg-forest text-white border-gold/40'
+      }`;
+      setTimeout(() => t.classList.add('hidden'), 4000);
     }
 
     function escapeHtml(str) {
@@ -477,44 +757,52 @@
         .replace(/'/g, '&#039;');
     }
 
+    function getAuthHeaders(extra = {}) {
+      const token = sessionStorage.getItem('doctor_token');
+      const headers = { ...extra };
+      if (token) {
+        headers['Authorization'] = 'Bearer ' + token;
+        headers['X-Doctor-Token'] = token;
+      }
+      return headers;
+    }
+
+    function togglePasswordVisibility() {
+      const pwd = document.getElementById('loginPassword');
+      const icon = document.getElementById('togglePwdIcon');
+      if (pwd.type === 'password') {
+        pwd.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        pwd.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
     async function checkDoctorAuth() {
       const gate = document.getElementById('loginGate');
+      const shell = document.getElementById('adminAppShell');
       const token = sessionStorage.getItem('doctor_token');
 
-      // Always verify session server-side, never trust frontend state alone
-      if (token) {
-        try {
-          const res = await fetch('/api/auth/check', {
-            headers: { 'Authorization': 'Bearer ' + token, 'X-Doctor-Token': token }
-          });
-          const data = await res.json();
-          if (data.success && data.authenticated) {
-            if (gate) gate.classList.add('hidden');
-            refreshData();
-            return;
-          }
-        } catch (e) {
-          // Server unreachable, fall through to show login
-        }
-      }
-
-      // Also try HttpOnly cookie (server validates)
       try {
-        const res = await fetch('/api/auth/check');
+        const res = await fetch('/api/auth/check', {
+          headers: token ? { 'Authorization': 'Bearer ' + token, 'X-Doctor-Token': token } : {},
+          credentials: 'same-origin'
+        });
         const data = await res.json();
-        if (data.success && data.authenticated) {
-          if (gate) gate.classList.add('hidden');
+        if (res.ok && data.success && data.authenticated) {
+          gate.classList.add('hidden');
+          shell.classList.remove('hidden');
           refreshData();
+          loadSettings();
           return;
         }
-      } catch (e) {
-        // Server unreachable
-      }
+      } catch (e) {}
 
-      // Not authenticated — show login gate, clear stale state
       sessionStorage.removeItem('doctor_token');
-      sessionStorage.removeItem('doctor_authenticated');
-      if (gate) gate.classList.remove('hidden');
+      gate.classList.remove('hidden');
+      shell.classList.add('hidden');
     }
 
     async function handleDoctorLogin(e) {
@@ -524,17 +812,8 @@
       const errBox = document.getElementById('loginError');
       const btn = document.getElementById('loginSubmitBtn');
 
-      if (!u || !p) {
-        if (errBox) {
-          errBox.textContent = 'Please enter both username and password.';
-          errBox.classList.remove('hidden');
-        }
-        return;
-      }
-
-      // Disable submit during request
-      if (btn) btn.disabled = true;
-      if (errBox) errBox.classList.add('hidden');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
 
       try {
         const res = await fetch('/api/auth/login', {
@@ -544,420 +823,290 @@
           body: JSON.stringify({ username: u, password: p })
         });
         const data = await res.json();
-        if (data.success && data.token) {
+        if (res.ok && data.success && data.token) {
           sessionStorage.setItem('doctor_token', data.token);
-          sessionStorage.setItem('doctor_authenticated', 'true');
-          const gate = document.getElementById('loginGate');
-          if (gate) gate.classList.add('hidden');
+          document.getElementById('loginGate').classList.add('hidden');
+          document.getElementById('adminAppShell').classList.remove('hidden');
           refreshData();
+          loadSettings();
           return;
-        } else {
-          throw new Error(data.error || 'Invalid username or password.');
         }
+        throw new Error(data.error || 'Invalid username or password.');
       } catch (err) {
-        if (errBox) {
-          errBox.textContent = err.message || 'Invalid username or password.';
-          errBox.classList.remove('hidden');
-        }
+        errBox.textContent = err.message || 'Authentication failed.';
+        errBox.classList.remove('hidden');
       } finally {
-        if (btn) btn.disabled = false;
+        btn.disabled = false;
       }
     }
 
     async function handleDoctorLogout() {
       try {
-        const token = sessionStorage.getItem('doctor_token');
-        await fetch('/api/auth/logout', {
-          method: 'POST',
-          headers: token ? { 'Authorization': 'Bearer ' + token, 'X-Doctor-Token': token } : {},
-          credentials: 'same-origin'
-        });
-      } catch (e) {
-        // Proceed with local cleanup regardless
-      }
-      sessionStorage.removeItem('doctor_authenticated');
+        await fetch('/api/auth/logout', { method: 'POST', headers: getAuthHeaders(), credentials: 'same-origin' });
+      } catch (e) {}
       sessionStorage.removeItem('doctor_token');
-      const gate = document.getElementById('loginGate');
-      if (gate) gate.classList.remove('hidden');
+      allAppointments = [];
+      allPatients = [];
+      allPayments = [];
+      document.getElementById('adminAppShell').classList.add('hidden');
+      document.getElementById('loginGate').classList.remove('hidden');
     }
 
-    // ============================================================
-    // DATA REFRESH & LOAD
-    // ============================================================
     async function refreshData() {
       const icon = document.getElementById('refreshIcon');
       if (icon) icon.classList.add('animate-spin');
-
       try {
         await Promise.all([
+          loadSystemStatus(),
           loadStats(),
           loadAppointments(),
+          loadPatients(),
+          loadPayments(),
+          loadScheduleConfig(),
           loadWeekSchedule(),
           loadContacts()
         ]);
       } catch (err) {
-        console.error("Error refreshing data:", err);
+        console.error('Refresh error:', err);
       } finally {
         if (icon) icon.classList.remove('animate-spin');
         if (window.lucide) window.lucide.createIcons();
       }
     }
 
+    async function loadSystemStatus() {
+      try {
+        const res = await fetch('/api/admin/system-status', { headers: getAuthHeaders(), credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success) return;
+        const s = data.system;
+        const badges = [
+          {
+            label: s.database_persistent ? `DB: ${s.database_backend}` : 'DB: Ephemeral SQLite (Set DATABASE_URL)',
+            ok: s.database_persistent
+          },
+          {
+            label: s.razorpay_configured ? `Razorpay: ${s.razorpay_mode.toUpperCase()}` : 'Razorpay: Not Configured',
+            ok: s.razorpay_configured
+          },
+          {
+            label: s.webhook_configured ? 'Webhook: Active' : 'Webhook Secret: Optional',
+            ok: s.webhook_configured
+          },
+          {
+            label: s.smtp_configured ? 'Email SMTP: Active' : 'Email SMTP: Not Configured',
+            ok: s.smtp_configured
+          }
+        ];
+        document.getElementById('systemBadges').innerHTML = badges.map(b => `
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+            b.ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'
+          }">${escapeHtml(b.label)}</span>
+        `).join('');
+      } catch (e) {}
+    }
+
     async function loadStats() {
       try {
-        const res = await fetch('/api/admin/stats', { headers: getAuthHeaders() });
+        const res = await fetch('/api/admin/stats', { headers: getAuthHeaders(), credentials: 'same-origin' });
+        if (res.status === 401) return handleDoctorLogout();
         const data = await res.json();
-        if (data.success) {
-          const s = data.stats;
-          if (document.getElementById('statSuccessfulPayments')) {
-            document.getElementById('statSuccessfulPayments').textContent = s.total_successful_payments || 0;
-          }
-          if (document.getElementById('statOnlineRevenue')) {
-            document.getElementById('statOnlineRevenue').textContent = `₹${(s.total_online_revenue || 0).toLocaleString('en-IN')}`;
-          }
-          if (document.getElementById('statClinicRevenue')) {
-            document.getElementById('statClinicRevenue').textContent = `₹${(s.total_clinic_revenue || 0).toLocaleString('en-IN')}`;
-          }
-          if (document.getElementById('statTodayRevenue')) {
-            document.getElementById('statTodayRevenue').textContent = `₹${(s.today_revenue || 0).toLocaleString('en-IN')}`;
-          }
-          if (document.getElementById('statMonthRevenue')) {
-            document.getElementById('statMonthRevenue').textContent = `₹${(s.this_month_revenue || 0).toLocaleString('en-IN')}`;
-          }
-          if (document.getElementById('statTotalRefunds')) {
-            document.getElementById('statTotalRefunds').textContent = `₹${(s.total_refunds || 0).toLocaleString('en-IN')}`;
-          }
-        }
-      } catch (e) {
-        console.warn('Stats fetch fallback', e);
+        if (!data.success) return;
+        const s = data.stats;
+
+        document.getElementById('statTotalAppointments').textContent = s.total_appointments || 0;
+        document.getElementById('statModeSplit').textContent = `${s.online_count || 0} Online • ${s.in_person_count || 0} Clinic`;
+        document.getElementById('statTodayAppointments').textContent = s.today_appointments || 0;
+        document.getElementById('statUpcomingAppointments').textContent = s.upcoming_appointments || 0;
+        document.getElementById('statPendingAppointments').textContent = s.pending_appointments || 0;
+        document.getElementById('statCompletedAppointments').textContent = s.completed_appointments || 0;
+        document.getElementById('statCancelledAppointments').textContent = s.cancelled_appointments || 0;
+        document.getElementById('statTotalRefunds').textContent = `₹${(s.total_refunds || 0).toLocaleString('en-IN')}`;
+        document.getElementById('statSuccessfulPayments').textContent = s.total_successful_payments || 0;
+        document.getElementById('statTotalRevenue').textContent = `₹${(s.total_revenue || 0).toLocaleString('en-IN')}`;
+        document.getElementById('statTodayRevenue').textContent = `₹${(s.today_revenue || 0).toLocaleString('en-IN')}`;
+        document.getElementById('statMonthRevenue').textContent = `₹${(s.this_month_revenue || 0).toLocaleString('en-IN')}`;
+
+        // Payment tab summary
+        document.getElementById('payStatCount').textContent = s.total_successful_payments || 0;
+        document.getElementById('payStatGross').textContent = `₹${(s.total_revenue || 0).toLocaleString('en-IN')}`;
+        document.getElementById('payStatRefunds').textContent = `₹${(s.total_refunds || 0).toLocaleString('en-IN')}`;
+        document.getElementById('payStatNet').textContent = `₹${(s.net_revenue || 0).toLocaleString('en-IN')}`;
+
+        renderCharts(s);
+      } catch (e) {}
+    }
+
+    function renderCharts(s) {
+      const trendEl = document.getElementById('trendChartContainer');
+      const days = s.daily_trend || [];
+      const maxVal = Math.max(1, ...days.map(d => d.revenue || 0), ...days.map(d => (d.appointments || 0) * 500));
+
+      if (trendEl) {
+        trendEl.innerHTML = `
+          <div class="grid grid-cols-7 gap-2 items-end h-44 pt-4">
+            ${days.map(d => {
+              const revH = Math.max(6, Math.round(((d.revenue || 0) / maxVal) * 120));
+              return `
+                <div class="flex flex-col items-center justify-end gap-1.5 h-full">
+                  <span class="text-[10px] font-semibold text-forest">₹${(d.revenue || 0).toLocaleString('en-IN')}</span>
+                  <div class="w-full max-w-[34px] bg-forest/85 hover:bg-forest rounded-t-lg transition-all" style="height: ${revH}px" title="${d.label}: ${d.appointments} appts, ₹${d.revenue}"></div>
+                  <span class="text-[10px] text-stone-500 font-medium">${escapeHtml(d.label)}</span>
+                  <span class="text-[9px] text-stone-400">${d.appointments} appt</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      const breakEl = document.getElementById('breakdownChartContainer');
+      if (breakEl) {
+        const totalMode = Math.max(1, (s.online_count || 0) + (s.in_person_count || 0));
+        const onlinePct = Math.round(((s.online_count || 0) / totalMode) * 100);
+        const clinicPct = 100 - onlinePct;
+
+        const totalRev = Math.max(1, (s.total_online_revenue || 0) + (s.total_clinic_revenue || 0));
+        const onlineRevPct = Math.round(((s.total_online_revenue || 0) / totalRev) * 100);
+        const clinicRevPct = 100 - onlineRevPct;
+
+        breakEl.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="flex justify-between font-semibold">
+              <span>Online Video OPD (${s.online_count || 0})</span>
+              <span>${onlinePct}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-600 rounded-full" style="width:${onlinePct}%"></div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between font-semibold">
+              <span>In-Person Lunawada Clinic (${s.in_person_count || 0})</span>
+              <span>${clinicPct}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+              <div class="h-full bg-forest rounded-full" style="width:${clinicPct}%"></div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-stone-100 grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-100">
+              <span class="text-[10px] text-blue-700 font-semibold uppercase">Online Revenue</span>
+              <p class="text-base font-bold text-blue-900 mt-0.5">₹${(s.total_online_revenue || 0).toLocaleString('en-IN')}</p>
+              <span class="text-[10px] text-blue-600">${onlineRevPct}% of verified</span>
+            </div>
+            <div class="p-3 rounded-xl bg-sage-soft border border-sage">
+              <span class="text-[10px] text-forest font-semibold uppercase">Clinic Revenue</span>
+              <p class="text-base font-bold text-forest-dark mt-0.5">₹${(s.total_clinic_revenue || 0).toLocaleString('en-IN')}</p>
+              <span class="text-[10px] text-forest">${clinicRevPct}% of verified</span>
+            </div>
+          </div>
+        `;
       }
     }
 
     async function loadAppointments() {
-      try {
-        const res = await fetch('/api/appointments', { headers: getAuthHeaders() });
-        const data = await res.json();
-        if (data.success) {
-          allAppointments = data.appointments;
-          applyFilters();
-        }
-      } catch (e) {
-        console.warn('Appointments fetch fallback');
-        allAppointments = JSON.parse(localStorage.getItem('ayur_appointments_v2') || '[]');
+      const res = await fetch('/api/appointments?limit=400', { headers: getAuthHeaders(), credentials: 'same-origin' });
+      if (res.status === 401) return handleDoctorLogout();
+      const data = await res.json();
+      if (data.success) {
+        allAppointments = data.appointments || [];
+        document.getElementById('badgeApptCount').textContent = allAppointments.length;
+        renderOverviewUpcoming();
         applyFilters();
       }
     }
 
-    // ============================================================
-    // 7-DAY SCHEDULE CONTROLLER
-    // ============================================================
-    function setSlotModeFilter(mode) {
-      currentSlotMode = mode;
-      const btnOn = document.getElementById('btnSlotModeOnline');
-      const btnOff = document.getElementById('btnSlotModeOffline');
-      if (mode === 'online') {
-        btnOn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-forest shadow-xs";
-        btnOff.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 transition-all hover:text-stone-900";
-      } else {
-        btnOff.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-forest shadow-xs";
-        btnOn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 transition-all hover:text-stone-900";
-      }
-      renderWeekSchedule();
+    function getTodayLocalStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    async function loadWeekSchedule() {
-      try {
-        const res = await fetch('/api/slots/week', { headers: getAuthHeaders() });
-        const data = await res.json();
-        if (data.success && Array.isArray(data.week)) {
-          weekScheduleData = data.week;
-          renderWeekSchedule();
-          return;
-        }
-      } catch (err) {
-        console.warn('Using client-side schedule generator:', err);
-      }
+    function renderOverviewUpcoming() {
+      const el = document.getElementById('overviewUpcomingList');
+      if (!el) return;
+      const today = getTodayLocalStr();
+      const upcoming = allAppointments
+        .filter(a => (a.appointment_date || '') >= today && !['cancelled', 'expired', 'payment failed', 'payment cancelled', 'refunded', 'cancelled_refunded'].includes((a.status || '').toLowerCase()))
+        .sort((a, b) => (a.appointment_date || '').localeCompare(b.appointment_date || ''))
+        .slice(0, 6);
 
-      // Client-side fallback schedule generation
-      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      const defaultSlotsOnline = [
-        "02:00 PM – 02:30 PM", "02:30 PM – 03:00 PM", "03:00 PM – 03:30 PM", "03:30 PM – 04:00 PM",
-        "07:00 PM – 07:30 PM", "07:30 PM – 08:00 PM", "08:00 PM – 08:30 PM", "08:30 PM – 09:00 PM"
-      ];
-      const defaultSlotsOffline = [
-        "09:30 AM – 10:00 AM", "10:00 AM – 10:30 AM", "10:30 AM – 11:00 AM", "11:00 AM – 11:30 AM",
-        "11:30 AM – 12:00 PM", "05:00 PM – 05:30 PM", "05:30 PM – 06:00 PM", "06:00 PM – 06:30 PM", "06:30 PM – 07:00 PM"
-      ];
-
-      weekScheduleData = [];
-      const today = new Date();
-      for (let i = 0; i < 7; i++) {
-        const d = new Date();
-        d.setDate(today.getDate() + i);
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        const dateStr = `${yyyy}-${mm}-${dd}`;
-        const dayName = days[d.getDay()];
-
-        const onlineSlots = defaultSlotsOnline.map(ts => {
-          const booked = allAppointments.find(a => a.appointment_date === dateStr && a.time_slot === ts && a.status !== 'CANCELLED_REFUNDED');
-          return {
-            time_slot: ts,
-            is_available: true,
-            is_booked: !!booked,
-            booked_appointment_id: booked?.id || null,
-            patient_name: booked?.patient_name || null
-          };
-        });
-
-        const offlineSlots = defaultSlotsOffline.map(ts => {
-          const booked = allAppointments.find(a => a.appointment_date === dateStr && a.time_slot === ts && a.status !== 'CANCELLED_REFUNDED');
-          return {
-            time_slot: ts,
-            is_available: true,
-            is_booked: !!booked,
-            booked_appointment_id: booked?.id || null,
-            patient_name: booked?.patient_name || null
-          };
-        });
-
-        weekScheduleData.push({
-          date: dateStr,
-          day_name: dayName,
-          formatted: `${dd} ${d.toLocaleString('en', { month: 'short' })}, ${yyyy}`,
-          is_today: i === 0,
-          online: {
-            total: onlineSlots.length,
-            available: onlineSlots.filter(s => s.is_available && !s.is_booked).length,
-            booked: onlineSlots.filter(s => s.is_booked).length,
-            is_day_off: false,
-            slots: onlineSlots
-          },
-          offline: {
-            total: offlineSlots.length,
-            available: offlineSlots.filter(s => s.is_available && !s.is_booked).length,
-            booked: offlineSlots.filter(s => s.is_booked).length,
-            is_day_off: false,
-            slots: offlineSlots
-          }
-        });
-      }
-
-      renderWeekSchedule();
-    }
-
-    function renderWeekSchedule() {
-      const container = document.getElementById('weekScheduleCards');
-      if (!container) return;
-
-      if (!weekScheduleData.length) {
-        container.innerHTML = `<div class="p-8 text-center text-stone-400 col-span-full">No schedule data available.</div>`;
+      if (!upcoming.length) {
+        el.innerHTML = '<div class="py-6 text-center text-stone-400">No upcoming active consultations found.</div>';
         return;
       }
 
-      container.innerHTML = weekScheduleData.map(day => {
-        const schedule = currentSlotMode === 'online' ? day.online : day.offline;
-        const slots = schedule.slots || [];
-        const isDayOff = schedule.available === 0 && schedule.booked === 0;
-
-        return `
-          <div class="bg-white rounded-2xl border ${day.is_today ? 'border-forest/40 ring-1 ring-forest/20' : 'border-stone-200'} p-4 shadow-xs flex flex-col justify-between space-y-3.5">
-            <div>
-              <div class="flex items-center justify-between pb-2 border-b border-stone-100">
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <strong class="font-serif text-base font-bold text-stone-900">${day.day_name}</strong>
-                    ${day.is_today ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-800">Today</span>' : ''}
-                  </div>
-                  <span class="text-[11px] text-stone-500">${day.formatted}</span>
-                </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${schedule.booked > 0 ? 'bg-amber-100 text-amber-800' : (isDayOff ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800')}">
-                  ${schedule.available} Avail ${schedule.booked ? `• ${schedule.booked} Booked` : ''}
-                </span>
-              </div>
-
-              <!-- Day Controller Actions -->
-              <div class="flex items-center justify-between gap-2 pt-2 pb-1">
-                <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-wider">Slots</span>
-                <button onclick="toggleDay('${day.date}', '${currentSlotMode}', ${isDayOff ? 'true' : 'false'})" class="text-[10px] font-bold ${isDayOff ? 'text-emerald-700 hover:text-emerald-800' : 'text-stone-500 hover:text-red-700'} underline">
-                  ${isDayOff ? 'Mark Day Available' : 'Mark Entire Day Off'}
-                </button>
-              </div>
-
-              <!-- Slots List -->
-              <div class="space-y-1.5 mt-1.5 max-h-72 overflow-y-auto pr-1">
-                ${slots.map(s => {
-                  if (s.is_booked) {
-                    return `
-                      <div class="p-2 rounded-xl bg-red-50/70 border border-red-200 text-xs flex flex-col gap-1">
-                        <div class="flex items-center justify-between">
-                          <span class="font-semibold text-red-950">${s.time_slot}</span>
-                          <span class="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase bg-red-200 text-red-900">Booked</span>
-                        </div>
-                        <div class="text-[10px] text-stone-600 truncate">
-                          Patient: <strong class="text-stone-900">${s.patient_name || 'Patient'}</strong> (${s.booked_appointment_id || 'Ref'})
-                        </div>
-                        <button onclick="cancelAndRefundSlot('${s.booked_appointment_id}')" class="mt-1 w-full py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-[10px] flex items-center justify-center gap-1 shadow-2xs transition-all" title="Cancel booking and issue 100% full refund">
-                          <i data-lucide="x-circle" class="w-3 h-3"></i>
-                          <span>Cancel Slot & Full Refund</span>
-                        </button>
-                      </div>
-                    `;
-                  }
-
-                  const isAvail = !!s.is_available;
-                  return `
-                    <div class="p-2 rounded-xl border ${isAvail ? 'bg-emerald-50/40 border-emerald-200 text-stone-800' : 'bg-stone-100 border-stone-200 text-stone-400'} text-xs flex items-center justify-between gap-1 transition-all">
-                      <span class="font-medium text-[11.5px]">${s.time_slot}</span>
-                      <button onclick="toggleSlot('${day.date}', '${currentSlotMode}', '${s.time_slot}', ${isAvail ? 'false' : 'true'})" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isAvail ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-stone-300 hover:bg-stone-400 text-stone-700'} transition-colors shadow-2xs">
-                        ${isAvail ? 'Available' : 'Blocked'}
-                      </button>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
+      el.innerHTML = upcoming.map(a => `
+        <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <strong class="text-charcoal">${escapeHtml(a.patient_name)}</strong>
+            <span class="font-mono text-[11px] text-forest ml-1.5">${escapeHtml(a.id)}</span>
+            <div class="text-[11px] text-stone-500">${escapeHtml(a.appointment_date)} • ${escapeHtml(a.time_slot)} • ${escapeHtml(a.consultation_mode)}</div>
           </div>
-        `;
-      }).join('');
-
-      if (window.lucide) window.lucide.createIcons();
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-sage-soft text-forest">${escapeHtml(a.status)}</span>
+            <button onclick="openStatusModal('${escapeHtml(a.id)}')" class="px-2.5 py-1 rounded-lg border border-stone-200 hover:bg-stone-50 font-semibold">Manage</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    async function toggleSlot(date, mode, timeSlot, makeAvailable) {
-      try {
-        const res = await fetch('/api/slots/toggle', {
-          method: 'POST',
-          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ date, mode, time_slot: timeSlot, is_available: makeAvailable })
-        });
-        const data = await res.json();
-        if (data.success) {
-          loadWeekSchedule();
-          return;
-        }
-      } catch (err) {
-        console.warn('API error, saving slot state locally:', err);
-      }
-
-      // Local storage fallback for standalone static preview
-      const localOverrides = JSON.parse(localStorage.getItem('ayurveda_doctor_slots_v1') || '{}');
-      const key = `${date}_${mode}`;
-      if (!localOverrides[key]) localOverrides[key] = {};
-      localOverrides[key][timeSlot] = makeAvailable;
-      localStorage.setItem('ayurveda_doctor_slots_v1', JSON.stringify(localOverrides));
-      loadWeekSchedule();
+    function setQuickApptView(view) {
+      currentQuickView = view;
+      document.querySelectorAll('.qview-btn').forEach(btn => {
+        const active = btn.getAttribute('data-qview') === view;
+        btn.className = active
+          ? 'qview-btn px-3 py-1.5 rounded-full bg-forest text-white font-semibold'
+          : 'qview-btn px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium';
+      });
+      applyFilters();
     }
 
-    async function toggleDay(date, mode, makeAvailable) {
-      try {
-        const res = await fetch('/api/slots/day', {
-          method: 'POST',
-          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ date, mode, is_available: makeAvailable })
-        });
-        const data = await res.json();
-        if (data.success) {
-          loadWeekSchedule();
-          return;
-        }
-      } catch (err) {
-        console.warn('API error, saving day state locally:', err);
-      }
-
-      loadWeekSchedule();
-    }
-
-    // ============================================================
-    // 1-CLICK CANCEL SLOT & 100% FULL REFUND (DOCTOR ACTION)
-    // ============================================================
-    async function cancelAndRefundSlot(appId) {
-      if (!appId) {
-        alert("Appointment reference not found.");
-        return;
-      }
-
-      const confirmed = confirm(
-        `🚨 CANCEL BOOKED SLOT & 100% FULL REFUND\n\n` +
-        `Are you sure Dr. Apkesha Patel is unavailable for appointment ${appId}?\n\n` +
-        `• Appointment will be CANCELLED.\n` +
-        `• Patient will receive a 100% FULL REFUND.\n` +
-        `• This slot will be freed back on the consultation calendar.`
-      );
-      if (!confirmed) return;
-
-      try {
-        const res = await fetch(`/api/doctor/decision?id=${encodeURIComponent(appId)}&action=cancel&reason=Doctor unavailable at scheduled time slot. 100% full refund initiated.`, {
-          headers: getAuthHeaders()
-        });
-        const data = await res.json();
-        if (data.success) {
-          alert(`✅ Slot Cancelled & 100% Full Refund Processed!\n\n${data.message}`);
-          if (data.whatsapp_url) {
-            const sendWa = confirm(`Would you like to dispatch the refund notice to the patient on WhatsApp now?`);
-            if (sendWa) {
-              window.open(data.whatsapp_url, '_blank');
-            }
-          }
-          refreshData();
-          return;
-        } else {
-          alert(`Error: ${data.error || 'Failed to cancel slot'}`);
-        }
-      } catch (err) {
-        console.warn('Backend connection error, updating locally:', err);
-        // Fallback local update
-        const app = allAppointments.find(a => a.id === appId);
-        if (app) {
-          app.status = 'CANCELLED_REFUNDED';
-          app.payment_status = 'REFUNDED';
-          app.refund_amount = app.fee;
-          app.refund_id = `REF-${Date.now().toString().slice(-6)}`;
-          localStorage.setItem('ayur_appointments_v2', JSON.stringify(allAppointments));
-          alert(`Appointment ${appId} marked CANCELLED and 100% refunded locally.`);
-          refreshData();
-        }
-      }
+    function resetApptFilters() {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterMode').value = '';
+      document.getElementById('filterDate').value = '';
+      document.getElementById('filterStatus').value = '';
+      setQuickApptView('all');
     }
 
     function applyFilters() {
       const search = document.getElementById('filterSearch').value.toLowerCase().trim();
       const statusFilter = document.getElementById('filterStatus').value;
-      const mode = document.getElementById('filterMode').value;
+      const modeFilter = document.getElementById('filterMode').value;
+      const dateFilter = document.getElementById('filterDate').value;
+      const today = getTodayLocalStr();
 
       const filtered = allAppointments.filter(a => {
-        const matchSearch = !search || 
-          (a.patient_name && a.patient_name.toLowerCase().includes(search)) ||
-          (a.phone && a.phone.includes(search)) ||
-          (a.id && a.id.toLowerCase().includes(search));
-        
-        let matchStatus = true;
+        const s = (a.status || '').toLowerCase();
+        const ps = (a.payment_status || '').toLowerCase();
+        const adate = (a.appointment_date || '').slice(0, 10);
+
+        if (currentQuickView === 'today' && adate !== today) return false;
+        if (currentQuickView === 'upcoming' && (adate < today || ['cancelled', 'expired', 'refunded', 'cancelled_refunded', 'payment failed', 'payment cancelled'].includes(s))) return false;
+        if (currentQuickView === 'pending' && !(s.includes('pending') || s.includes('awaiting') || ps === 'created')) return false;
+        if (currentQuickView === 'confirmed' && s !== 'confirmed') return false;
+        if (currentQuickView === 'completed' && s !== 'completed') return false;
+
+        if (search) {
+          const hay = `${a.patient_name || ''} ${a.phone || ''} ${a.id || ''} ${a.email || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        if (modeFilter && !(a.consultation_mode || '').toLowerCase().includes(modeFilter.toLowerCase())) return false;
+        if (dateFilter && adate !== dateFilter) return false;
+
         if (statusFilter) {
           const sf = statusFilter.toLowerCase();
-          const s = (a.status || '').toLowerCase();
-          const ps = (a.payment_status || '').toLowerCase();
-
-          if (sf.includes('pending')) {
-            matchStatus = s.includes('pending') || ps.includes('created') || ps.includes('pending') || s.includes('awaiting');
-          } else if (sf === 'confirmed') {
-            matchStatus = s === 'confirmed';
-          } else if (sf === 'completed') {
-            matchStatus = s === 'completed';
-          } else if (sf === 'cancelled') {
-            matchStatus = s.includes('cancel') && !s.includes('refund');
-          } else if (sf.includes('fail')) {
-            matchStatus = s.includes('fail') || ps.includes('fail');
-          } else if (sf.includes('refund')) {
-            matchStatus = s.includes('refund') || ps.includes('refund');
-          } else {
-            matchStatus = s === sf || ps === sf;
-          }
+          if (sf === 'confirmed' && s !== 'confirmed') return false;
+          else if (sf === 'completed' && s !== 'completed') return false;
+          else if (sf === 'cancelled' && !s.includes('cancel')) return false;
+          else if (sf.includes('fail') && !s.includes('fail') && !ps.includes('fail')) return false;
+          else if (sf.includes('refund') && !s.includes('refund') && !ps.includes('refund')) return false;
+          else if (sf === 'pending payment' && !(s.includes('pending') || ps === 'created')) return false;
+          else if (sf === 'awaiting_doctor_approval' && s !== 'awaiting_doctor_approval') return false;
         }
-
-        const matchMode = !mode || a.consultation_mode.includes(mode);
-
-        return matchSearch && matchStatus && matchMode;
+        return true;
       });
 
       document.getElementById('showingCount').textContent = filtered.length;
@@ -967,106 +1116,68 @@
     function renderAppointmentsTable(list) {
       const tbody = document.getElementById('appointmentsTableBody');
       if (!tbody) return;
-
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-stone-400">No matching consultation records found.</td></tr>`;
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-stone-400">No matching appointments found.</td></tr>';
         return;
       }
 
       tbody.innerHTML = list.map(a => {
-        const isOnline = a.consultation_mode.includes('Online');
-        const isPaid = a.payment_status === 'PAID' || a.payment_status === 'Successful' || a.payment_status === 'SUCCESS';
-        const isPayAtClinic = a.payment_status === 'PAY_AT_CLINIC';
-        const isRefunded = a.payment_status === 'REFUNDED' || a.payment_status === 'Refunded' || a.status === 'Refunded' || a.status === 'CANCELLED_REFUNDED';
-        const isAwaiting = a.status === 'AWAITING_DOCTOR_APPROVAL';
-        const isConfirmed = a.status === 'Confirmed' || a.status === 'CONFIRMED';
-        const isFailed = a.status === 'Payment Failed' || a.payment_status === 'Failed' || a.status === 'FAILED';
+        const sLower = (a.status || '').toLowerCase();
+        const psLower = (a.payment_status || '').toLowerCase();
+        const isOnline = (a.consultation_mode || '').toLowerCase().includes('online');
+        const isPaid = ['paid', 'successful', 'success'].includes(psLower);
+        const isRefunded = sLower.includes('refund') || psLower.includes('refund');
+        const isConfirmed = sLower === 'confirmed';
+        const isCompleted = sLower === 'completed';
 
-        let statusBadge = '';
-        if (isConfirmed) {
-          statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">✅ Confirmed</span>';
-        } else if (isRefunded) {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-300">❌ Refunded (₹${a.refund_amount || a.fee})</span>`;
-        } else if (isFailed) {
-          statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-300">⚠️ Payment Failed</span>';
-        } else if (isAwaiting) {
-          statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">⏳ Awaiting Availability</span>';
-        } else {
-          statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">⏳ Pending Payment</span>';
-        }
+        let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending</span>';
+        if (isCompleted) statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-forest text-white">Completed</span>';
+        else if (isConfirmed) statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Confirmed</span>';
+        else if (isRefunded) statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">Refunded</span>';
+        else if (sLower.includes('cancel')) statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-200 text-stone-700">Cancelled</span>';
+        else if (sLower.includes('fail') || psLower === 'failed') statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">Payment Failed</span>';
+        else if (sLower === 'awaiting_doctor_approval') statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Awaiting Confirm</span>';
 
         const payBadge = isPaid
-          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Paid & Verified</span>'
-          : (isRefunded
-            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 font-mono">100% Refunded</span>'
-            : (isPayAtClinic
-              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Pay at Clinic</span>'
-              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending</span>'));
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Paid</span>'
+          : (psLower === 'pay_at_clinic'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Pay at Clinic</span>'
+            : (isRefunded
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">Refunded</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700">' + escapeHtml(a.payment_status || 'Unpaid') + '</span>'));
 
         const cleanPhone = (a.phone || '').replace(/\D/g, '');
-        const waMsg = encodeURIComponent(
-          `Namaste ${a.patient_name}, this is from Dr. Apkesha Patel's consultation desk regarding your appointment (Ref: ${a.id}) on ${a.appointment_date} (${a.time_slot}).`
-        );
-        const waLink = `https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}?text=${waMsg}`;
-
-        // 1-Click Cancel & 100% Refund Button for any confirmed appointment
-        const cancelRefundBtn = (isConfirmed || isPaid || isPayAtClinic) && !isRefunded ? `
-          <button onclick="cancelAndRefundSlot('${a.id}')" class="px-2 py-1.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 text-[10px] font-bold inline-flex items-center gap-1 shadow-2xs" title="Cancel appointment and issue 100% refund">
-            <i data-lucide="x-circle" class="w-3 h-3 text-red-600"></i> Cancel & Refund
-          </button>
-        ` : '';
-
-        // Download PDF Receipt button for paid consultations
-        const downloadReceiptBtn = isPaid ? `
-          <a href="/api/payments/${a.id}/receipt.pdf" download="Receipt_${a.id}.pdf" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-[#174C3C] text-white hover:bg-[#0f3529] text-[10px] font-bold inline-flex items-center gap-1 shadow-2xs" title="Download Verified PDF Receipt">
-            <i data-lucide="download" class="w-3 h-3 text-gold"></i> PDF Receipt
-          </a>
-        ` : '';
-
-        const reason = a.reason_for_consultation || a.notes || 'General Consultation';
+        const waPhone = cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone;
+        const waLink = `https://wa.me/${waPhone}?text=${encodeURIComponent(`Namaste ${a.patient_name}, regarding your appointment (${a.id}) on ${a.appointment_date} (${a.time_slot}).`)}`;
 
         return `
-          <tr class="hover:bg-stone-50 transition-colors">
-            <td class="p-4">
-              <span class="font-mono font-bold text-forest text-xs">${escapeHtml(a.id)}</span>
-              <div class="font-semibold text-stone-900 mt-0.5">${escapeHtml(a.patient_name)}</div>
+          <tr class="hover:bg-stone-50/70">
+            <td class="p-3.5">
+              <span class="font-mono font-bold text-forest">${escapeHtml(a.id)}</span>
+              <div class="font-semibold text-charcoal mt-0.5">${escapeHtml(a.patient_name)}</div>
               <div class="text-[11px] text-stone-500">${escapeHtml(a.phone)} • ${escapeHtml(a.language || 'English')}</div>
-              ${a.email ? `<div class="text-[10px] text-stone-400">${escapeHtml(a.email)}</div>` : ''}
             </td>
-            <td class="p-4">
-              <span class="inline-flex items-center gap-1 font-semibold ${isOnline ? 'text-blue-700' : 'text-forest'}">
-                <i data-lucide="${isOnline ? 'video' : 'map-pin'}" class="w-3.5 h-3.5"></i>
-                ${escapeHtml(a.consultation_mode)}
-              </span>
-              <div class="font-semibold text-stone-900 mt-0.5">${escapeHtml(a.appointment_date)}</div>
+            <td class="p-3.5">
+              <span class="font-semibold ${isOnline ? 'text-blue-700' : 'text-forest'}">${escapeHtml(a.consultation_mode)}</span>
+              <div class="font-medium text-charcoal mt-0.5">${escapeHtml(a.appointment_date)}</div>
               <div class="text-[11px] text-stone-500">${escapeHtml(a.time_slot)}</div>
             </td>
-            <td class="p-4 max-w-xs">
-              <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800 text-[11px] leading-relaxed">
-                <span class="text-[9px] font-bold uppercase text-[#174C3C] block mb-0.5">Mandatory Reason:</span>
-                ${escapeHtml(reason)}
-              </div>
+            <td class="p-3.5 max-w-[220px]">
+              <p class="text-[11px] text-stone-700 line-clamp-2">${escapeHtml(a.reason_for_consultation || a.notes || '—')}</p>
             </td>
-            <td class="p-4">
-              <div class="font-bold text-stone-900 text-sm">₹${parseFloat(a.fee).toFixed(2)}</div>
-              <div class="mt-1 flex flex-col gap-1 items-start">
-                ${payBadge}
-                ${a.transaction_id || a.razorpay_payment_id ? `<span class="text-[9px] text-stone-500 font-mono">${escapeHtml(a.transaction_id || a.razorpay_payment_id)}</span>` : ''}
-                ${a.payment_method ? `<span class="text-[9px] text-stone-400 uppercase font-mono">${escapeHtml(a.payment_method.replace('_', ' '))}</span>` : ''}
-              </div>
+            <td class="p-3.5">
+              <div class="font-bold text-charcoal">₹${parseFloat(a.fee || 0).toFixed(0)}</div>
+              <div class="mt-1">${payBadge}</div>
             </td>
-            <td class="p-4">
-              ${statusBadge}
-            </td>
-            <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
-              ${downloadReceiptBtn}
-              ${cancelRefundBtn}
-              <button onclick="openStatusModal('${a.id}')" class="px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-[11px] font-semibold" title="Edit Status">
-                Update
-              </button>
-              <a href="${waLink}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20ba59] text-white text-[11px] font-semibold inline-flex items-center gap-1">
-                <i data-lucide="message-circle" class="w-3 h-3"></i> WhatsApp
-              </a>
+            <td class="p-3.5">${statusBadge}</td>
+            <td class="p-3.5 text-right whitespace-nowrap space-x-1">
+              ${!isConfirmed && !isCompleted && !isRefunded ? `<button onclick="quickConfirm('${escapeHtml(a.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">Confirm</button>` : ''}
+              ${isConfirmed ? `<button onclick="quickComplete('${escapeHtml(a.id)}')" class="px-2 py-1 rounded-lg bg-forest hover:bg-forest-dark text-white text-[10px] font-semibold">Complete</button>` : ''}
+              <button onclick="openRescheduleModal('${escapeHtml(a.id)}')" class="px-2 py-1 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700 text-[10px] font-semibold">Reschedule</button>
+              <button onclick="openStatusModal('${escapeHtml(a.id)}')" class="px-2 py-1 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700 text-[10px] font-semibold">Details</button>
+              ${!isRefunded && !sLower.includes('cancel') ? `<button onclick="cancelAndRefundSlot('${escapeHtml(a.id)}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px] font-semibold">${isPaid ? 'Cancel & Refund' : 'Cancel'}</button>` : ''}
+              ${isPaid ? `<a href="/api/payments/${encodeURIComponent(a.id)}/receipt.pdf" target="_blank" class="px-2 py-1 rounded-lg bg-stone-800 text-white text-[10px] font-semibold inline-block">PDF</a>` : ''}
+              <a href="${waLink}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-[#25D366] text-white text-[10px] font-semibold inline-block">WA</a>
             </td>
           </tr>
         `;
@@ -1075,143 +1186,58 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    async function loadContacts() {
-      try {
-        const res = await fetch('/api/contact', { headers: getAuthHeaders() });
-        const data = await res.json();
-        if (data.success) {
-          document.getElementById('badgeContactCount').textContent = data.contacts.length;
-          const tbody = document.getElementById('contactsTableBody');
-          if (!tbody) return;
-
-          if (data.contacts.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-stone-400">No contact messages received yet.</td></tr>`;
-            return;
-          }
-
-          tbody.innerHTML = data.contacts.map(c => {
-            const cleanPhone = (c.phone || '').replace(/\D/g, '');
-            const waMsg = encodeURIComponent(`Namaste ${c.name}, replying to your website inquiry regarding "${c.subject}".`);
-            const waLink = `https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}?text=${waMsg}`;
-
-            return `
-              <tr class="hover:bg-stone-50 transition-colors">
-                <td class="p-4 text-[11px] text-stone-500 whitespace-nowrap">${escapeHtml(c.created_at)}</td>
-                <td class="p-4 font-semibold text-stone-900">${escapeHtml(c.name)}</td>
-                <td class="p-4">
-                  <div class="font-medium">${escapeHtml(c.phone)}</div>
-                  <div class="text-[11px] text-stone-400">${escapeHtml(c.email || '—')}</div>
-                </td>
-                <td class="p-4 max-w-sm">
-                  <strong class="font-semibold text-forest block mb-0.5">${escapeHtml(c.subject)}</strong>
-                  <p class="text-stone-600 text-[11px] leading-relaxed">${escapeHtml(c.message)}</p>
-                </td>
-                <td class="p-4 text-right">
-                  <a href="${waLink}" target="_blank" class="px-3 py-1.5 rounded-lg bg-[#25D366] text-white font-semibold text-[11px] inline-flex items-center gap-1.5">
-                    <i data-lucide="message-circle" class="w-3 h-3"></i> Reply
-                  </a>
-                </td>
-              </tr>
-            `;
-          }).join('');
-
-          if (window.lucide) window.lucide.createIcons();
-        }
-      } catch (e) {
-        console.warn('Contacts fetch fallback');
+    async function quickConfirm(appId) {
+      const res = await fetch('/api/doctor/decision', {
+        method: 'POST',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ id: appId, action: 'confirm' })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`Appointment ${appId} confirmed.`);
+        refreshData();
+      } else {
+        showToast(data.error || 'Could not confirm appointment.', true);
       }
     }
 
-    async function loadSettings() {
-      try {
-        const res = await fetch('/api/doctor-info', { headers: getAuthHeaders() });
-        const data = await res.json();
-        if (data.success) {
-          const d = data.doctor;
-          document.getElementById('setDoctorName').value = d.doctor_name || '';
-          document.getElementById('setPhone').value = d.phone || '';
-          document.getElementById('setOnlineFee').value = d.online_fee || 600;
-          document.getElementById('setInClinicFee').value = d.in_clinic_fee || 500;
-          document.getElementById('setUpiId').value = d.upi_id || 'apexapatel316@okaxis';
-          document.getElementById('setUpiName').value = d.upi_payee_name || 'Dr Apkesha Patel Ayurveda';
-          document.getElementById('setAddress').value = d.clinic_address || '';
-          document.getElementById('setRazorpayKey').value = d.razorpay_key_id || '';
-          // Never display the actual secret; show masked placeholder if configured
-          const secretField = document.getElementById('setRazorpaySecret');
-          if (d.razorpay_key_secret && d.razorpay_key_secret !== '' && !d.razorpay_key_secret.startsWith('••')) {
-            secretField.value = '';
-            secretField.placeholder = '••••••••••••••••  (Configured — enter new value to change)';
-          } else if (d.razorpay_key_secret && d.razorpay_key_secret.startsWith('••')) {
-            secretField.value = '';
-            secretField.placeholder = '••••••••••••••••  (Configured — enter new value to change)';
-          } else {
-            secretField.value = '';
-            secretField.placeholder = 'Enter Razorpay Key Secret';
-          }
-        }
-      } catch (e) {}
-    }
-
-    async function saveSettings() {
-      const payload = {
-        doctor_name: document.getElementById('setDoctorName').value,
-        phone: document.getElementById('setPhone').value,
-        online_fee: document.getElementById('setOnlineFee').value,
-        in_clinic_fee: document.getElementById('setInClinicFee').value,
-        upi_id: document.getElementById('setUpiId').value,
-        upi_payee_name: document.getElementById('setUpiName').value,
-        clinic_address: document.getElementById('setAddress').value,
-        razorpay_key_id: document.getElementById('setRazorpayKey').value.trim()
-      };
-
-      // Only include Razorpay secret if user explicitly typed a new value
-      const secretVal = document.getElementById('setRazorpaySecret').value.trim();
-      if (secretVal && !secretVal.startsWith('••')) {
-        payload.razorpay_key_secret = secretVal;
-      }
-
-      try {
-        const res = await fetch('/api/doctor-info', {
-          method: 'POST',
-          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.success) {
-          alert('Settings saved successfully!');
-        }
-      } catch (e) {
-        alert('Settings saved locally.');
+    async function quickComplete(appId) {
+      const res = await fetch(`/api/appointments/${encodeURIComponent(appId)}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ status: 'Completed' })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`Appointment ${appId} marked Completed.`);
+        refreshData();
+      } else {
+        showToast(data.error || 'Update failed.', true);
       }
     }
 
-    function switchTab(tab) {
-      document.getElementById('tabSlots').classList.toggle('hidden', tab !== 'slots');
-      document.getElementById('tabAppointments').classList.toggle('hidden', tab !== 'appointments');
-      document.getElementById('tabContacts').classList.toggle('hidden', tab !== 'contacts');
-      document.getElementById('tabSettings').classList.toggle('hidden', tab !== 'settings');
+    async function cancelAndRefundSlot(appId) {
+      const app = allAppointments.find(a => a.id === appId);
+      const isPaid = app && ['paid', 'successful', 'success'].includes((app.payment_status || '').toLowerCase());
+      const msg = isPaid
+        ? `Cancel appointment ${appId} and issue a 100% refund of ₹${app.fee}?`
+        : `Cancel appointment ${appId} and free the time slot?`;
+      if (!confirm(msg)) return;
 
-      document.getElementById('tabBtnSlots').className = tab === 'slots'
-        ? 'pb-3 border-b-2 border-forest text-forest flex items-center gap-2'
-        : 'pb-3 border-b-2 border-transparent hover:text-stone-900 flex items-center gap-2 text-stone-500';
-
-      document.getElementById('tabBtnAppointments').className = tab === 'appointments'
-        ? 'pb-3 border-b-2 border-forest text-forest flex items-center gap-2'
-        : 'pb-3 border-b-2 border-transparent hover:text-stone-900 flex items-center gap-2 text-stone-500';
-
-      document.getElementById('tabBtnContacts').className = tab === 'contacts'
-        ? 'pb-3 border-b-2 border-forest text-forest flex items-center gap-2'
-        : 'pb-3 border-b-2 border-transparent hover:text-stone-900 flex items-center gap-2 text-stone-500';
-
-      document.getElementById('tabBtnSettings').className = tab === 'settings'
-        ? 'pb-3 border-b-2 border-forest text-forest flex items-center gap-2'
-        : 'pb-3 border-b-2 border-transparent hover:text-stone-900 flex items-center gap-2 text-stone-500';
-
-      if (tab === 'slots') {
-        loadWeekSchedule();
+      const res = await fetch('/api/doctor/decision', {
+        method: 'POST',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ id: appId, action: 'cancel', reason: 'Cancelled by doctor desk' })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message || 'Appointment cancelled.');
+        refreshData();
+      } else {
+        showToast(data.error || 'Cancellation failed.', true);
       }
     }
 
@@ -1220,11 +1246,19 @@
       const app = allAppointments.find(a => a.id === appId);
       if (!app) return;
 
-      document.getElementById('modalTitle').textContent = `Manage Appointment: ${app.id}`;
+      document.getElementById('modalTitle').textContent = `Appointment ${app.id}`;
+      document.getElementById('modalPatientSummary').innerHTML = `
+        <div><strong>Patient:</strong> ${escapeHtml(app.patient_name)} (${escapeHtml(app.phone)})</div>
+        <div><strong>Email:</strong> ${escapeHtml(app.email || 'Not provided')} • <strong>Language:</strong> ${escapeHtml(app.language || 'English')}</div>
+        <div><strong>Slot:</strong> ${escapeHtml(app.appointment_date)} (${escapeHtml(app.time_slot)}) • <strong>Mode:</strong> ${escapeHtml(app.consultation_mode)}</div>
+        <div><strong>Reason:</strong> ${escapeHtml(app.reason_for_consultation || app.notes || 'Not specified')}</div>
+        ${app.transaction_id ? `<div><strong>Transaction ID:</strong> <span class="font-mono">${escapeHtml(app.transaction_id)}</span></div>` : ''}
+      `;
       document.getElementById('modalStatusSelect').value = app.status;
       document.getElementById('modalPaymentSelect').value = app.payment_status;
       document.getElementById('modalNotes').value = app.notes || '';
       document.getElementById('statusModal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
     }
 
     function closeStatusModal() {
@@ -1234,38 +1268,539 @@
 
     async function saveModalStatus() {
       if (!currentEditingAppId) return;
-
       const payload = {
         status: document.getElementById('modalStatusSelect').value,
         payment_status: document.getElementById('modalPaymentSelect').value,
         notes: document.getElementById('modalNotes').value
       };
-
-      try {
-        const res = await fetch(`/api/appointments/${currentEditingAppId}`, {
-          method: 'PATCH',
-          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.success) {
-          closeStatusModal();
-          refreshData();
-          return;
-        }
-      } catch (e) {}
-
-      closeStatusModal();
-      refreshData();
+      const res = await fetch(`/api/appointments/${encodeURIComponent(currentEditingAppId)}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Appointment updated.');
+        closeStatusModal();
+        refreshData();
+      } else {
+        showToast(data.error || 'Failed to update.', true);
+      }
     }
-          closeStatusModal();
-          refreshData();
-          return;
-        }
-      } catch (e) {}
 
-      closeStatusModal();
-      refreshData();
+    function openRescheduleModal(appId) {
+      const app = allAppointments.find(a => a.id === appId);
+      if (!app) return;
+      currentReschedApp = app;
+      document.getElementById('reschedInfo').textContent = `${app.patient_name} (${app.id}) — Currently: ${app.appointment_date} (${app.time_slot})`;
+      const dateInput = document.getElementById('reschedDate');
+      dateInput.min = getTodayLocalStr();
+      dateInput.value = app.appointment_date >= dateInput.min ? app.appointment_date : dateInput.min;
+      document.getElementById('rescheduleModal').classList.remove('hidden');
+      loadRescheduleSlots();
+    }
+
+    function closeRescheduleModal() {
+      document.getElementById('rescheduleModal').classList.add('hidden');
+      currentReschedApp = null;
+    }
+
+    async function loadRescheduleSlots() {
+      if (!currentReschedApp) return;
+      const d = document.getElementById('reschedDate').value;
+      const mode = (currentReschedApp.consultation_mode || '').toLowerCase().includes('online') ? 'online' : 'offline';
+      const res = await fetch(`/api/slots?date=${encodeURIComponent(d)}&mode=${mode}`);
+      const data = await res.json();
+      const select = document.getElementById('reschedSlot');
+      if (!data.success || !data.slots.length) {
+        select.innerHTML = '<option value="">No slots available</option>';
+        return;
+      }
+      select.innerHTML = data.slots
+        .filter(s => s.is_available && !s.is_booked)
+        .map(s => `<option value="${escapeHtml(s.time_slot)}">${escapeHtml(s.time_slot)}</option>`)
+        .join('') || '<option value="">All slots booked/off for this date</option>';
+    }
+
+    async function submitReschedule() {
+      if (!currentReschedApp) return;
+      const newDate = document.getElementById('reschedDate').value;
+      const newSlot = document.getElementById('reschedSlot').value;
+      if (!newDate || !newSlot) return showToast('Please choose a valid date and slot.', true);
+
+      const res = await fetch(`/api/appointments/${encodeURIComponent(currentReschedApp.id)}/reschedule`, {
+        method: 'POST',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ appointment_date: newDate, time_slot: newSlot })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`Rescheduled ${currentReschedApp.id} to ${newDate} (${newSlot}).`);
+        closeRescheduleModal();
+        refreshData();
+      } else {
+        showToast(data.error || 'Could not reschedule.', true);
+      }
+    }
+
+    // ============================================================
+    // PATIENTS DIRECTORY
+    // ============================================================
+    async function loadPatients() {
+      const res = await fetch('/api/admin/patients', { headers: getAuthHeaders(), credentials: 'same-origin' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.success) {
+        allPatients = data.patients || [];
+        renderPatientsTable();
+      }
+    }
+
+    function renderPatientsTable() {
+      const tbody = document.getElementById('patientsTableBody');
+      if (!tbody) return;
+      const q = (document.getElementById('patientSearch')?.value || '').toLowerCase().trim();
+      const list = q ? allPatients.filter(p => `${p.patient_name} ${p.phone} ${p.email}`.toLowerCase().includes(q)) : allPatients;
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-stone-400">No patient records found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((p, idx) => `
+        <tr class="hover:bg-stone-50/70">
+          <td class="p-3.5 font-semibold text-charcoal">${escapeHtml(p.patient_name)}</td>
+          <td class="p-3.5">
+            <div>${escapeHtml(p.phone)}</div>
+            <div class="text-[11px] text-stone-400">${escapeHtml(p.email || '—')}</div>
+          </td>
+          <td class="p-3.5 text-[11px] text-stone-600">${(p.consultation_types || []).map(escapeHtml).join(', ')}</td>
+          <td class="p-3.5 font-bold text-forest">${p.total_appointments}</td>
+          <td class="p-3.5">${escapeHtml(p.last_consultation_date || '—')}</td>
+          <td class="p-3.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-stone-700">${escapeHtml(p.latest_payment_status || '—')}</span></td>
+          <td class="p-3.5 text-right">
+            <button onclick="openPatientHistory(${idx}, '${escapeHtml(q)}')" class="px-3 py-1 rounded-lg border border-stone-200 hover:bg-stone-100 font-semibold">View History</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openPatientHistory(idx, q) {
+      const list = q ? allPatients.filter(p => `${p.patient_name} ${p.phone} ${p.email}`.toLowerCase().includes(q)) : allPatients;
+      const p = list[idx];
+      if (!p) return;
+      document.getElementById('patientModalName').textContent = p.patient_name;
+      document.getElementById('patientModalMeta').textContent = `${p.phone} • ${p.email || 'No email'} • ${p.total_appointments} consultation(s) • Verified Paid: ₹${(p.total_paid || 0).toLocaleString('en-IN')}`;
+      document.getElementById('patientHistoryList').innerHTML = (p.appointments || []).map(a => `
+        <div class="p-3.5 rounded-xl bg-ivory border border-beige space-y-1">
+          <div class="flex items-center justify-between">
+            <strong class="font-mono text-forest">${escapeHtml(a.id)}</strong>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-stone-200">${escapeHtml(a.status)} • ${escapeHtml(a.payment_status)}</span>
+          </div>
+          <div>${escapeHtml(a.appointment_date)} (${escapeHtml(a.time_slot)}) — ${escapeHtml(a.consultation_mode)} — <strong>₹${a.fee}</strong></div>
+          <div class="text-stone-600">${escapeHtml(a.reason_for_consultation || 'No reason recorded')}</div>
+        </div>
+      `).join('');
+      document.getElementById('patientHistoryModal').classList.remove('hidden');
+    }
+
+    // ============================================================
+    // PAYMENTS LEDGER
+    // ============================================================
+    async function loadPayments() {
+      const res = await fetch('/api/admin/payments', { headers: getAuthHeaders(), credentials: 'same-origin' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.success) {
+        allPayments = data.payments || [];
+        renderPaymentsTable();
+      }
+    }
+
+    function renderPaymentsTable() {
+      const tbody = document.getElementById('paymentsTableBody');
+      if (!tbody) return;
+      const statusFilter = document.getElementById('filterPayStatus')?.value || '';
+      const list = statusFilter ? allPayments.filter(p => (p.status || '').toUpperCase() === statusFilter.toUpperCase()) : allPayments;
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-stone-400">No payment records found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(p => {
+        const isSuccess = (p.status || '').toUpperCase() === 'SUCCESS';
+        const badge = isSuccess
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">SUCCESS</span>'
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700">${escapeHtml(p.status)}</span>`;
+
+        return `
+          <tr class="hover:bg-stone-50/70">
+            <td class="p-3.5 text-[11px] text-stone-500 whitespace-nowrap">${escapeHtml(String(p.created_at || '').slice(0, 19))}</td>
+            <td class="p-3.5 font-semibold text-charcoal">${escapeHtml(p.patient_name || '—')}</td>
+            <td class="p-3.5 font-mono text-forest font-bold">${escapeHtml(p.appointment_id)}</td>
+            <td class="p-3.5 text-[11px]">${escapeHtml(p.consultation_mode || '—')}</td>
+            <td class="p-3.5 font-mono text-[11px]">${escapeHtml(p.transaction_ref || p.payment_id || p.order_id || '—')}</td>
+            <td class="p-3.5 font-bold text-charcoal">₹${parseFloat(p.amount || 0).toFixed(2)}</td>
+            <td class="p-3.5">${badge}</td>
+            <td class="p-3.5 text-right">
+              ${isSuccess ? `<a href="/api/payments/${encodeURIComponent(p.appointment_id)}/receipt.pdf" target="_blank" class="px-2.5 py-1 rounded-lg bg-forest text-white text-[10px] font-semibold">PDF Receipt</a>` : '—'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ============================================================
+    // SCHEDULE MANAGEMENT
+    // ============================================================
+    async function loadScheduleConfig() {
+      const res = await fetch('/api/schedule/config');
+      const data = await res.json();
+      if (!data.success) return;
+      scheduleConfig = data.config;
+      blockedDates = data.blocked_dates || [];
+
+      document.getElementById('cfgCapacity').value = scheduleConfig.slot_capacity || 1;
+      document.getElementById('cfgWindowDays').value = scheduleConfig.booking_window_days || 14;
+      document.getElementById('cfgOnlineSlots').value = (scheduleConfig.online_slots || []).join('\n');
+      document.getElementById('cfgOfflineSlots').value = (scheduleConfig.offline_slots || []).join('\n');
+
+      renderDayToggleButtons('cfgOnlineDays', scheduleConfig.online_days || []);
+      renderDayToggleButtons('cfgOfflineDays', scheduleConfig.offline_days || []);
+      renderBlockedDates();
+    }
+
+    function renderDayToggleButtons(containerId, activeDays) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = DAY_LABELS.map((lbl, idx) => {
+        const active = activeDays.includes(idx);
+        return `
+          <label class="cursor-pointer">
+            <input type="checkbox" value="${idx}" class="sr-only peer" ${active ? 'checked' : ''}>
+            <span class="inline-block px-2.5 py-1 rounded-lg border text-[11px] font-semibold peer-checked:bg-forest peer-checked:text-white peer-checked:border-forest bg-stone-50 text-stone-600 border-stone-200">${lbl}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    async function saveScheduleConfig() {
+      const onlineDays = Array.from(document.querySelectorAll('#cfgOnlineDays input:checked')).map(i => parseInt(i.value, 10));
+      const offlineDays = Array.from(document.querySelectorAll('#cfgOfflineDays input:checked')).map(i => parseInt(i.value, 10));
+      const onlineSlots = document.getElementById('cfgOnlineSlots').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const offlineSlots = document.getElementById('cfgOfflineSlots').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const capacity = parseInt(document.getElementById('cfgCapacity').value, 10) || 1;
+      const windowDays = parseInt(document.getElementById('cfgWindowDays').value, 10) || 14;
+
+      const res = await fetch('/api/schedule/config', {
+        method: 'POST',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          online_days: onlineDays,
+          offline_days: offlineDays,
+          online_slots: onlineSlots,
+          offline_slots: offlineSlots,
+          slot_capacity: capacity,
+          booking_window_days: windowDays
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Schedule rules saved.');
+        loadWeekSchedule();
+      } else {
+        showToast(data.error || 'Failed to save schedule rules.', true);
+      }
+    }
+
+    function renderBlockedDates() {
+      const el = document.getElementById('blockedDatesList');
+      if (!el) return;
+      if (!blockedDates.length) {
+        el.innerHTML = '<div class="text-stone-400 py-2">No blocked dates configured.</div>';
+        return;
+      }
+      el.innerHTML = blockedDates.map(b => `
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2">
+          <div>
+            <strong class="text-charcoal">${escapeHtml(b.blocked_date)}</strong>
+            <span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold uppercase">${escapeHtml(b.mode)}</span>
+            <div class="text-[11px] text-stone-500">${escapeHtml(b.reason || '')}</div>
+          </div>
+          <button onclick="removeBlockedDateAction('${escapeHtml(b.blocked_date)}', '${escapeHtml(b.mode)}')" class="text-red-600 hover:underline font-semibold">Unblock</button>
+        </div>
+      `).join('');
+    }
+
+    async function addBlockedDateAction() {
+      const d = document.getElementById('blockDateInput').value;
+      const m = document.getElementById('blockModeInput').value;
+      const r = document.getElementById('blockReasonInput').value.trim();
+      if (!d) return showToast('Select a date to block.', true);
+      const res = await fetch('/api/schedule/block-date', {
+        method: 'POST',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ blocked_date: d, mode: m, reason: r })
+      });
+      const data = await res.json();
+      if (data.success) {
+        blockedDates = data.blocked_dates || [];
+        renderBlockedDates();
+        loadWeekSchedule();
+        showToast(`Blocked ${d}.`);
+      }
+    }
+
+    async function removeBlockedDateAction(d, m) {
+      const res = await fetch('/api/schedule/block-date', {
+        method: 'DELETE',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ blocked_date: d, mode: m })
+      });
+      const data = await res.json();
+      if (data.success) {
+        blockedDates = data.blocked_dates || [];
+        renderBlockedDates();
+        loadWeekSchedule();
+        showToast(`Unblocked ${d}.`);
+      }
+    }
+
+    function setSlotModeFilter(mode) {
+      currentSlotMode = mode;
+      document.getElementById('btnSlotModeOnline').className = mode === 'online'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-forest shadow-2xs'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600';
+      document.getElementById('btnSlotModeOffline').className = mode === 'offline'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-forest shadow-2xs'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600';
+      renderWeekSchedule();
+    }
+
+    async function loadWeekSchedule() {
+      const res = await fetch('/api/slots/week', { headers: getAuthHeaders(), credentials: 'same-origin' });
+      const data = await res.json();
+      if (data.success && Array.isArray(data.week)) {
+        weekScheduleData = data.week;
+        renderWeekSchedule();
+      }
+    }
+
+    function renderWeekSchedule() {
+      const container = document.getElementById('weekScheduleCards');
+      if (!container) return;
+      if (!weekScheduleData.length) {
+        container.innerHTML = '<div class="p-8 text-center text-stone-400 col-span-full">No schedule data available.</div>';
+        return;
+      }
+
+      container.innerHTML = weekScheduleData.map(day => {
+        const schedule = currentSlotMode === 'online' ? day.online : day.offline;
+        const slots = schedule.slots || [];
+        const isDayOff = schedule.available === 0 && schedule.booked === 0;
+
+        return `
+          <div class="bg-white rounded-2xl border ${day.is_today ? 'border-forest/40 ring-1 ring-forest/15' : 'border-stone-200'} p-4 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-stone-100">
+              <div>
+                <strong class="font-serif text-base font-bold text-charcoal">${escapeHtml(day.day_name)}</strong>
+                ${day.is_today ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800">Today</span>' : ''}
+                <div class="text-[11px] text-stone-500">${escapeHtml(day.formatted)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDayOff ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}">
+                ${schedule.available} Avail
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-semibold text-stone-500 uppercase">Slots</span>
+              <button onclick="toggleDay('${escapeHtml(day.date)}', '${currentSlotMode}', ${isDayOff ? 'true' : 'false'})" class="font-bold underline ${isDayOff ? 'text-emerald-700' : 'text-stone-500 hover:text-red-700'}">
+                ${isDayOff ? 'Mark Day Available' : 'Mark Entire Day Off'}
+              </button>
+            </div>
+
+            <div class="space-y-1.5 max-h-64 overflow-y-auto pr-1 text-xs">
+              ${slots.map(s => {
+                if (s.is_booked) {
+                  return `
+                    <div class="p-2 rounded-xl bg-red-50 border border-red-200 space-y-1">
+                      <div class="flex items-center justify-between">
+                        <span class="font-semibold text-red-950">${escapeHtml(s.time_slot)}</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded font-bold bg-red-200 text-red-900">Booked</span>
+                      </div>
+                      <div class="text-[10px] text-stone-600 truncate">${escapeHtml(s.patient_name || 'Patient')} (${escapeHtml(s.booked_appointment_id || '')})</div>
+                      <button onclick="cancelAndRefundSlot('${escapeHtml(s.booked_appointment_id)}')" class="w-full py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold text-[10px]">Cancel Slot</button>
+                    </div>
+                  `;
+                }
+                const isAvail = !!s.is_available;
+                return `
+                  <div class="p-2 rounded-xl border ${isAvail ? 'bg-emerald-50/40 border-emerald-200' : 'bg-stone-100 border-stone-200 text-stone-400'} flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-medium">${escapeHtml(s.time_slot)}</span>
+                    <button onclick="toggleSlot('${escapeHtml(day.date)}', '${currentSlotMode}', '${escapeHtml(s.time_slot)}', ${isAvail ? 'false' : 'true'})"
+                      class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isAvail ? 'bg-emerald-600 text-white' : 'bg-stone-300 text-stone-700'}">
+                      ${isAvail ? 'Available' : 'Blocked'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function toggleSlot(date, mode, timeSlot, makeAvailable) {
+      const res = await fetch('/api/slots/toggle', {
+        method: 'POST',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ date, mode, time_slot: timeSlot, is_available: makeAvailable })
+      });
+      const data = await res.json();
+      if (data.success) loadWeekSchedule();
+    }
+
+    async function toggleDay(date, mode, makeAvailable) {
+      const res = await fetch('/api/slots/day', {
+        method: 'POST',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ date, mode, is_available: makeAvailable })
+      });
+      const data = await res.json();
+      if (data.success) loadWeekSchedule();
+    }
+
+    // ============================================================
+    // CONTACTS & SETTINGS
+    // ============================================================
+    async function loadContacts() {
+      const res = await fetch('/api/contact', { headers: getAuthHeaders(), credentials: 'same-origin' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.success) return;
+      document.getElementById('badgeContactCount').textContent = (data.contacts || []).length;
+      const tbody = document.getElementById('contactsTableBody');
+      if (!data.contacts.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-stone-400">No inquiries yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.contacts.map(c => {
+        const cleanPhone = (c.phone || '').replace(/\D/g, '');
+        const waLink = `https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}?text=${encodeURIComponent(`Namaste ${c.name}, replying to your inquiry.`)}`;
+        return `
+          <tr class="hover:bg-stone-50/70">
+            <td class="p-3.5 text-[11px] text-stone-500 whitespace-nowrap">${escapeHtml(String(c.created_at || '').slice(0, 19))}</td>
+            <td class="p-3.5 font-semibold text-charcoal">${escapeHtml(c.name)}</td>
+            <td class="p-3.5"><div>${escapeHtml(c.phone)}</div><div class="text-[11px] text-stone-400">${escapeHtml(c.email || '—')}</div></td>
+            <td class="p-3.5 max-w-sm"><strong class="text-forest block">${escapeHtml(c.subject)}</strong><p class="text-stone-600">${escapeHtml(c.message)}</p></td>
+            <td class="p-3.5 text-right"><a href="${waLink}" target="_blank" class="px-3 py-1 rounded-lg bg-[#25D366] text-white font-semibold text-[11px]">WhatsApp</a></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadSettings() {
+      const res = await fetch('/api/doctor-info', { headers: getAuthHeaders(), credentials: 'same-origin' });
+      const data = await res.json();
+      if (!data.success) return;
+      const d = data.doctor;
+      document.getElementById('setDoctorName').value = d.doctor_name || '';
+      document.getElementById('setPhone').value = d.phone || '';
+      document.getElementById('setOnlineFee').value = d.online_fee || 600;
+      document.getElementById('setInClinicFee').value = d.in_clinic_fee || 500;
+      document.getElementById('setAddress').value = d.clinic_address || '';
+      document.getElementById('setPaymentPolicy').value = d.payment_policy || 'online_required_clinic_optional';
+      document.getElementById('setRazorpayKey').value = d.razorpay_key_id || '';
+      const sec = document.getElementById('setRazorpaySecret');
+      sec.value = '';
+      sec.placeholder = d.razorpay_key_secret ? 'Configured (enter new value to replace)' : 'Enter Razorpay Key Secret';
+    }
+
+    async function saveSettings() {
+      const payload = {
+        doctor_name: document.getElementById('setDoctorName').value,
+        phone: document.getElementById('setPhone').value,
+        online_fee: document.getElementById('setOnlineFee').value,
+        in_clinic_fee: document.getElementById('setInClinicFee').value,
+        clinic_address: document.getElementById('setAddress').value,
+        payment_policy: document.getElementById('setPaymentPolicy').value,
+        razorpay_key_id: document.getElementById('setRazorpayKey').value.trim()
+      };
+      const sec = document.getElementById('setRazorpaySecret').value.trim();
+      if (sec && !sec.startsWith('••')) payload.razorpay_key_secret = sec;
+
+      const res = await fetch('/api/doctor-info', {
+        method: 'POST',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Practice settings saved.');
+        loadSystemStatus();
+      } else {
+        showToast(data.error || 'Could not save settings.', true);
+      }
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          current_password: document.getElementById('pwdCurrent').value,
+          new_password: document.getElementById('pwdNew').value,
+          confirm_password: document.getElementById('pwdConfirm').value
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Password updated successfully.');
+        e.target.reset();
+      } else {
+        showToast(data.error || 'Password update failed.', true);
+      }
+    }
+
+    function switchTab(tab) {
+      const tabs = ['overview', 'appointments', 'patients', 'payments', 'slots', 'contacts', 'settings'];
+      const mapEl = {
+        overview: 'tabOverview',
+        appointments: 'tabAppointments',
+        patients: 'tabPatients',
+        payments: 'tabPayments',
+        slots: 'tabSlots',
+        contacts: 'tabContacts',
+        settings: 'tabSettings'
+      };
+      const mapBtn = {
+        overview: 'tabBtnOverview',
+        appointments: 'tabBtnAppointments',
+        patients: 'tabBtnPatients',
+        payments: 'tabBtnPayments',
+        slots: 'tabBtnSlots',
+        contacts: 'tabBtnContacts',
+        settings: 'tabBtnSettings'
+      };
+      tabs.forEach(t => {
+        document.getElementById(mapEl[t]).classList.toggle('hidden', t !== tab);
+        document.getElementById(mapBtn[t]).className = t === tab
+          ? 'py-3.5 px-3 border-b-2 border-forest text-forest font-semibold whitespace-nowrap flex items-center gap-1.5'
+          : 'py-3.5 px-3 border-b-2 border-transparent hover:text-charcoal whitespace-nowrap flex items-center gap-1.5';
+      });
+      if (tab === 'slots') loadWeekSchedule();
+      if (window.lucide) window.lucide.createIcons();
     }
   </script>
 </body>

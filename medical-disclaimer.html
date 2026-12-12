@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Medical Disclaimer & Compliance Notice | Dr. Apkesha Patel (BAMS)</title>
   <meta name="description" content="Important medical disclaimer and compliance information regarding Ayurvedic consultations, emergency care protocols, and treatment scope with Dr. Apkesha Patel.">
-  <link rel="canonical" href="https://vrund17.github.io/Ayurveda_Apeksha/medical-disclaimer.html">
+  <link rel="canonical" href="https://ayurvedaapeksha.vercel.app/medical-disclaimer.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -14,16 +18,15 @@
         extend: {
           colors: {
             forest: { DEFAULT: '#174C3C', dark: '#0f3529', light: '#20624e' },
-            sage: { DEFAULT: '#A8BFA5', light: '#c5d6c2', soft: '#eef3ed' },
+            sage: { DEFAULT: '#A8BFA5', light: '#c5d6c2', soft: '#EEF3ED' },
             ivory: '#FAF8F1',
             beige: { DEFAULT: '#EDE5D5', dark: '#e0d5c1' },
             gold: { DEFAULT: '#B89A5A', light: '#fbf5e6', dark: '#967c42' },
-            charcoal: '#26332D'
+            charcoal: '#23302A'
           },
           fontFamily: {
-            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
-            cinzel: ['Cinzel', 'serif'],
-            sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
             gujarati: ['Noto Sans Gujarati', 'sans-serif'],
             hindi: ['Noto Sans Devanagari', 'sans-serif']
           }
@@ -84,8 +87,8 @@
         <!-- My Requests Counter (50+) -->
         <button onclick="openMyBookingsModal()" class="hover:text-amber-200 flex items-center gap-1 transition-colors text-[11px] whitespace-nowrap font-medium">
           <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300 flex-shrink-0"></i>
-          <span data-i18n="myBookingsLabel">My Requests</span>
-          <span class="font-bold text-amber-300 my-bookings-count">(50+)</span>
+          <span data-i18n="myBookingsLabel">My Bookings</span>
+          <span class="font-bold text-amber-300 my-bookings-count"></span>
         </button>
       </div>
 
@@ -173,7 +176,7 @@
           <i data-lucide="mail" class="w-4 h-4 text-forest"></i> apexapatel316@gmail.com
         </a>
         <button onclick="openMyBookingsModal(); toggleMobileMenu();" class="text-xs text-left text-stone-700 flex items-center gap-1.5 py-1 font-semibold">
-          <i data-lucide="calendar" class="w-3.5 h-3.5 text-forest"></i> My Requests (<span class="my-bookings-count font-bold text-forest">50+</span>)
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-forest"></i> <span data-i18n="myBookingsLabel">My Bookings</span> <span class="my-bookings-count font-bold text-forest"></span>
         </button>
       </div>
     </div>

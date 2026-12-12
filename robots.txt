@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /doctor
+Disallow: /api/
 
-Sitemap: https://vrund17.github.io/Ayurveda_Apeksha/sitemap.xml
+Sitemap: https://ayurvedaapeksha.vercel.app/sitemap.xml

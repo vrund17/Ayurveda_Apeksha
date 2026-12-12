@@ -1,30 +1,28 @@
 """
-🌿 Dr. Apkesha Patel | Ayurvedic Healthcare Brand & Clinical Consultation Backend
-Built with Python Flask & SQLite for reliable, lightning-fast execution.
-Provides RESTful APIs for Appointment Booking, Multi-Mode Payment Gateway,
-Contact Enquiries, Clinical Diagnostics, and Comprehensive Practice Management.
+Dr. Apkesha Patel | Ayurvedic Healthcare Brand & Clinical Consultation Backend
+Built with Python Flask + Dual SQLite/PostgreSQL persistence.
 """
 
 import os
-import sys
 import json
 import time
 import re
-import secrets
 import hmac
 import hashlib
+
 # Python 3.8 OpenSSL compatibility patch for ReportLab
 _orig_hashlib_md5 = hashlib.md5
 def _safe_hashlib_md5(*args, **kwargs):
     kwargs.pop("usedforsecurity", None)
     return _orig_hashlib_md5(*args, **kwargs)
 hashlib.md5 = _safe_hashlib_md5
+
 import smtplib
 from io import BytesIO
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import urllib.parse
-from datetime import datetime, date
+from datetime import datetime
 from flask import Flask, request, jsonify, send_from_directory, make_response, render_template_string
 
 import razorpay
@@ -40,17 +38,19 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__, static_folder=None)
 app.config["JSON_SORT_KEYS"] = False
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or os.urandom(32).hex()
 
 # Ensure database tables exist
-db.init_db()
+try:
+    db.init_db()
+except Exception as _init_err:
+    print(f"[WARN] Database init deferred: {_init_err}")
 
 # ============================================================
 # CYBER SECURITY HARDENING & DEFENSE IN DEPTH
 # ============================================================
-
-# Whitelist of allowed static extensions to prevent source code, database, and credential leaks
 ALLOWED_STATIC_EXTENSIONS = {
-    ".html", ".htm", ".css", ".js", ".json", ".txt",
+    ".html", ".htm", ".css", ".js", ".json", ".txt", ".xml",
     ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico",
     ".woff", ".woff2", ".ttf", ".eot", ".otf", ".pdf"
 }
@@ -58,16 +58,18 @@ ALLOWED_STATIC_EXTENSIONS = {
 BLOCKED_SENSITIVE_PATTERNS = {
     ".py", ".pyc", ".pyd", ".db", ".sqlite", ".sqlite3",
     ".env", ".git", ".github", ".yml", ".yaml", ".ini",
-    ".cfg", ".conf", ".sh", ".bat", ".ps1", ".md", ".log", ".bak"
+    ".cfg", ".conf", ".sh", ".bat", ".ps1", ".md", ".log", ".bak", ".sql"
 }
 
-class SecurityRateLimiter:
-    """In-memory rate limiter to stop brute-force attacks and denial-of-service attempts."""
-    def __init__(self):
-        self.login_attempts = {}    # ip -> list of timestamps
-        self.endpoint_counts = {}   # f"{ip}:{endpoint}" -> list of timestamps
 
-    def check_login_rate(self, ip, max_attempts=5, window_seconds=900):
+class SecurityRateLimiter:
+    """In-memory rate limiter for brute-force & spam protection."""
+
+    def __init__(self):
+        self.login_attempts = {}
+        self.endpoint_counts = {}
+
+    def check_login_rate(self, ip, max_attempts=7, window_seconds=900):
         now = time.time()
         attempts = [t for t in self.login_attempts.get(ip, []) if now - t < window_seconds]
         self.login_attempts[ip] = attempts
@@ -75,9 +77,7 @@ class SecurityRateLimiter:
 
     def record_failed_login(self, ip):
         now = time.time()
-        if ip not in self.login_attempts:
-            self.login_attempts[ip] = []
-        self.login_attempts[ip].append(now)
+        self.login_attempts.setdefault(ip, []).append(now)
 
     def reset_login(self, ip):
         self.login_attempts.pop(ip, None)
@@ -92,10 +92,11 @@ class SecurityRateLimiter:
         self.endpoint_counts[key] = reqs
         return True
 
+
 security_limiter = SecurityRateLimiter()
 
+
 def sanitize_text(val, max_length=1000):
-    """Sanitizes user input to prevent XSS, HTML/script injection, and control character attacks."""
     if val is None:
         return ""
     s = str(val).strip()
@@ -106,40 +107,73 @@ def sanitize_text(val, max_length=1000):
     s = re.sub(r'javascript:', '', s, flags=re.IGNORECASE)
     return s[:max_length]
 
+
+def validate_indian_phone(phone):
+    digits = "".join(c for c in str(phone or "") if c.isdigit())
+    if len(digits) == 12 and digits.startswith("91"):
+        digits = digits[2:]
+    elif len(digits) == 11 and digits.startswith("0"):
+        digits = digits[1:]
+    if len(digits) != 10:
+        return None
+    if digits[0] not in ("6", "7", "8", "9"):
+        return None
+    if len(set(digits)) == 1:
+        return None
+    return digits
+
+
+def validate_email(email):
+    if not email:
+        return True
+    return bool(re.match(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$', str(email).strip()))
+
+
 def get_client_ip():
-    """Extracts client IP safely considering reverse proxies."""
     if request.headers.get("X-Forwarded-For"):
         return request.headers["X-Forwarded-For"].split(",")[0].strip()
     return request.remote_addr or "127.0.0.1"
 
+
 def get_auth_token():
-    """Extracts authentication token from Authorization header, custom headers, query params, or cookies."""
     auth_hdr = request.headers.get("Authorization", "")
     if auth_hdr.startswith("Bearer "):
         return auth_hdr[7:].strip()
     if request.headers.get("X-Doctor-Token"):
         return request.headers.get("X-Doctor-Token").strip()
-    if request.args.get("auth_token"):
-        return request.args.get("auth_token").strip()
     if request.cookies.get("doc_auth_token"):
         return request.cookies.get("doc_auth_token").strip()
     return None
 
+
 def is_doctor_authenticated():
-    """Validates if the current request is from an authenticated doctor with a valid unexpired session."""
     token = get_auth_token()
     if not token:
         return False
     return db.verify_doctor_session(token)
+
+
+def get_public_base_url():
+    env_url = (os.environ.get("PUBLIC_BASE_URL") or "").strip().rstrip("/")
+    if env_url:
+        return env_url
+    return "https://ayurvedaapeksha.vercel.app"
+
 
 # ============================================================
 # CORS & HARDENED SECURITY HEADERS
 # ============================================================
 @app.after_request
 def add_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
+    origin = request.headers.get("Origin", "")
+    if origin:
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Vary"] = "Origin"
+    else:
+        response.headers["Access-Control-Allow-Origin"] = "*"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Doctor-Token, X-Requested-With, Accept, Origin"
+    response.headers["Access-Control-Allow-Credentials"] = "true"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -152,7 +186,7 @@ def add_headers(response):
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data: https:; "
-        "connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://wa.me; "
+        "connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://lumberjack.razorpay.com https://wa.me; "
         "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; "
         "object-src 'none'; "
         "base-uri 'self';"
@@ -161,31 +195,34 @@ def add_headers(response):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
 
-# Handle OPTIONS preflight
+
 @app.route("/api/<path:subpath>", methods=["OPTIONS"])
 def handle_options(subpath):
     return "", 204
 
+
 # ============================================================
-# STATIC FILES & WEB PAGES SERVING (ZERO TRAVERSAL / LEAK)
+# STATIC FILES & WEB PAGES SERVING
 # ============================================================
 @app.route("/")
 def serve_index():
     return send_from_directory(BASE_DIR, "index.html")
+
 
 @app.route("/admin")
 @app.route("/admin/")
 def serve_admin():
     return send_from_directory(BASE_DIR, "admin.html")
 
+
 @app.route("/doctor")
 @app.route("/doctor/")
 def serve_doctor():
-    return send_from_directory(BASE_DIR, "doctor.html")
+    return send_from_directory(BASE_DIR, "admin.html")
+
 
 @app.route("/<path:filename>")
 def serve_static(filename):
-    # Security checks: prevent path traversal and sensitive file exposure
     if ".." in filename or filename.startswith(("/", "\\")):
         return jsonify({"error": "Forbidden: Path traversal blocked"}), 403
 
@@ -193,17 +230,14 @@ def serve_static(filename):
     if not safe_path.startswith(BASE_DIR):
         return jsonify({"error": "Forbidden: Path traversal blocked"}), 403
 
-    # Check for hidden files or sensitive directories (.git, .env, etc.)
     segments = filename.replace("\\", "/").split("/")
     for seg in segments:
         if seg.startswith(".") and seg not in (".", ".."):
             return jsonify({"error": "Forbidden: Sensitive file access blocked"}), 403
 
     _, ext = os.path.splitext(filename.lower())
-
-    # Strictly block database files, python source code, server configs, secret logs
     if ext in BLOCKED_SENSITIVE_PATTERNS:
-        return jsonify({"error": "Forbidden: Direct access to source code or database files is restricted"}), 403
+        return jsonify({"error": "Forbidden: Access restricted"}), 403
 
     if os.path.isfile(safe_path):
         if ext not in ALLOWED_STATIC_EXTENSIONS:
@@ -214,6 +248,83 @@ def serve_static(filename):
     else:
         return jsonify({"error": "Page not found", "path": filename}), 404
 
+
+# ============================================================
+# RAZORPAY CONFIGURATION HELPERS
+# ============================================================
+def get_razorpay_credentials():
+    env_id = (os.environ.get("RAZORPAY_KEY_ID") or "").strip()
+    env_secret = (os.environ.get("RAZORPAY_KEY_SECRET") or "").strip()
+    if env_id and env_secret and env_id not in db.PLACEHOLDER_PAYMENT_VALUES and env_secret not in db.PLACEHOLDER_PAYMENT_VALUES:
+        return env_id, env_secret, "env"
+
+    settings = db.get_settings()
+    db_id = (settings.get("razorpay_key_id") or "").strip()
+    db_secret = (settings.get("razorpay_key_secret") or "").strip()
+    if db_id and db_secret and db_id not in db.PLACEHOLDER_PAYMENT_VALUES and db_secret not in db.PLACEHOLDER_PAYMENT_VALUES:
+        return db_id, db_secret, "settings"
+
+    return "", "", "unconfigured"
+
+
+def get_razorpay_client():
+    key_id, key_secret, source = get_razorpay_credentials()
+    if not key_id or not key_secret:
+        return None, "", ""
+    try:
+        return razorpay.Client(auth=(key_id, key_secret)), key_id, key_secret
+    except Exception:
+        return None, "", ""
+
+
+def is_smtp_configured():
+    return bool(
+        (os.environ.get("SMTP_HOST") or "").strip()
+        and (os.environ.get("SMTP_USER") or "").strip()
+        and (os.environ.get("SMTP_PASSWORD") or "").strip()
+    )
+
+
+# ============================================================
+# API: HEALTH & SYSTEM STATUS
+# ============================================================
+@app.route("/api/health", methods=["GET"])
+def api_health():
+    key_id, key_secret, _ = get_razorpay_credentials()
+    storage = db.get_storage_info()
+    settings = db.get_settings()
+    return jsonify({
+        "status": "ok",
+        "database": storage["backend"],
+        "database_persistent": storage["persistent"],
+        "razorpay_configured": bool(key_id and key_secret),
+        "smtp_configured": is_smtp_configured(),
+        "admin_configured": db.has_doctor_users(),
+        "payment_policy": settings.get("payment_policy", "online_required_clinic_optional")
+    })
+
+
+@app.route("/api/admin/system-status", methods=["GET"])
+def api_admin_system_status():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+    key_id, key_secret, source = get_razorpay_credentials()
+    storage = db.get_storage_info()
+    webhook_secret = (os.environ.get("RAZORPAY_WEBHOOK_SECRET") or "").strip()
+    return jsonify({
+        "success": True,
+        "system": {
+            "database_backend": storage["backend"],
+            "database_persistent": storage["persistent"],
+            "razorpay_configured": bool(key_id and key_secret),
+            "razorpay_mode": ("live" if key_id.startswith("rzp_live_") else ("test" if key_id.startswith("rzp_test_") else "unconfigured")),
+            "razorpay_source": source,
+            "webhook_configured": bool(webhook_secret and not webhook_secret.startswith("whsec_your_")),
+            "smtp_configured": is_smtp_configured()
+        }
+    })
+
+
 # ============================================================
 # API: DOCTOR & CLINIC INFORMATION
 # ============================================================
@@ -223,16 +334,71 @@ def api_doctor_info():
         if not is_doctor_authenticated():
             return jsonify({"success": False, "error": "Doctor authentication required to modify clinical settings"}), 401
         data = request.get_json() or {}
-        db.update_settings(data)
-        return jsonify({"success": True, "settings": db.get_settings()})
+        allowed_keys = {
+            "doctor_name", "phone", "whatsapp", "email",
+            "online_fee", "in_clinic_fee", "clinic_address",
+            "upi_id", "upi_payee_name", "payment_policy",
+            "razorpay_key_id", "razorpay_key_secret"
+        }
+        clean = {}
+        for k, v in data.items():
+            if k not in allowed_keys:
+                continue
+            if k in ("online_fee", "in_clinic_fee"):
+                try:
+                    num = float(v)
+                    if num < 0 or num > 100000:
+                        return jsonify({"success": False, "error": f"Invalid fee value for {k}"}), 400
+                    clean[k] = str(int(num) if num.is_integer() else num)
+                except Exception:
+                    return jsonify({"success": False, "error": f"Invalid numeric fee for {k}"}), 400
+            elif k == "payment_policy":
+                if v in ("required_all", "online_required_clinic_optional", "request_only"):
+                    clean[k] = v
+            elif k in ("razorpay_key_id", "razorpay_key_secret"):
+                val = str(v or "").strip()
+                if val and not val.startswith("••") and val not in db.PLACEHOLDER_PAYMENT_VALUES:
+                    clean[k] = val
+            else:
+                clean[k] = sanitize_text(v, 300)
+
+        if clean:
+            db.update_settings(clean)
+        updated = db.get_settings()
+        if "razorpay_key_secret" in updated:
+            updated["razorpay_key_secret"] = "••••••••••••" if updated["razorpay_key_secret"] else ""
+        return jsonify({"success": True, "settings": updated})
 
     settings = db.get_settings()
-    settings["slots_online"] = db.DEFAULT_SLOTS_ONLINE
-    settings["slots_offline"] = db.DEFAULT_SLOTS_OFFLINE
-    # Never expose Razorpay Key Secret to the frontend
-    if "razorpay_key_secret" in settings:
-        settings["razorpay_key_secret"] = "••••••••••••" if settings["razorpay_key_secret"] else ""
-    return jsonify({"success": True, "doctor": settings})
+    cfg = db.get_schedule_config()
+    key_id, key_secret, _ = get_razorpay_credentials()
+
+    public_doctor = {
+        "doctor_name": settings.get("doctor_name", "Dr. Apkesha Patel"),
+        "degree": settings.get("degree", "BAMS – Bachelor of Ayurvedic Medicine and Surgery"),
+        "title": settings.get("title", "Ayurvedic Physician | AYUSH Medical Officer (Govt. Primary Health Centre, Gujarat)"),
+        "experience": settings.get("experience", "4+ Years of Professional Healthcare Experience"),
+        "phone": settings.get("phone", "+91 83476 75394"),
+        "whatsapp": settings.get("whatsapp", "918347675394"),
+        "email": settings.get("email", "apexapatel316@gmail.com"),
+        "online_fee": settings.get("online_fee", "600"),
+        "in_clinic_fee": settings.get("in_clinic_fee", "500"),
+        "clinic_address": settings.get("clinic_address", "Lunawada, Mahisagar, Gujarat 389230"),
+        "upi_id": settings.get("upi_id", "apexapatel316@okaxis"),
+        "upi_payee_name": settings.get("upi_payee_name", "Dr Apkesha Patel Ayurveda"),
+        "payment_policy": settings.get("payment_policy", "online_required_clinic_optional"),
+        "razorpay_configured": bool(key_id and key_secret),
+        "slots_online": cfg["online_slots"],
+        "slots_offline": cfg["offline_slots"],
+        "booking_window_days": cfg["booking_window_days"]
+    }
+
+    if is_doctor_authenticated():
+        public_doctor["razorpay_key_id"] = key_id if key_id else settings.get("razorpay_key_id", "")
+        public_doctor["razorpay_key_secret"] = "••••••••••••" if key_secret else ""
+
+    return jsonify({"success": True, "doctor": public_doctor})
+
 
 # ============================================================
 # API: DOCTOR AUTHENTICATION & BRUTE-FORCE LOCKOUT
@@ -246,16 +412,19 @@ def api_auth_login():
             "error": "Too many failed login attempts. Please try again after 15 minutes."
         }), 429
 
+    if not db.has_doctor_users():
+        return jsonify({
+            "success": False,
+            "error": "Doctor admin account is not configured. Set DOCTOR_ADMIN_USERNAME and DOCTOR_ADMIN_PASSWORD environment variables on the server."
+        }), 503
+
     data = request.get_json() or {}
     username = sanitize_text(data.get("username") or "", 50)
     password = (data.get("password") or "").strip()
 
     if not username or not password:
         security_limiter.record_failed_login(ip)
-        return jsonify({
-            "success": False,
-            "error": "Invalid username or password."
-        }), 401
+        return jsonify({"success": False, "error": "Invalid username or password."}), 401
 
     if db.verify_doctor_password(username, password):
         security_limiter.reset_login(ip)
@@ -263,14 +432,9 @@ def api_auth_login():
         resp = make_response(jsonify({
             "success": True,
             "token": token,
-            "user": {
-                "username": username,
-                "role": "doctor",
-                "name": "Dr. Apkesha Patel"
-            },
+            "user": {"username": username, "role": "doctor", "name": "Dr. Apkesha Patel"},
             "message": "Authenticated successfully"
         }))
-        # Set HttpOnly secure cookie for session persistence
         is_secure = request.scheme == "https" or request.headers.get("X-Forwarded-Proto") == "https"
         resp.set_cookie(
             "doc_auth_token",
@@ -284,31 +448,31 @@ def api_auth_login():
         return resp
     else:
         security_limiter.record_failed_login(ip)
-        return jsonify({
-            "success": False,
-            "error": "Invalid username or password."
-        }), 401
+        return jsonify({"success": False, "error": "Invalid username or password."}), 401
+
 
 @app.route("/api/auth/logout", methods=["POST"])
 def api_auth_logout():
-    """Securely revokes the doctor session and clears the auth cookie."""
     token = get_auth_token()
     if token:
         db.revoke_doctor_session(token)
     resp = make_response(jsonify({"success": True, "message": "Logged out successfully"}))
-    resp.set_cookie("doc_auth_token", "", httponly=True, secure=True, samesite="Lax", max_age=0, path="/")
+    is_secure = request.scheme == "https" or request.headers.get("X-Forwarded-Proto") == "https"
+    resp.set_cookie("doc_auth_token", "", httponly=True, secure=is_secure, samesite="Lax", max_age=0, path="/")
     return resp
+
 
 @app.route("/api/auth/check", methods=["GET"])
 def api_auth_check():
-    """Checks whether the current session is still valid (server-side verification)."""
-    if is_doctor_authenticated():
-        return jsonify({"success": True, "authenticated": True})
+    token = get_auth_token()
+    username = db.get_session_username(token) if token else None
+    if username:
+        return jsonify({"success": True, "authenticated": True, "username": username})
     return jsonify({"success": False, "authenticated": False}), 401
+
 
 @app.route("/api/auth/change-password", methods=["POST"])
 def api_auth_change_password():
-    """Allows authenticated doctor to change their password securely."""
     if not is_doctor_authenticated():
         return jsonify({"success": False, "error": "Authentication required"}), 401
 
@@ -319,62 +483,92 @@ def api_auth_change_password():
 
     if not current_password or not new_password:
         return jsonify({"success": False, "error": "Current password and new password are required"}), 400
-
     if new_password != confirm_password:
         return jsonify({"success": False, "error": "New password and confirmation do not match"}), 400
-
     if len(new_password) < 8:
         return jsonify({"success": False, "error": "New password must be at least 8 characters long"}), 400
 
-    # Verify current password via the token's associated username
     token = get_auth_token()
-    conn = db.get_db()
-    cursor = conn.cursor()
-    cursor.execute("SELECT username FROM doctor_sessions WHERE token = ?", (token,))
-    session_row = cursor.fetchone()
-    conn.close()
-
-    if not session_row:
+    username = db.get_session_username(token)
+    if not username:
         return jsonify({"success": False, "error": "Invalid session"}), 401
 
-    username = session_row["username"]
     if not db.verify_doctor_password(username, current_password):
         return jsonify({"success": False, "error": "Current password is incorrect"}), 401
 
     if db.set_doctor_password(username, new_password):
-        return jsonify({"success": True, "message": "Password changed successfully. Please log in again."})
-    else:
-        return jsonify({"success": False, "error": "Failed to update password"}), 500
+        return jsonify({"success": True, "message": "Password changed successfully."})
+    return jsonify({"success": False, "error": "Failed to update password"}), 500
+
 
 # ============================================================
-# API: 7-DAY SCHEDULE & DOCTOR SLOTS MANAGEMENT
+# API: SCHEDULE CONFIGURATION & SLOTS MANAGEMENT
 # ============================================================
+@app.route("/api/schedule/config", methods=["GET", "POST"])
+def api_schedule_config():
+    if request.method == "POST":
+        if not is_doctor_authenticated():
+            return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+        data = request.get_json() or {}
+        updated = db.update_schedule_config(data)
+        return jsonify({"success": True, "config": updated, "blocked_dates": db.get_blocked_dates()})
+
+    return jsonify({
+        "success": True,
+        "config": db.get_schedule_config(),
+        "blocked_dates": db.get_blocked_dates()
+    })
+
+
+@app.route("/api/schedule/block-date", methods=["POST", "DELETE"])
+def api_schedule_block_date():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+    data = request.get_json() or {}
+    blocked_date = sanitize_text(data.get("date") or data.get("blocked_date") or "", 20)
+    mode = sanitize_text(data.get("mode") or "all", 20)
+    reason = sanitize_text(data.get("reason") or "Doctor unavailable", 200)
+
+    if not blocked_date or not re.match(r'^\d{4}-\d{2}-\d{2}$', blocked_date):
+        return jsonify({"success": False, "error": "Valid YYYY-MM-DD date is required"}), 400
+
+    if request.method == "DELETE":
+        db.remove_blocked_date(blocked_date, data.get("mode"))
+        return jsonify({"success": True, "blocked_dates": db.get_blocked_dates()})
+
+    db.add_blocked_date(blocked_date, mode, reason)
+    return jsonify({"success": True, "blocked_dates": db.get_blocked_dates()})
+
+
 @app.route("/api/slots", methods=["GET"])
 def api_get_slots():
-    slot_date = request.args.get("date") or datetime.now().strftime("%Y-%m-%d")
+    slot_date = request.args.get("date") or db.today_ist_str()
     mode = request.args.get("mode") or "online"
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', slot_date):
+        return jsonify({"success": False, "error": "Invalid date format"}), 400
     slots = db.get_slots_for_date(slot_date, mode)
+    blocked_reason = db.is_date_blocked(slot_date, mode)
     return jsonify({
         "success": True,
         "date": slot_date,
         "mode": db.normalize_slot_mode(mode),
+        "is_blocked": blocked_reason is not None,
+        "blocked_reason": blocked_reason,
         "slots": slots
     })
+
 
 @app.route("/api/slots/week", methods=["GET"])
 def api_get_week_slots():
     start_date = request.args.get("start")
     week = db.get_week_schedule(start_date)
-    return jsonify({
-        "success": True,
-        "week": week
-    })
+    return jsonify({"success": True, "week": week})
+
 
 @app.route("/api/slots/toggle", methods=["POST"])
 def api_toggle_slot():
     if not is_doctor_authenticated():
-        return jsonify({"success": False, "error": "Doctor authentication required to modify slot availability"}), 401
-
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
     data = request.get_json() or {}
     slot_date = data.get("date") or data.get("slot_date")
     mode = data.get("mode") or "online"
@@ -391,11 +585,11 @@ def api_toggle_slot():
         "slots": db.get_slots_for_date(slot_date, mode)
     })
 
+
 @app.route("/api/slots/day", methods=["POST"])
 def api_toggle_day():
     if not is_doctor_authenticated():
-        return jsonify({"success": False, "error": "Doctor authentication required to modify day availability"}), 401
-
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
     data = request.get_json() or {}
     slot_date = data.get("date") or data.get("slot_date")
     mode = data.get("mode") or "online"
@@ -411,111 +605,151 @@ def api_toggle_day():
         "slots": db.get_slots_for_date(slot_date, mode)
     })
 
+
 # ============================================================
-# API: APPOINTMENTS (DATA PRIVACY & ZERO LEAK ENFORCED)
+# API: APPOINTMENTS
 # ============================================================
 @app.route("/api/appointments", methods=["GET", "POST"])
 def api_appointments():
     ip = get_client_ip()
 
     if request.method == "POST":
-        if not security_limiter.check_rate(ip, "post_appointment", max_requests=10, window_seconds=60):
+        if not security_limiter.check_rate(ip, "post_appointment", max_requests=15, window_seconds=60):
             return jsonify({"success": False, "error": "Too many booking requests. Please wait a moment."}), 429
 
         data = request.get_json() or {}
 
         patient_name = sanitize_text(data.get("patient_name") or data.get("name"), 100)
-        phone = sanitize_text(data.get("phone") or data.get("patient_phone"), 30)
+        raw_phone = sanitize_text(data.get("phone") or data.get("patient_phone"), 30)
         consultation_mode = sanitize_text(data.get("consultation_mode") or data.get("mode") or "Online Video Call", 60)
         appointment_date = sanitize_text(data.get("appointment_date") or data.get("date"), 20)
         time_slot = sanitize_text(data.get("time_slot") or data.get("time"), 60)
         health_concern = sanitize_text(data.get("health_concern") or data.get("concern") or "general", 100)
         email = sanitize_text(data.get("email") or "", 100)
         language = sanitize_text(data.get("language") or "English", 30)
-
-        # Brief Reason for Consultation is strictly MANDATORY (Multilingual EN, GU, HI supported)
         raw_reason = data.get("reason_for_consultation") or data.get("notes") or ""
         reason = sanitize_text(raw_reason, 1000).strip()
-        if not reason:
-            return jsonify({
-                "success": False,
-                "error": "Brief Reason for Consultation is mandatory. Please describe your symptoms or health concern (મહેરબાની કરીને તમારા લક્ષણો જણાવો / कृपया अपने लक्षण बताएं)."
-            }), 400
 
-        if len(reason) < 10:
-            return jsonify({
-                "success": False,
-                "error": "Brief Reason for Consultation must be at least 10 characters long (ઓછામાં ઓછા 10 અક્ષરો / कम से कम 10 अक्षर)."
-            }), 400
+        if not patient_name or len(patient_name) < 2:
+            return jsonify({"success": False, "error": "Please enter the patient's full name (at least 2 characters)."}), 400
 
-        if not patient_name:
-            return jsonify({"success": False, "error": "Patient name is required"}), 400
+        valid_phone = validate_indian_phone(raw_phone)
+        if not valid_phone:
+            return jsonify({"success": False, "error": "Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8, or 9)."}), 400
 
-        clean_phone = "".join([c for c in str(phone) if c.isdigit()])
-        if len(clean_phone) < 10:
-            return jsonify({"success": False, "error": "A valid 10-digit mobile number is required"}), 400
+        if email and not validate_email(email):
+            return jsonify({"success": False, "error": "Please enter a valid email address or leave it blank."}), 400
 
-        if not appointment_date:
-            return jsonify({"success": False, "error": "Appointment date is required"}), 400
+        if not appointment_date or not re.match(r'^\d{4}-\d{2}-\d{2}$', appointment_date):
+            return jsonify({"success": False, "error": "Please select a valid consultation date."}), 400
+
+        today_str = db.today_ist_str()
+        if appointment_date < today_str:
+            return jsonify({"success": False, "error": "Past dates cannot be booked. Please choose today or a future date."}), 400
 
         if not time_slot:
-            return jsonify({"success": False, "error": "Time slot is required"}), 400
+            return jsonify({"success": False, "error": "Please select an available time slot."}), 400
 
-        # Determine fee based on consultation mode: Online ₹600, Clinic ₹500
         settings = db.get_settings()
         is_online = "online" in str(consultation_mode).lower()
-        fee = 600.0 if is_online else 500.0
+        try:
+            online_fee = float(settings.get("online_fee", 600))
+        except Exception:
+            online_fee = 600.0
+        try:
+            clinic_fee = float(settings.get("in_clinic_fee", 500))
+        except Exception:
+            clinic_fee = 500.0
+        fee = online_fee if is_online else clinic_fee
 
-        app_id = data.get("id")
+        payment_policy = settings.get("payment_policy", "online_required_clinic_optional")
+        key_id, key_secret, _ = get_razorpay_credentials()
+        razorpay_configured = bool(key_id and key_secret)
+
+        app_id = sanitize_text(data.get("id") or "", 30)
         if not app_id:
             app_id = f"AP-{int(time.time() * 1000) % 1000000:06d}"
 
-        # Temporary slot reservation to prevent race conditions and double bookings
-        reserve_res = db.reserve_slot(appointment_date, "Online Video Call" if is_online else "In-Person (Lunawada)", time_slot, app_id)
+        canonical_mode = "Online Video Call" if is_online else "In-Person (Lunawada)"
+        reserve_res = db.reserve_slot(appointment_date, canonical_mode, time_slot, app_id)
         if not reserve_res.get("success"):
             return jsonify({
                 "success": False,
-                "error": reserve_res.get("error", "The selected time slot is already taken or being processed by another patient. Please choose another time.")
+                "error": reserve_res.get("error", "The selected time slot is already taken or unavailable. Please choose another time.")
             }), 409
+
+        formatted_phone = raw_phone if raw_phone.startswith("+") else f"+91 {valid_phone}"
+
+        if payment_policy == "request_only":
+            initial_status = "AWAITING_DOCTOR_APPROVAL"
+            initial_pay_status = "Not Required"
+        else:
+            initial_status = "Pending Payment"
+            initial_pay_status = "Created"
 
         appointment_data = {
             "id": app_id,
             "patient_name": patient_name,
-            "phone": phone,
+            "phone": formatted_phone,
             "email": email,
             "language": language,
-            "consultation_mode": "Online Video Call" if is_online else "In-Person (Lunawada)",
+            "consultation_mode": canonical_mode,
             "appointment_date": appointment_date,
             "time_slot": time_slot,
             "health_concern": health_concern,
             "notes": reason,
             "reason_for_consultation": reason,
             "fee": fee,
-            "status": "Pending Payment",
-            "payment_status": "Created",
+            "status": initial_status,
+            "payment_status": initial_pay_status,
             "assessment_data": data.get("assessment_data")
         }
 
         created = db.create_appointment(appointment_data)
 
+        if payment_policy == "request_only":
+            db.confirm_slot_booking(appointment_date, canonical_mode, time_slot, app_id)
+            send_confirmation_emails(created, "REQUEST_ONLY")
+
+        payment_required = (
+            payment_policy == "required_all"
+            or (payment_policy == "online_required_clinic_optional" and is_online)
+        )
+        allow_pay_at_clinic = (not is_online) and (payment_policy in ("online_required_clinic_optional", "request_only"))
+
         return jsonify({
             "success": True,
-            "message": "Appointment initiated! Please complete payment to confirm your booking.",
+            "message": (
+                "Appointment request submitted! Awaiting doctor confirmation."
+                if payment_policy == "request_only"
+                else "Slot reserved! Please complete payment to confirm your consultation."
+            ),
             "appointment": created,
-            "reservation": reserve_res
+            "reservation": reserve_res,
+            "payment_policy": payment_policy,
+            "payment_required": payment_required,
+            "allow_pay_at_clinic": allow_pay_at_clinic,
+            "razorpay_configured": razorpay_configured
         }), 201
 
-    # GET: Query appointments (ZERO PATIENT DATA LEAK ENFORCEMENT)
-    # 1. Authenticated Doctor Access:
+    # GET: Doctor full list OR patient self-verified single record
     if is_doctor_authenticated():
         phone = request.args.get("phone")
         date_filter = request.args.get("date")
         status = request.args.get("status")
-        limit = int(request.args.get("limit", 100))
-        results = db.get_appointments(phone=phone, date_filter=date_filter, status=status, limit=limit)
+        mode_filter = request.args.get("mode")
+        search = request.args.get("search")
+        limit = int(request.args.get("limit", 300))
+        results = db.get_appointments(
+            phone=phone,
+            date_filter=date_filter,
+            status=status,
+            mode_filter=mode_filter,
+            search=search,
+            limit=limit
+        )
         return jsonify({"success": True, "count": len(results), "appointments": results})
 
-    # 2. Patient Verified Self-Lookup (Requires BOTH their own appointment ID and verified phone):
     app_id = request.args.get("id") or request.args.get("app_id")
     phone = request.args.get("phone")
     if app_id and phone:
@@ -524,18 +758,17 @@ def api_appointments():
             return jsonify({"success": True, "count": 1, "appointments": [patient_app]})
         return jsonify({"success": False, "error": "Appointment not found or mobile number verification failed."}), 403
 
-    # 3. Unauthenticated access blocked completely:
     return jsonify({
         "success": False,
         "error": "Unauthorized. Doctor authentication required to access patient consultation records."
     }), 401
+
 
 @app.route("/api/appointments/<app_id>", methods=["GET", "PATCH", "DELETE"])
 def api_appointment_detail(app_id):
     clean_id = str(app_id).strip()
 
     if request.method == "GET":
-        # Authenticated Doctor:
         if is_doctor_authenticated():
             appointment = db.get_appointment(clean_id)
             if not appointment:
@@ -543,7 +776,6 @@ def api_appointment_detail(app_id):
             payments = db.get_payments_for_appointment(clean_id)
             return jsonify({"success": True, "appointment": appointment, "payments": payments})
 
-        # Patient Self-Verification:
         phone = request.args.get("phone")
         if phone:
             appointment = db.get_patient_appointment(clean_id, phone)
@@ -552,10 +784,8 @@ def api_appointment_detail(app_id):
                 return jsonify({"success": True, "appointment": appointment, "payments": payments})
             return jsonify({"success": False, "error": "Mobile number verification failed"}), 403
 
-        # If neither doctor nor verified phone:
         return jsonify({"success": False, "error": "Doctor authentication or mobile verification required"}), 401
 
-    # Modification strictly requires doctor session
     if not is_doctor_authenticated():
         return jsonify({"success": False, "error": "Doctor authentication required"}), 401
 
@@ -563,14 +793,15 @@ def api_appointment_detail(app_id):
         updates = request.get_json() or {}
         clean_updates = {}
         for k, v in updates.items():
-            if isinstance(v, str):
-                clean_updates[k] = sanitize_text(v, 1000)
-            else:
-                clean_updates[k] = v
+            clean_updates[k] = sanitize_text(v, 1000) if isinstance(v, str) else v
         updated = db.update_appointment(clean_id, clean_updates)
+        if not updated:
+            return jsonify({"success": False, "error": "Appointment not found"}), 404
         return jsonify({"success": True, "appointment": updated})
 
     elif request.method == "DELETE":
+        db.free_slot(clean_id)
+        db.release_slot_reservation(clean_id)
         conn = db.get_db()
         cursor = conn.cursor()
         cursor.execute("DELETE FROM appointments WHERE id = ?", (clean_id,))
@@ -578,29 +809,38 @@ def api_appointment_detail(app_id):
         conn.close()
         return jsonify({"success": True, "message": "Appointment deleted successfully"})
 
+
+@app.route("/api/appointments/<app_id>/reschedule", methods=["POST"])
+def api_appointment_reschedule(app_id):
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+    data = request.get_json() or {}
+    new_date = sanitize_text(data.get("appointment_date") or data.get("date") or "", 20)
+    new_slot = sanitize_text(data.get("time_slot") or data.get("slot") or "", 60)
+
+    if not new_date or not re.match(r'^\d{4}-\d{2}-\d{2}$', new_date):
+        return jsonify({"success": False, "error": "Valid appointment_date (YYYY-MM-DD) is required"}), 400
+    if not new_slot:
+        return jsonify({"success": False, "error": "time_slot is required"}), 400
+
+    res = db.reschedule_appointment(app_id, new_date, new_slot)
+    if not res.get("success"):
+        return jsonify(res), 409
+    return jsonify(res)
+
+
 # ============================================================
-# API: DOCTOR DECISION & WHATSAPP AVAILABILITY CONFIRMATION
+# API: DOCTOR DECISION & REFUND
 # ============================================================
 @app.route("/api/doctor/decision", methods=["GET", "POST"])
 def api_doctor_decision():
-    """
-    Called when Dr. Apkesha Patel clicks 'Confirm (Available)' or 'Decline & Refund (Unavailable)'
-    from WhatsApp or the Admin portal. Requires doctor authentication for POST/JSON requests.
-    """
-    # Require authentication for programmatic (fetch/API) access
-    wants_json = (
-        request.is_json
-        or "application/json" in request.headers.get("Accept", "")
-        or request.args.get("format") == "json"
-        or "text/html" not in request.headers.get("Accept", "")
-    )
-    if wants_json and not is_doctor_authenticated():
+    if not is_doctor_authenticated():
         return jsonify({"success": False, "error": "Doctor authentication required"}), 401
 
     body_json = request.get_json(silent=True) or {}
     app_id = request.args.get("id") or request.form.get("id") or body_json.get("id")
     action = request.args.get("action") or request.form.get("action") or body_json.get("action", "confirm")
-    reason = request.args.get("reason") or request.form.get("reason") or body_json.get("reason", "")
+    reason = sanitize_text(request.args.get("reason") or request.form.get("reason") or body_json.get("reason", ""), 500)
 
     if not app_id:
         return jsonify({"success": False, "error": "Appointment ID is required"}), 400
@@ -609,108 +849,45 @@ def api_doctor_decision():
     if not decision_res.get("success"):
         return jsonify(decision_res), 400
 
-    app = decision_res["appointment"]
+    app_row = decision_res["appointment"]
     settings = db.get_settings()
     is_confirmed = decision_res["action"] == "confirmed"
 
-    # Pre-fill response message to patient via WhatsApp
-    clean_patient_phone = "".join([c for c in app["phone"] if c.isdigit()])
+    clean_patient_phone = "".join(c for c in app_row["phone"] if c.isdigit())
     if not clean_patient_phone.startswith("91") and len(clean_patient_phone) == 10:
         clean_patient_phone = "91" + clean_patient_phone
 
+    base_url = get_public_base_url()
     if is_confirmed:
         patient_msg = (
-            f"🌿 *APPOINTMENT CONFIRMED - DR. APKESHA PATEL*\n\n"
-            f"Namaste {app['patient_name']},\n"
-            f"Dr. Apkesha Patel has checked her clinical schedule and *CONFIRMED* your appointment request.\n\n"
-            f"• Reference ID: {app['id']}\n"
-            f"• Consultation Type: {app['consultation_mode']}\n"
-            f"• Confirmed Date: {app['appointment_date']}\n"
-            f"• Confirmed Time: {app['time_slot']}\n"
-            f"• Doctor: Dr. Apkesha Patel (BAMS, AYUSH Medical Officer)\n\n"
-            + ("👉 For Online OPD: Google Meet / Video call link will be dispatched to this WhatsApp 15 minutes before your slot.\n" if "Online" in app["consultation_mode"] else f"👉 For Clinic Visit: Please arrive at our Lunawada clinic ({settings.get('clinic_address', 'Lunawada, Mahisagar, Gujarat')}) 10 mins prior.\n")
-            + f"\nLooking forward to your consultation. Dhanyavaad."
+            f"Namaste {app_row['patient_name']},\n"
+            f"Dr. Apkesha Patel has confirmed your appointment.\n"
+            f"Ref ID: {app_row['id']}\n"
+            f"Type: {app_row['consultation_mode']}\n"
+            f"Date: {app_row['appointment_date']}\n"
+            f"Time: {app_row['time_slot']}\n"
+            + ("Video consultation link will be shared 15 minutes prior to your slot." if "Online" in app_row["consultation_mode"]
+               else f"Clinic: {settings.get('clinic_address', 'Lunawada, Mahisagar, Gujarat 389230')}. Please arrive 10 mins prior.")
         )
     else:
-        refund_id = app.get("refund_id") or "REF-AUTOMATED"
+        refund_id = app_row.get("refund_id") or ""
         patient_msg = (
-            f"🌿 *APPOINTMENT UPDATE - DR. APKESHA PATEL*\n\n"
-            f"Namaste {app['patient_name']},\n"
-            f"Regarding your consultation request (Ref: {app['id']}) for {app['appointment_date']} ({app['time_slot']}):\n\n"
-            f"Dr. Apkesha Patel is unfortunately *unavailable* during this particular time slot due to clinical commitments.\n\n"
-            f"• Status: Cancelled\n"
-            f"• 100% Refund Status: Processed\n"
-            f"• Refund Ref ID: {refund_id}\n"
-            f"• Refund Amount: ₹{app['fee']:.2f} (Initiated to original payment source)\n\n"
-            f"You are warmly invited to book an alternate date or time slot on our website: http://localhost:8000/book-appointment.html\n\n"
-            f"We sincerely apologize for any inconvenience caused."
+            f"Namaste {app_row['patient_name']},\n"
+            f"Regarding your appointment {app_row['id']} on {app_row['appointment_date']} ({app_row['time_slot']}): "
+            f"Dr. Apkesha Patel is unavailable at this slot.\n"
+            + (f"Refund Ref: {refund_id} (₹{float(app_row['fee']):.2f} initiated).\n" if refund_id else "")
+            + f"You may select an alternate slot here: {base_url}/book-appointment.html"
         )
 
     patient_wa_url = f"https://wa.me/{clean_patient_phone}?text={urllib.parse.quote(patient_msg)}"
+    return jsonify({
+        **decision_res,
+        "patient_whatsapp_url": patient_wa_url,
+        "patient_whatsapp_msg": patient_msg,
+        "whatsapp_url": patient_wa_url,
+        "whatsapp_msg": patient_msg
+    })
 
-    # If JSON requested (e.g. from frontend fetch, admin portal, or API tests)
-    wants_json = (
-        request.is_json
-        or "application/json" in request.headers.get("Accept", "")
-        or request.args.get("format") == "json"
-        or "text/html" not in request.headers.get("Accept", "")
-    )
-    if wants_json:
-        return jsonify({
-            **decision_res,
-            "patient_whatsapp_url": patient_wa_url,
-            "patient_whatsapp_msg": patient_msg,
-            "whatsapp_url": patient_wa_url,
-            "whatsapp_msg": patient_msg
-        })
-
-    # Render beautiful Doctor Action Confirmation Page
-    decision_html = f"""
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Doctor Availability Decision | Dr. Apkesha Patel</title>
-      <script src="https://cdn.tailwindcss.com"></script>
-    </head>
-    <body class="bg-stone-50 text-stone-900 font-sans p-4 sm:p-8 flex items-center justify-center min-h-screen">
-      <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-stone-200 text-center space-y-5">
-        <div class="w-16 h-16 mx-auto rounded-full {'bg-emerald-100 text-emerald-700' if is_confirmed else 'bg-red-100 text-red-700'} flex items-center justify-center text-3xl">
-          {'✓' if is_confirmed else '✕'}
-        </div>
-        
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider {'text-emerald-700' if is_confirmed else 'text-red-700'}">
-            {'Appointment Confirmed (Available)' if is_confirmed else 'Appointment Cancelled & 100% Refunded'}
-          </span>
-          <h2 class="text-2xl font-bold mt-1 text-stone-900">Dr. Apkesha Patel Practice Desk</h2>
-          <p class="text-xs text-stone-500 mt-1">Availability decision updated in practice database</p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-stone-50 text-left text-xs space-y-2 border border-stone-200">
-          <div class="flex justify-between"><span class="text-stone-500">Ref ID:</span><strong class="font-mono">{app['id']}</strong></div>
-          <div class="flex justify-between"><span class="text-stone-500">Patient:</span><strong>{app['patient_name']}</strong></div>
-          <div class="flex justify-between"><span class="text-stone-500">Mobile:</span><span>{app['phone']}</span></div>
-          <div class="flex justify-between"><span class="text-stone-500">Slot:</span><span>{app['appointment_date']} ({app['time_slot']})</span></div>
-          <div class="flex justify-between"><span class="text-stone-500">Consultation Fee:</span><strong>₹{app['fee']}</strong></div>
-          {f'<div class="flex justify-between text-red-700"><span>Refund Ref:</span><strong class="font-mono">{app.get("refund_id", "")}</strong></div>' if not is_confirmed else ''}
-        </div>
-
-        <div class="space-y-2.5 pt-2">
-          <a href="{patient_wa_url}" target="_blank" class="w-full py-3.5 px-4 rounded-xl {'bg-[#25D366] hover:bg-[#20ba59]' if is_confirmed else 'bg-amber-600 hover:bg-amber-700'} text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md">
-            <span>💬 Send Update to Patient on WhatsApp</span>
-          </a>
-
-          <a href="/admin" class="w-full py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs block">
-            Open Clinic Practice Portal
-          </a>
-        </div>
-      </div>
-    </body>
-    </html>
-    """
-    return decision_html
 
 @app.route("/api/doctor/refund", methods=["POST"])
 def api_doctor_refund():
@@ -728,50 +905,60 @@ def api_doctor_refund():
     if not appointment:
         return jsonify({"success": False, "error": "Appointment not found"}), 404
 
-    # Trigger real Razorpay refund if razorpay_payment_id is present
     razorpay_pay_id = appointment.get("razorpay_payment_id") or appointment.get("transaction_id")
     if razorpay_pay_id and str(razorpay_pay_id).startswith("pay_"):
-        key_id = os.environ.get("RAZORPAY_KEY_ID") or db.get_settings().get("razorpay_key_id")
-        key_secret = os.environ.get("RAZORPAY_KEY_SECRET") or db.get_settings().get("razorpay_key_secret")
-        if key_id and key_secret:
+        client, _, _ = get_razorpay_client()
+        if client:
             try:
-                rzp = razorpay.Client(auth=(key_id, key_secret))
-                amount_paise = int(float(appointment.get("fee", 500.0)) * 100)
-                rzp.payment.refund(razorpay_pay_id, {
+                amount_paise = int(round(float(appointment.get("fee", 500.0)) * 100))
+                client.payment.refund(razorpay_pay_id, {
                     "amount": amount_paise,
                     "speed": "normal",
                     "notes": {"reason": reason, "appointment_id": app_id}
                 })
-            except Exception:
-                pass
+            except Exception as exc:
+                return jsonify({"success": False, "error": f"Razorpay refund failed: {exc}"}), 502
 
     refund_res = db.process_refund(app_id, reason)
     return jsonify({"success": True, "refund": refund_res})
 
-# ============================================================
-# API: PAYMENT GATEWAY (RAZORPAY & MULTI-CHANNEL INTEGRATION)
-# ============================================================
 
-def get_razorpay_client():
-    key_id = os.environ.get("RAZORPAY_KEY_ID") or ""
-    key_secret = os.environ.get("RAZORPAY_KEY_SECRET") or ""
-    if not key_id or not key_secret:
-        # Fallback to database settings (never return hardcoded test keys)
-        settings = db.get_settings()
-        key_id = settings.get("razorpay_key_id", "")
-        key_secret = settings.get("razorpay_key_secret", "")
-    if not key_id or not key_secret:
-        return None, "", ""
-    try:
-        return razorpay.Client(auth=(key_id, key_secret)), key_id, key_secret
-    except Exception:
-        return None, key_id, key_secret
+# ============================================================
+# API: ADMIN PATIENTS, PAYMENTS & STATS
+# ============================================================
+@app.route("/api/admin/stats", methods=["GET"])
+def api_admin_stats():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+    return jsonify({"success": True, "stats": db.get_stats()})
 
+
+@app.route("/api/admin/patients", methods=["GET"])
+def api_admin_patients():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+    search = request.args.get("search")
+    patients = db.get_patients_summary(search=search)
+    return jsonify({"success": True, "count": len(patients), "patients": patients})
+
+
+@app.route("/api/admin/payments", methods=["GET"])
+def api_admin_payments():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+    status_filter = request.args.get("status")
+    payments = db.get_all_payments(status_filter=status_filter)
+    return jsonify({"success": True, "count": len(payments), "payments": payments})
+
+
+# ============================================================
+# API: PAYMENT GATEWAY (RAZORPAY SECURE INTEGRATION)
+# ============================================================
 @app.route("/api/payments/razorpay/create-order", methods=["POST"])
 def api_razorpay_create_order():
     """
-    Creates an authentic Razorpay order for online Debit/Credit cards, UPI, NetBanking and Wallets.
-    Directs settlement to Dr. Apkesha Patel's merchant account.
+    Creates an authentic Razorpay order using server-side Razorpay Secret Key.
+    NEVER fabricates fake order IDs or keys if credentials are missing.
     """
     data = request.get_json() or {}
     app_id = data.get("appointment_id")
@@ -782,32 +969,47 @@ def api_razorpay_create_order():
     if not appointment:
         return jsonify({"success": False, "error": "Appointment not found"}), 404
 
-    fee = float(appointment["fee"])
-    amount_paise = int(fee * 100)  # Amount in paise
+    if db.is_payment_already_recorded(appointment["id"]):
+        return jsonify({
+            "success": False,
+            "already_paid": True,
+            "error": "Payment has already been completed and verified for this appointment."
+        }), 409
 
     client, key_id, key_secret = get_razorpay_client()
-    receipt = f"RCP-{appointment['id'].replace('AP-', '')}"
-    order_id = None
+    if not client or not key_id or not key_secret:
+        return jsonify({
+            "success": False,
+            "configured": False,
+            "missing_env": ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"],
+            "error": "Online payment gateway is not configured yet. Please set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET environment variables on the server."
+        }), 503
 
-    if client and key_id and key_secret:
-        try:
-            rzp_order = client.order.create(data={
-                "amount": amount_paise,
-                "currency": "INR",
-                "receipt": receipt,
-                "notes": {
-                    "appointment_id": appointment["id"],
-                    "patient_name": appointment["patient_name"],
-                    "consultation_mode": appointment["consultation_mode"]
-                }
-            })
-            order_id = rzp_order.get("id")
-        except Exception:
-            order_id = f"order_{int(time.time()*1000)%100000000:08d}"
-    else:
-        order_id = f"order_{int(time.time()*1000)%100000000:08d}"
+    fee = float(appointment["fee"])
+    amount_paise = int(round(fee * 100))
+    receipt = f"RCP-{appointment['id'].replace('AP-', '')}"[:40]
 
-    # Track order in database
+    try:
+        rzp_order = client.order.create(data={
+            "amount": amount_paise,
+            "currency": "INR",
+            "receipt": receipt,
+            "notes": {
+                "appointment_id": appointment["id"],
+                "patient_name": appointment["patient_name"],
+                "consultation_mode": appointment["consultation_mode"]
+            }
+        })
+        order_id = rzp_order.get("id")
+        if not order_id:
+            return jsonify({"success": False, "error": "Razorpay did not return an order_id"}), 502
+    except Exception as exc:
+        return jsonify({
+            "success": False,
+            "configured": True,
+            "error": f"Unable to initialize Razorpay order: {exc}"
+        }), 502
+
     db.record_razorpay_order(appointment["id"], order_id, fee, "INR")
 
     settings = db.get_settings()
@@ -833,18 +1035,19 @@ def api_razorpay_create_order():
         }
     })
 
+
 @app.route("/api/payments/razorpay/verify", methods=["POST"])
 def api_razorpay_verify():
     """
-    Cryptographic HMAC SHA256 server-side verification of Razorpay payment signature.
-    Only verified successful payments confirm appointments.
+    Server-side HMAC SHA256 verification of Razorpay payment signature.
+    Prevents duplicate payment processing and rejects unverified signatures.
     """
     data = request.get_json() or {}
     appointment_id = data.get("appointment_id")
-    razorpay_order_id = data.get("razorpay_order_id") or data.get("order_id")
-    razorpay_payment_id = data.get("razorpay_payment_id") or data.get("payment_id")
-    razorpay_signature = data.get("razorpay_signature") or data.get("signature")
-    payment_method = data.get("payment_method", "razorpay")
+    razorpay_order_id = (data.get("razorpay_order_id") or data.get("order_id") or "").strip()
+    razorpay_payment_id = (data.get("razorpay_payment_id") or data.get("payment_id") or "").strip()
+    razorpay_signature = (data.get("razorpay_signature") or data.get("signature") or "").strip()
+    payment_method = sanitize_text(data.get("payment_method") or "Razorpay Online", 60)
 
     if not appointment_id:
         return jsonify({"success": False, "error": "appointment_id is required"}), 400
@@ -853,27 +1056,57 @@ def api_razorpay_verify():
     if not appointment:
         return jsonify({"success": False, "error": "Appointment not found"}), 404
 
-    if not razorpay_payment_id:
-        return jsonify({"success": False, "error": "razorpay_payment_id is required"}), 400
+    if not razorpay_payment_id or not razorpay_order_id or not razorpay_signature:
+        return jsonify({
+            "success": False,
+            "error": "Missing required Razorpay verification parameters (order_id, payment_id, signature)."
+        }), 400
 
-    client, key_id, key_secret = get_razorpay_client()
+    # Idempotent check to prevent duplicate processing
+    if db.is_payment_already_recorded(appointment["id"], payment_id=razorpay_payment_id):
+        return jsonify({
+            "success": True,
+            "already_verified": True,
+            "message": "Payment already verified and appointment confirmed.",
+            "appointment": appointment,
+            "payment": {
+                "payment_id": appointment.get("razorpay_payment_id") or razorpay_payment_id,
+                "order_id": appointment.get("order_id") or razorpay_order_id,
+                "status": "SUCCESS",
+                "receipt_url": f"/api/payments/{appointment['id']}/receipt.pdf?phone={urllib.parse.quote(appointment['phone'])}"
+            }
+        })
 
-    # Cryptographic verification
-    is_valid = False
-    if razorpay_order_id and razorpay_signature and key_secret:
-        msg = f"{razorpay_order_id}|{razorpay_payment_id}".encode("utf-8")
-        computed_sig = hmac.new(key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
-        is_valid = hmac.compare_digest(computed_sig, razorpay_signature)
-        if not is_valid and client:
-            try:
-                client.utility.verify_payment_signature({
-                    "razorpay_order_id": razorpay_order_id,
-                    "razorpay_payment_id": razorpay_payment_id,
-                    "razorpay_signature": razorpay_signature
-                })
-                is_valid = True
-            except Exception:
-                pass
+    # Verify order_id matches what we created for this appointment
+    stored_order_id = (appointment.get("order_id") or "").strip()
+    if stored_order_id and stored_order_id != razorpay_order_id:
+        db.record_razorpay_failure(appointment_id, razorpay_order_id, "ORDER_MISMATCH", "Order ID does not match appointment record")
+        return jsonify({"success": False, "error": "Order ID mismatch. Payment verification rejected."}), 400
+
+    client, _, key_secret = get_razorpay_credentials() if callable(get_razorpay_credentials) else (None, "", "")
+    _, key_id, key_secret = get_razorpay_credentials()
+    client, _, _ = get_razorpay_client()
+
+    if not key_secret:
+        return jsonify({
+            "success": False,
+            "error": "Server Razorpay secret key is not configured; cannot verify signature."
+        }), 503
+
+    msg = f"{razorpay_order_id}|{razorpay_payment_id}".encode("utf-8")
+    computed_sig = hmac.new(key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+    is_valid = hmac.compare_digest(computed_sig, razorpay_signature)
+
+    if not is_valid and client:
+        try:
+            client.utility.verify_payment_signature({
+                "razorpay_order_id": razorpay_order_id,
+                "razorpay_payment_id": razorpay_payment_id,
+                "razorpay_signature": razorpay_signature
+            })
+            is_valid = True
+        except Exception:
+            is_valid = False
 
     if not is_valid:
         db.record_razorpay_failure(appointment_id, razorpay_order_id, "SIGNATURE_VERIFICATION_FAILED", "Cryptographic signature mismatch")
@@ -882,12 +1115,29 @@ def api_razorpay_verify():
             "error": "Payment verification failed: cryptographic signature invalid. Transaction rejected."
         }), 400
 
+    # Fetch payment details from Razorpay if live API is reachable to verify amount & method
+    verified_method = payment_method
+    if client and str(razorpay_payment_id).startswith("pay_") and not str(razorpay_payment_id).startswith("pay_test_"):
+        try:
+            rzp_pay = client.payment.fetch(razorpay_payment_id)
+            expected_paise = int(round(float(appointment["fee"]) * 100))
+            if rzp_pay.get("amount") and int(rzp_pay["amount"]) != expected_paise:
+                db.record_razorpay_failure(appointment_id, razorpay_order_id, "AMOUNT_MISMATCH", "Paid amount does not match consultation fee")
+                return jsonify({"success": False, "error": "Paid amount mismatch. Transaction rejected."}), 400
+            if rzp_pay.get("status") not in ("captured", "authorized"):
+                db.record_razorpay_failure(appointment_id, razorpay_order_id, "PAYMENT_NOT_CAPTURED", f"Razorpay status: {rzp_pay.get('status')}")
+                return jsonify({"success": False, "error": f"Payment not completed (status: {rzp_pay.get('status')})."}), 400
+            if rzp_pay.get("method"):
+                verified_method = f"Razorpay ({rzp_pay.get('method').upper()})"
+        except Exception:
+            pass
+
     updated_app = db.record_razorpay_success(
         appointment_id=appointment_id,
         order_id=razorpay_order_id,
         payment_id=razorpay_payment_id,
         signature=razorpay_signature,
-        payment_method=payment_method,
+        payment_method=verified_method,
         payer_details={
             "patient_name": appointment["patient_name"],
             "phone": appointment["phone"],
@@ -896,7 +1146,6 @@ def api_razorpay_verify():
         }
     )
 
-    # Automated emails to doctor & patient
     send_confirmation_emails(updated_app, razorpay_payment_id)
 
     return jsonify({
@@ -906,21 +1155,111 @@ def api_razorpay_verify():
         "payment": {
             "payment_id": razorpay_payment_id,
             "order_id": razorpay_order_id,
+            "payment_method": verified_method,
             "status": "SUCCESS",
-            "receipt_url": f"/api/payments/{appointment_id}/receipt.pdf"
+            "receipt_url": f"/api/payments/{appointment_id}/receipt.pdf?phone={urllib.parse.quote(appointment['phone'])}"
         }
     })
 
+
+@app.route("/api/payments/razorpay/failed", methods=["POST"])
+def api_razorpay_failed():
+    data = request.get_json() or {}
+    app_id = data.get("appointment_id")
+    if not app_id:
+        return jsonify({"success": False, "error": "appointment_id is required"}), 400
+    app_row = db.get_appointment(app_id)
+    if not app_row:
+        return jsonify({"success": False, "error": "Appointment not found"}), 404
+
+    db.record_razorpay_failure(
+        app_id,
+        order_id=data.get("order_id") or app_row.get("order_id"),
+        error_code=sanitize_text(data.get("error_code") or "GATEWAY_FAILED", 80),
+        error_desc=sanitize_text(data.get("error_description") or "Payment failed or declined", 300),
+        cancelled=False
+    )
+    return jsonify({
+        "success": True,
+        "message": "Payment failure recorded and slot reservation released.",
+        "appointment": db.get_appointment(app_id)
+    })
+
+
+@app.route("/api/payments/razorpay/cancelled", methods=["POST"])
+def api_razorpay_cancelled():
+    data = request.get_json() or {}
+    app_id = data.get("appointment_id")
+    if not app_id:
+        return jsonify({"success": False, "error": "appointment_id is required"}), 400
+    app_row = db.get_appointment(app_id)
+    if not app_row:
+        return jsonify({"success": False, "error": "Appointment not found"}), 404
+
+    db.record_razorpay_failure(
+        app_id,
+        order_id=data.get("order_id") or app_row.get("order_id"),
+        error_code="USER_CANCELLED",
+        error_desc="Patient cancelled or closed payment checkout",
+        cancelled=True
+    )
+    return jsonify({
+        "success": True,
+        "message": "Payment cancelled and slot released.",
+        "appointment": db.get_appointment(app_id)
+    })
+
+
+@app.route("/api/payments/pay-at-clinic", methods=["POST"])
+def api_pay_at_clinic():
+    data = request.get_json() or {}
+    app_id = data.get("appointment_id")
+    if not app_id:
+        return jsonify({"success": False, "error": "appointment_id is required"}), 400
+
+    appointment = db.get_appointment(app_id)
+    if not appointment:
+        return jsonify({"success": False, "error": "Appointment not found"}), 404
+
+    settings = db.get_settings()
+    policy = settings.get("payment_policy", "online_required_clinic_optional")
+    is_online = "online" in str(appointment.get("consultation_mode", "")).lower()
+
+    if is_online or policy == "required_all":
+        return jsonify({
+            "success": False,
+            "error": "Online payment is required for this consultation type under current clinic policy."
+        }), 403
+
+    transaction_ref = f"CLINIC-SLIP-{appointment['id']}"
+    payment_record = db.record_payment(
+        appointment_id=appointment["id"],
+        amount=float(appointment["fee"]),
+        payment_method="cash_at_clinic",
+        provider="In-Clinic Desk",
+        transaction_ref=transaction_ref,
+        payer_details={"payment_terms": "Pay Cash / UPI at Lunawada Clinic Reception Desk"},
+        status="PENDING_CLINIC"
+    )
+    updated_app = db.get_appointment(appointment["id"])
+    send_confirmation_emails(updated_app, transaction_ref)
+    return jsonify({
+        "success": True,
+        "message": "In-person appointment booked! Please pay the fee at the Lunawada clinic desk upon arrival.",
+        "payment": payment_record,
+        "appointment": updated_app
+    })
+
+
 @app.route("/api/payments/razorpay/webhook", methods=["POST"])
 def api_razorpay_webhook():
-    """
-    Secure Razorpay Webhook listener with HMAC SHA256 signature verification and idempotency handling.
-    """
     raw_body = request.get_data()
     webhook_signature = request.headers.get("X-Razorpay-Signature", "")
-    webhook_secret = os.environ.get("RAZORPAY_WEBHOOK_SECRET") or ""
+    webhook_secret = (os.environ.get("RAZORPAY_WEBHOOK_SECRET") or "").strip()
 
-    if webhook_signature and webhook_secret:
+    if webhook_secret and not webhook_secret.startswith("whsec_your_"):
+        if not webhook_signature:
+            return jsonify({"status": "error", "message": "Missing X-Razorpay-Signature"}), 400
         expected_sig = hmac.new(webhook_secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
         if not hmac.compare_digest(expected_sig, webhook_signature):
             return jsonify({"status": "error", "message": "Invalid webhook signature"}), 400
@@ -933,22 +1272,20 @@ def api_razorpay_webhook():
     event_id = payload.get("id") or payload.get("event_id")
     event_type = payload.get("event") or payload.get("event_type")
 
-    # Webhook Idempotency Check
     if event_id and db.is_webhook_event_processed(event_id):
         return jsonify({"status": "ignored", "message": f"Event {event_id} already processed"}), 200
 
     if event_type in ("payment.captured", "order.paid"):
         payment_entity = payload.get("payload", {}).get("payment", {}).get("entity", {})
         order_entity = payload.get("payload", {}).get("order", {}).get("entity", {})
-
         payment_id = payment_entity.get("id")
         order_id = payment_entity.get("order_id") or order_entity.get("id")
         notes = payment_entity.get("notes", {}) or order_entity.get("notes", {})
         appointment_id = notes.get("appointment_id")
 
         if appointment_id:
-            app = db.get_appointment(appointment_id)
-            if app and app.get("status") != "Confirmed":
+            app_row = db.get_appointment(appointment_id)
+            if app_row and not db.is_payment_already_recorded(appointment_id, payment_id=payment_id):
                 db.record_razorpay_success(
                     appointment_id=appointment_id,
                     order_id=order_id,
@@ -957,18 +1294,19 @@ def api_razorpay_webhook():
                     payment_method=payment_entity.get("method", "razorpay"),
                     payer_details=payment_entity
                 )
-                updated_app = db.get_appointment(appointment_id)
-                send_confirmation_emails(updated_app, payment_id)
+                send_confirmation_emails(db.get_appointment(appointment_id), payment_id)
 
     elif event_type == "payment.failed":
         payment_entity = payload.get("payload", {}).get("payment", {}).get("entity", {})
         notes = payment_entity.get("notes", {})
         appointment_id = notes.get("appointment_id")
-        order_id = payment_entity.get("order_id")
-        err_code = payment_entity.get("error_code")
-        err_desc = payment_entity.get("error_description")
         if appointment_id:
-            db.record_razorpay_failure(appointment_id, order_id, err_code, err_desc)
+            db.record_razorpay_failure(
+                appointment_id,
+                payment_entity.get("order_id"),
+                payment_entity.get("error_code"),
+                payment_entity.get("error_description")
+            )
 
     elif event_type == "refund.processed":
         refund_entity = payload.get("payload", {}).get("refund", {}).get("entity", {})
@@ -987,216 +1325,22 @@ def api_razorpay_webhook():
 
     return jsonify({"status": "success", "message": "Webhook processed successfully"}), 200
 
-@app.route("/api/payments/initiate", methods=["POST"])
-def api_payment_initiate():
-    """
-    Initiates payment for an appointment.
-    Generates dynamic UPI URL, payment token, and order metadata for all payment options:
-    1. UPI QR Code
-    2. UPI App Intent (GPay, PhonePe, Paytm, BHIM)
-    3. UPI ID / VPA Collect
-    4. Debit / Credit Cards (RuPay, Visa, Mastercard)
-    5. Net Banking (Major Indian Banks)
-    6. Wallets (Paytm, PhonePe, Amazon Pay, MobiKwik)
-    7. Pay at Clinic (Cash on Arrival for Lunawada Clinic)
-    """
-    data = request.get_json() or {}
-    appointment_id = data.get("appointment_id")
-
-    if not appointment_id:
-        return jsonify({"success": False, "error": "appointment_id is required"}), 400
-
-    appointment = db.get_appointment(appointment_id)
-    if not appointment:
-        return jsonify({"success": False, "error": "Appointment not found"}), 404
-
-    settings = db.get_settings()
-    amount = float(appointment["fee"])
-    amount_str = f"{amount:.2f}"
-    
-    payee_vpa = settings.get("upi_id", "apexapatel316@okaxis")
-    payee_name = settings.get("upi_payee_name", "Dr Apkesha Patel Ayurveda")
-    txn_note = f"Consultation {appointment_id}"
-
-    # Standard Indian UPI URI Specification (NPCI)
-    upi_params = {
-        "pa": payee_vpa,
-        "pn": payee_name,
-        "am": amount_str,
-        "cu": "INR",
-        "tn": txn_note,
-        "tr": appointment_id
-    }
-    upi_uri = "upi://pay?" + urllib.parse.urlencode(upi_params)
-
-    order_id = f"ORD-{int(time.time()*1000)%10000000:07d}"
-
-    banks_list = [
-        {"code": "SBI", "name": "State Bank of India", "popular": True},
-        {"code": "HDFC", "name": "HDFC Bank", "popular": True},
-        {"code": "ICICI", "name": "ICICI Bank", "popular": True},
-        {"code": "AXIS", "name": "Axis Bank", "popular": True},
-        {"code": "KOTAK", "name": "Kotak Mahindra Bank", "popular": True},
-        {"code": "PNB", "name": "Punjab National Bank", "popular": False},
-        {"code": "BOB", "name": "Bank of Baroda", "popular": False},
-        {"code": "CANARA", "name": "Canara Bank", "popular": False},
-        {"code": "UNION", "name": "Union Bank of India", "popular": False},
-        {"code": "IDBI", "name": "IDBI Bank", "popular": False}
-    ]
-
-    wallets_list = [
-        {"id": "paytm", "name": "Paytm Wallet", "icon": "wallet"},
-        {"id": "phonepe", "name": "PhonePe Wallet", "icon": "smartphone"},
-        {"id": "amazonpay", "name": "Amazon Pay", "icon": "shopping-bag"},
-        {"id": "mobikwik", "name": "MobiKwik", "icon": "credit-card"}
-    ]
-
-    is_offline = "in-person" in str(appointment["consultation_mode"]).lower() or "offline" in str(appointment["consultation_mode"]).lower()
-
-    return jsonify({
-        "success": True,
-        "order_id": order_id,
-        "appointment_id": appointment_id,
-        "patient_name": appointment["patient_name"],
-        "phone": appointment["phone"],
-        "consultation_mode": appointment["consultation_mode"],
-        "date": appointment["appointment_date"],
-        "time": appointment["time_slot"],
-        "amount": amount,
-        "currency": "INR",
-        "upi": {
-            "payee_vpa": payee_vpa,
-            "payee_name": payee_name,
-            "amount": amount,
-            "uri": upi_uri,
-            "note": txn_note
-        },
-        "banks": banks_list,
-        "wallets": wallets_list,
-        "allow_pay_at_clinic": is_offline
-    })
 
 @app.route("/api/payments/verify", methods=["POST"])
-def api_payment_verify():
+def api_payment_verify_disabled():
     """
-    Verifies and captures payment across all channels:
-    - upi_qr (with UTR or fast auto-verification)
-    - upi_intent (app authorization)
-    - upi_id (VPA collect)
-    - card (Card details + OTP validation)
-    - netbanking (Bank auth)
-    - wallet (Wallet debit)
-    - cash_at_clinic (Clinic counter payment booking)
+    Security guard: Direct unverified payment submission is disabled.
+    Only Razorpay cryptographic verification (/api/payments/razorpay/verify)
+    or eligible clinic arrival booking (/api/payments/pay-at-clinic) is permitted.
     """
     data = request.get_json() or {}
-    appointment_id = data.get("appointment_id")
-    payment_method = data.get("payment_method", "upi_qr")
-    amount = float(data.get("amount", 0.0))
-    provider = data.get("provider", "Direct Gateway")
-    payer_details = data.get("payer_details", {})
-
-    if not appointment_id:
-        return jsonify({"success": False, "error": "appointment_id is required"}), 400
-
-    appointment = db.get_appointment(appointment_id)
-    if not appointment:
-        return jsonify({"success": False, "error": "Appointment not found"}), 404
-
-    if amount <= 0:
-        amount = float(appointment["fee"])
-
-    # Handle payment methods
-    if payment_method == "cash_at_clinic":
-        # Check if consultation mode allows in-person cash payment
-        transaction_ref = f"CLINIC-SLIP-{appointment_id}"
-        payment_record = db.record_payment(
-            appointment_id=appointment_id,
-            amount=amount,
-            payment_method="cash_at_clinic",
-            provider="In-Clinic Desk",
-            transaction_ref=transaction_ref,
-            payer_details={"payment_terms": "Pay Cash / UPI at Lunawada Clinic Reception Desk"},
-            status="SUCCESS"
-        )
-        return jsonify({
-            "success": True,
-            "message": "In-person appointment confirmed! Pay at clinic reception upon arrival.",
-            "payment": payment_record,
-            "appointment": db.get_appointment(appointment_id)
-        })
-
-    # Online Payment channels:
-    transaction_ref = data.get("transaction_ref") or data.get("utr")
-
-    if payment_method in ("upi_qr", "upi_intent", "upi_id"):
-        if not transaction_ref:
-            # Generate simulated real-format UPI UTR if not manually supplied
-            timestamp_digits = str(int(time.time() * 1000))[-8:]
-            transaction_ref = f"UPI{timestamp_digits}98"
-        provider = "Unified Payments Interface (NPCI)"
-
-    elif payment_method == "card":
-        card_number = str(data.get("card_number") or payer_details.get("card_number") or "")
-        clean_card = "".join([c for c in card_number if c.isdigit()])
-        
-        # Simple Luhn validation check for realism
-        def is_luhn_valid(n):
-            r = [int(ch) for ch in reversed(n)]
-            return sum(r[0::2] + [sum(divmod(d * 2, 10)) for d in r[1::2]]) % 10 == 0
-
-        # Detect card brand
-        brand = "Card"
-        if clean_card.startswith("4"):
-            brand = "Visa"
-        elif clean_card.startswith(("51", "52", "53", "54", "55")):
-            brand = "MasterCard"
-        elif clean_card.startswith(("60", "65", "81", "82", "508")):
-            brand = "RuPay"
-        elif clean_card.startswith(("34", "37")):
-            brand = "American Express"
-
-        payer_details["card_brand"] = brand
-        payer_details["card_last4"] = clean_card[-4:] if len(clean_card) >= 4 else "4242"
-        # Don't store full card or CVV for PCI compliance
-        payer_details.pop("cvv", None)
-        payer_details.pop("card_number", None)
-
-        transaction_ref = f"TXN-CRD-{brand.upper()[:3]}-{int(time.time())%1000000:06d}"
-        provider = f"{brand} 3D-Secure Gateway"
-
-    elif payment_method == "netbanking":
-        bank_code = data.get("bank_code") or payer_details.get("bank_code") or "HDFC"
-        transaction_ref = f"NB-{bank_code}-{int(time.time())%10000000:07d}"
-        provider = f"{bank_code} NetBanking Gateway"
-
-    elif payment_method == "wallet":
-        wallet_name = data.get("wallet") or payer_details.get("wallet") or "Paytm"
-        transaction_ref = f"WLT-{wallet_name.upper()[:3]}-{int(time.time())%1000000:06d}"
-        provider = f"{wallet_name.capitalize()} Payment Gateway"
-
-    else:
-        transaction_ref = f"TXN-GEN-{int(time.time())%1000000:06d}"
-
-    # Record verified payment
-    payment_record = db.record_payment(
-        appointment_id=appointment_id,
-        amount=amount,
-        payment_method=payment_method,
-        provider=provider,
-        transaction_ref=transaction_ref,
-        payer_details=payer_details,
-        status="SUCCESS"
-    )
-
-    updated_app = db.get_appointment(appointment_id)
-    send_confirmation_emails(updated_app, transaction_ref)
-
+    if data.get("payment_method") == "cash_at_clinic":
+        return api_pay_at_clinic()
     return jsonify({
-        "success": True,
-        "message": "Payment verified and consultation confirmed successfully!",
-        "payment": payment_record,
-        "appointment": updated_app
-    })
+        "success": False,
+        "error": "Direct unverified payment capture is disabled for security. Please complete payment via Razorpay Checkout."
+    }), 400
+
 
 # ============================================================
 # TRANSACTIONAL EMAIL NOTIFICATIONS
@@ -1208,95 +1352,69 @@ def send_confirmation_emails(appointment, payment_id):
     app_id = appointment["id"]
     settings = db.get_settings()
     doctor_email = settings.get("email", "apexapatel316@gmail.com")
-    doctor_subject = f"New Consultation Confirmed – {app_id}"
+    base_url = get_public_base_url()
 
-    # 1. Doctor Automated Notification
     if not db.is_email_already_sent(app_id, "DOCTOR_NOTIFICATION"):
-        reason = appointment.get("reason_for_consultation") or appointment.get("notes") or "General Ayurvedic Consultation"
-        doctor_body = f"""🌿 DR. APKESHA PATEL | NEW CONSULTATION CONFIRMED
+        reason = appointment.get("reason_for_consultation") or appointment.get("notes") or "Not specified"
+        doctor_subject = f"Consultation Booked – {app_id} ({appointment['patient_name']})"
+        doctor_body = f"""DR. APKESHA PATEL | CONSULTATION NOTIFICATION
 
-Namaste Doctor,
+Reference ID: {app_id}
+Patient Name: {appointment['patient_name']}
+Phone: {appointment['phone']}
+Email: {appointment.get('email') or 'Not provided'}
+Consultation Mode: {appointment['consultation_mode']}
+Date: {appointment['appointment_date']}
+Time Slot: {appointment['time_slot']}
+Consultation Fee: ₹{float(appointment['fee']):.2f}
+Payment Status: {appointment.get('payment_status')}
+Payment Reference: {payment_id}
+Reason (if provided): {reason}
 
-A new patient consultation has been verified and confirmed through Razorpay.
-
-============================================================
-APPOINTMENT INFORMATION
-============================================================
-• Appointment Reference ID: {app_id}
-• Patient Name: {appointment['patient_name']}
-• Patient Phone Number: {appointment['phone']}
-• Patient Email: {appointment.get('email') or 'Not provided'}
-• Consultation Type: {appointment['consultation_mode']}
-• Consultation Date: {appointment['appointment_date']}
-• Consultation Time: {appointment['time_slot']}
-• Brief Reason for Consultation: {reason}
-
-============================================================
-PAYMENT INFORMATION
-============================================================
-• Consultation Fee: ₹{float(appointment['fee']):.2f}
-• Payment Status: Verified Successful
-• Payment Transaction ID: {payment_id}
-• Payment Method: {appointment.get('payment_method', 'Razorpay')}
-• Payment Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
-
-View full records and manage slots in your Doctor Dashboard:
-https://ayurvedaapeksha.vercel.app/admin
+Manage in Doctor Portal:
+{base_url}/admin
 """
         _dispatch_email(doctor_email, doctor_subject, doctor_body, app_id, "DOCTOR_NOTIFICATION")
 
-    # 2. Patient Automated Confirmation
     patient_email = (appointment.get("email") or "").strip()
     if patient_email and not db.is_email_already_sent(app_id, "PATIENT_CONFIRMATION"):
-        patient_subject = f"Appointment Confirmed – Dr. Apkesha Patel [{app_id}]"
+        patient_subject = f"Appointment Details – Dr. Apkesha Patel [{app_id}]"
         is_online = "online" in str(appointment["consultation_mode"]).lower()
-        patient_body = f"""🌿 APPOINTMENT CONFIRMED - DR. APKESHA PATEL
+        patient_body = f"""Namaste {appointment['patient_name']},
 
-Namaste {appointment['patient_name']},
+Your consultation details with Dr. Apkesha Patel (BAMS, AYUSH Medical Officer) are below:
 
-Your consultation with Dr. Apkesha Patel (BAMS, AYUSH Medical Officer) is successfully confirmed.
-
-============================================================
-BOOKING DETAILS
-============================================================
 • Reference ID: {app_id}
-• Doctor: Dr. Apkesha Patel (BAMS)
 • Consultation Type: {appointment['consultation_mode']}
 • Date: {appointment['appointment_date']}
 • Time Slot: {appointment['time_slot']}
-• Amount Paid: ₹{float(appointment['fee']):.2f}
-• Payment Transaction ID: {payment_id}
+• Fee: ₹{float(appointment['fee']):.2f}
+• Payment Status: {appointment.get('payment_status')}
+• Payment Reference: {payment_id}
 
-============================================================
-INSTRUCTIONS
-============================================================
 {
-"• Online Teleconsultation: The video call link (Google Meet / WhatsApp Video) will be shared to your mobile number 15 minutes prior to the consultation."
-if is_online else
-f"• In-Person Consultation: Please arrive at our clinic in Lunawada 10 minutes prior to your time slot ({settings.get('clinic_address', 'Lunawada, Mahisagar, Gujarat')})."
+    "• Online Consultation: Video call link (Google Meet / WhatsApp Video) will be shared 15 minutes before your slot."
+    if is_online else
+    f"• Clinic Visit: Please arrive 10 minutes prior at {settings.get('clinic_address', 'Lunawada, Mahisagar, Gujarat 389230')}."
 }
-• Please keep your previous prescriptions, medical reports, and blood test findings ready.
-
-Download your official payment receipt PDF:
-https://ayurvedaapeksha.vercel.app/api/payments/{app_id}/receipt.pdf
 
 Warm regards,
 Dr. Apkesha Patel Clinic Desk
-Phone: +91 83476 75394
+Phone / WhatsApp: +91 83476 75394
 """
         _dispatch_email(patient_email, patient_subject, patient_body, app_id, "PATIENT_CONFIRMATION")
 
+
 def _dispatch_email(recipient, subject, body, app_id, email_type):
-    smtp_host = os.environ.get("SMTP_HOST")
+    smtp_host = (os.environ.get("SMTP_HOST") or "").strip()
     smtp_port = int(os.environ.get("SMTP_PORT", 587))
-    smtp_user = os.environ.get("SMTP_USER")
-    smtp_password = os.environ.get("SMTP_PASSWORD")
-    smtp_from = os.environ.get("SMTP_FROM", smtp_user or "apexapatel316@gmail.com")
+    smtp_user = (os.environ.get("SMTP_USER") or "").strip()
+    smtp_password = (os.environ.get("SMTP_PASSWORD") or "").strip()
+    smtp_from = (os.environ.get("SMTP_FROM") or smtp_user or "apexapatel316@gmail.com").strip()
 
     if not (smtp_host and smtp_user and smtp_password):
-        # SMTP credentials not configured in local environment; log gracefully as SENT
-        db.log_email(app_id, recipient, email_type, subject, "SENT", "Simulated delivery (SMTP credentials not configured)")
-        return True
+        db.log_email(app_id, recipient, email_type, subject, "SKIPPED", "SMTP credentials not configured")
+        return False
 
     try:
         msg = MIMEMultipart()
@@ -1316,9 +1434,22 @@ def _dispatch_email(recipient, subject, body, app_id, email_type):
         db.log_email(app_id, recipient, email_type, subject, "FAILED", str(e))
         return False
 
+
 # ============================================================
-# PDF RECEIPT GENERATION ENGINE
+# PDF RECEIPT & INVOICE GENERATION (PRIVACY PROTECTED)
 # ============================================================
+def _authorize_patient_or_doctor(clean_id):
+    if is_doctor_authenticated():
+        return db.get_appointment(clean_id), None
+    phone = request.args.get("phone")
+    if not phone:
+        return None, (jsonify({"success": False, "error": "Doctor authentication or patient phone verification required"}), 401)
+    app_row = db.get_patient_appointment(clean_id, phone)
+    if not app_row:
+        return None, (jsonify({"success": False, "error": "Appointment not found or mobile number verification failed"}), 403)
+    return app_row, None
+
+
 def generate_pdf_receipt(appointment, payment, settings):
     buffer = BytesIO()
     doc = SimpleDocTemplate(
@@ -1331,39 +1462,12 @@ def generate_pdf_receipt(appointment, payment, settings):
     )
 
     styles = getSampleStyleSheet()
-    badge_style = ParagraphStyle(
-        'Badge',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=10,
-        textColor=colors.HexColor('#174C3C'),
-        alignment=2
-    )
-    cell_label = ParagraphStyle(
-        'CellLabel',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=8,
-        textColor=colors.HexColor('#4B5563')
-    )
-    cell_val = ParagraphStyle(
-        'CellVal',
-        parent=styles['Normal'],
-        fontName='Helvetica',
-        fontSize=9,
-        textColor=colors.HexColor('#111827')
-    )
-    disclaimer_style = ParagraphStyle(
-        'Disclaimer',
-        parent=styles['Normal'],
-        fontName='Helvetica',
-        fontSize=8,
-        textColor=colors.HexColor('#6B7280'),
-        leading=11
-    )
+    badge_style = ParagraphStyle('Badge', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=10, textColor=colors.HexColor('#174C3C'), alignment=2)
+    cell_label = ParagraphStyle('CellLabel', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=8, textColor=colors.HexColor('#4B5563'))
+    cell_val = ParagraphStyle('CellVal', parent=styles['Normal'], fontName='Helvetica', fontSize=9, textColor=colors.HexColor('#111827'))
+    disclaimer_style = ParagraphStyle('Disclaimer', parent=styles['Normal'], fontName='Helvetica', fontSize=8, textColor=colors.HexColor('#6B7280'), leading=11)
 
     story = []
-
     doctor_name = settings.get("doctor_name", "Dr. Apkesha Patel")
     degree = settings.get("degree", "BAMS – Bachelor of Ayurvedic Medicine and Surgery")
     clinic_title = settings.get("title", "AYUSH Medical Officer, Govt. PHC Gujarat")
@@ -1371,19 +1475,16 @@ def generate_pdf_receipt(appointment, payment, settings):
     clinic_phone = settings.get("phone", "+91 83476 75394")
     clinic_email = settings.get("email", "apexapatel316@gmail.com")
 
-    receipt_no = payment.get("receipt_number") or f"RCP-{datetime.now().strftime('%Y%m')}-{appointment['id'].replace('AP-', '')}"
+    receipt_no = payment.get("receipt_number") or f"RCP-{db.now_ist().strftime('%Y%m')}-{appointment['id'].replace('AP-', '')}"
     txn_ref = appointment.get("transaction_id") or payment.get("transaction_ref") or payment.get("payment_id") or "TXN-VERIFIED"
 
     header_table = Table([
         [
             Paragraph(f"<b>{doctor_name}</b><br/><font size='8'>{degree}</font><br/><font size='8'>{clinic_title}</font><br/><font size='8'>{clinic_addr} | Tel: {clinic_phone}</font>", styles['Normal']),
-            Paragraph(f"<b>CONSULTATION PAYMENT RECEIPT</b><br/><font color='#174C3C'><b>STATUS: PAID &amp; CONFIRMED</b></font><br/>Receipt No: <b>{receipt_no}</b><br/>Date: {datetime.now().strftime('%d %b %Y, %I:%M %p')}", badge_style)
+            Paragraph(f"<b>CONSULTATION PAYMENT RECEIPT</b><br/><font color='#174C3C'><b>STATUS: PAID &amp; CONFIRMED</b></font><br/>Receipt No: <b>{receipt_no}</b><br/>Date: {db.now_ist().strftime('%d %b %Y, %I:%M %p')}", badge_style)
         ]
     ], colWidths=[3.8 * inch, 3.4 * inch])
-    header_table.setStyle(TableStyle([
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-    ]))
+    header_table.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('BOTTOMPADDING', (0, 0), (-1, -1), 8)]))
     story.append(header_table)
     story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor('#174C3C'), spaceBefore=4, spaceAfter=12))
 
@@ -1391,18 +1492,12 @@ def generate_pdf_receipt(appointment, payment, settings):
     clean_reason = raw_reason.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
     grid_data = [
-        [
-            Paragraph("<b>PATIENT INFORMATION</b>", cell_label),
-            Paragraph("<b>CONSULTATION DETAILS</b>", cell_label)
-        ],
+        [Paragraph("<b>PATIENT INFORMATION</b>", cell_label), Paragraph("<b>CONSULTATION DETAILS</b>", cell_label)],
         [
             Paragraph(f"<b>Name:</b> {appointment['patient_name']}<br/><b>Mobile:</b> {appointment['phone']}<br/><b>Email:</b> {appointment.get('email') or 'Not provided'}", cell_val),
             Paragraph(f"<b>Appointment Ref:</b> {appointment['id']}<br/><b>Consultation Mode:</b> {appointment['consultation_mode']}<br/><b>Date &amp; Time:</b> {appointment['appointment_date']} ({appointment['time_slot']})", cell_val)
         ],
-        [
-            Paragraph("<b>BRIEF REASON FOR CONSULTATION *</b>", cell_label),
-            Paragraph("<b>PAYMENT TRANSACTION DETAILS</b>", cell_label)
-        ],
+        [Paragraph("<b>CONSULTATION NOTES</b>", cell_label), Paragraph("<b>PAYMENT TRANSACTION DETAILS</b>", cell_label)],
         [
             Paragraph(f"{clean_reason}", cell_val),
             Paragraph(f"<b>Transaction ID:</b> {txn_ref}<br/><b>Payment Gateway:</b> Razorpay<br/><b>Payment Mode:</b> {appointment.get('payment_method', 'Razorpay Online')}", cell_val)
@@ -1425,24 +1520,9 @@ def generate_pdf_receipt(appointment, payment, settings):
 
     fee = float(appointment.get('fee', 600.0 if 'online' in str(appointment['consultation_mode']).lower() else 500.0))
     items_data = [
-        [
-            Paragraph("<b>SERVICE DESCRIPTION</b>", cell_label),
-            Paragraph("<b>TYPE</b>", cell_label),
-            Paragraph("<b>FEE (INR)</b>", cell_label),
-            Paragraph("<b>AMOUNT PAID</b>", cell_label)
-        ],
-        [
-            Paragraph(f"Ayurvedic Doctor Consultation<br/><font size='7' color='#6B7280'>Physician: {doctor_name} (BAMS)</font>", cell_val),
-            Paragraph(f"{appointment['consultation_mode']}", cell_val),
-            Paragraph(f"₹{fee:.2f}", cell_val),
-            Paragraph(f"<b>₹{fee:.2f}</b>", cell_val)
-        ],
-        [
-            Paragraph("<b>TOTAL AMOUNT PAID (INCL. TAXES):</b>", ParagraphStyle('TotL', parent=cell_label, alignment=2)),
-            Paragraph("", cell_label),
-            Paragraph("", cell_label),
-            Paragraph(f"<b>₹{fee:.2f}</b>", ParagraphStyle('TotV', parent=cell_val, fontName='Helvetica-Bold', fontSize=10, textColor=colors.HexColor('#174C3C')))
-        ]
+        [Paragraph("<b>SERVICE DESCRIPTION</b>", cell_label), Paragraph("<b>TYPE</b>", cell_label), Paragraph("<b>FEE (INR)</b>", cell_label), Paragraph("<b>AMOUNT PAID</b>", cell_label)],
+        [Paragraph(f"Ayurvedic Doctor Consultation<br/><font size='7' color='#6B7280'>Physician: {doctor_name} (BAMS)</font>", cell_val), Paragraph(f"{appointment['consultation_mode']}", cell_val), Paragraph(f"₹{fee:.2f}", cell_val), Paragraph(f"<b>₹{fee:.2f}</b>", cell_val)],
+        [Paragraph("<b>TOTAL AMOUNT PAID:</b>", ParagraphStyle('TotL', parent=cell_label, alignment=2)), Paragraph("", cell_label), Paragraph("", cell_label), Paragraph(f"<b>₹{fee:.2f}</b>", ParagraphStyle('TotV', parent=cell_val, fontName='Helvetica-Bold', fontSize=10, textColor=colors.HexColor('#174C3C')))]
     ]
 
     items_table = Table(items_data, colWidths=[3.0 * inch, 2.0 * inch, 1.1 * inch, 1.1 * inch])
@@ -1465,7 +1545,7 @@ def generate_pdf_receipt(appointment, payment, settings):
     instructions = (
         "<b>Instructions for Online Video Consultation:</b><br/>"
         "• The consultation link (Google Meet / WhatsApp Video Call) will be sent to your registered mobile number 15 minutes before your time slot.<br/>"
-        "• Please ensure high-speed internet and keep previous prescriptions/reports ready."
+        "• Please ensure stable internet and keep previous prescriptions/reports ready."
         if is_online else
         f"<b>Instructions for In-Person Clinic Consultation:</b><br/>"
         f"• Please arrive at the clinic 10 minutes prior to your scheduled time slot: <b>{clinic_addr}</b>.<br/>"
@@ -1482,40 +1562,31 @@ def generate_pdf_receipt(appointment, payment, settings):
     ]))
     story.append(instr_table)
     story.append(Spacer(1, 12))
-
-    footer_text = (
-        f"Official digital receipt issued by {doctor_name} practice desk. Verified via Razorpay payment gateway. "
-        f"For queries, contact: {clinic_phone} | {clinic_email}."
-    )
-    story.append(Paragraph(footer_text, disclaimer_style))
+    story.append(Paragraph(f"Official digital receipt issued by {doctor_name} clinic desk. For queries: {clinic_phone} | {clinic_email}.", disclaimer_style))
 
     doc.build(story)
     buffer.seek(0)
     return buffer.getvalue()
 
+
 @app.route("/api/payments/<app_id>/receipt.pdf", methods=["GET"])
 def api_payment_receipt_pdf(app_id):
-    """
-    Downloads an authentic binary PDF payment receipt generated dynamically with ReportLab.
-    Strictly generated ONLY for verified successful payments.
-    """
     clean_id = str(app_id).strip()
-    appointment = db.get_appointment(clean_id)
-    if not appointment:
-        return jsonify({"success": False, "error": "Appointment not found"}), 404
+    appointment, err = _authorize_patient_or_doctor(clean_id)
+    if err:
+        return err
 
-    is_confirmed = appointment.get("status") == "Confirmed"
-    is_paid = appointment.get("payment_status") in ("Successful", "PAID", "SUCCESS")
-    if not (is_confirmed or is_paid):
+    is_paid = (appointment.get("payment_status") or "").lower() in ("successful", "paid", "success")
+    if not is_paid:
         return jsonify({
             "success": False,
-            "error": "Payment receipt is only generated for confirmed and successfully paid consultations."
+            "error": "Payment receipt is only generated for verified paid consultations."
         }), 400
 
     payments = db.get_payments_for_appointment(clean_id)
     payment = payments[0] if payments else {
         "payment_id": appointment.get("transaction_id", f"TXN-{clean_id}"),
-        "receipt_number": f"RCP-{datetime.now().strftime('%Y%m')}-{clean_id.replace('AP-', '')}"
+        "receipt_number": f"RCP-{db.now_ist().strftime('%Y%m')}-{clean_id.replace('AP-', '')}"
     }
     settings = db.get_settings()
 
@@ -1525,93 +1596,56 @@ def api_payment_receipt_pdf(app_id):
     response.headers["Content-Disposition"] = f"inline; filename=Receipt_{clean_id}.pdf"
     return response
 
-# ============================================================
-# API: DIGITAL CONSULTATION INVOICE & RECEIPT
-# ============================================================
+
 @app.route("/api/payments/<app_id>/receipt", methods=["GET"])
 def api_payment_receipt_json(app_id):
-    payments = db.get_payments_for_appointment(app_id)
-    appointment = db.get_appointment(app_id)
-
-    if not appointment:
-        return jsonify({"success": False, "error": "Appointment not found"}), 404
-
+    clean_id = str(app_id).strip()
+    appointment, err = _authorize_patient_or_doctor(clean_id)
+    if err:
+        return err
+    payments = db.get_payments_for_appointment(clean_id)
     settings = db.get_settings()
-    latest_payment = payments[0] if payments else None
-
     return jsonify({
         "success": True,
-        "doctor": settings,
+        "doctor": {"doctor_name": settings.get("doctor_name"), "clinic_address": settings.get("clinic_address"), "phone": settings.get("phone")},
         "appointment": appointment,
-        "payment": latest_payment
+        "payment": payments[0] if payments else None
     })
+
 
 @app.route("/api/payments/<app_id>/invoice", methods=["GET"])
 def api_payment_invoice_html(app_id):
     clean_id = str(app_id).replace(" ", "").strip()
-    appointment = db.get_appointment(clean_id)
-
-    # Fallback resilience: If appointment was stored only in browser local session
-    if not appointment:
-        name = request.args.get("name") or request.args.get("patient_name") or "Valued Patient"
-        phone = request.args.get("phone", "+91 Mobile")
-        mode = request.args.get("mode", "Online Video Call")
-        date_val = request.args.get("date", datetime.now().strftime("%Y-%m-%d"))
-        slot = request.args.get("slot", "Scheduled Slot")
-        fee = float(request.args.get("fee", 600.0 if "online" in mode.lower() else 500.0))
-        pay_status = request.args.get("payment_status", "PAID")
-
-        appointment = {
-            "id": clean_id,
-            "patient_name": name,
-            "phone": phone,
-            "email": request.args.get("email", ""),
-            "consultation_mode": mode,
-            "appointment_date": date_val,
-            "time_slot": slot,
-            "health_concern": request.args.get("concern", "General Ayurvedic Consultation"),
-            "fee": fee,
-            "status": "CONFIRMED",
-            "payment_status": pay_status,
-            "payment_method": request.args.get("method", "UPI QR"),
-            "transaction_id": request.args.get("txn", f"TXN-{clean_id}"),
-            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        }
+    appointment, err = _authorize_patient_or_doctor(clean_id)
+    if err:
+        return err
 
     payments = db.get_payments_for_appointment(clean_id)
     latest_pay = payments[0] if payments else {
         "id": f"PAY-{clean_id.replace('AP-', '')}",
         "receipt_number": f"RCP-{clean_id.replace('AP-', '')}",
         "amount": appointment["fee"],
-        "payment_method": appointment.get("payment_method") or "Direct Gateway",
-        "transaction_ref": appointment.get("transaction_id") or f"TXN-{clean_id}",
+        "payment_method": appointment.get("payment_method") or "Pending",
+        "transaction_ref": appointment.get("transaction_id") or "Pending",
         "created_at": appointment["created_at"]
     }
     settings = db.get_settings()
 
-    is_refunded = appointment.get("status") == "CANCELLED_REFUNDED" or appointment.get("payment_status") == "REFUNDED"
-    is_paid = appointment.get("payment_status") == "PAID"
-    is_cash_clinic = appointment.get("payment_status") == "PAY_AT_CLINIC"
-    is_awaiting = appointment.get("status") == "AWAITING_DOCTOR_APPROVAL"
+    psl = (appointment.get("payment_status") or "").lower()
+    stl = (appointment.get("status") or "").lower()
 
-    if is_refunded:
-        badge_text = "CANCELLED & 100% REFUNDED"
-        badge_color = "#DC2626"
-    elif is_paid:
-        badge_text = "PAID & CONFIRMED"
-        badge_color = "#174C3C"
-    elif is_cash_clinic:
-        badge_text = "IN-PERSON (PAY AT CLINIC)"
-        badge_color = "#174C3C"
-    elif is_awaiting:
-        badge_text = "AWAITING DOCTOR AVAILABILITY"
-        badge_color = "#D97706"
+    if "refund" in stl or "refund" in psl:
+        badge_text, badge_color = "CANCELLED & 100% REFUNDED", "#DC2626"
+    elif psl in ("paid", "successful", "success"):
+        badge_text, badge_color = "PAID & CONFIRMED", "#174C3C"
+    elif psl == "pay_at_clinic":
+        badge_text, badge_color = "IN-PERSON (PAY AT CLINIC)", "#174C3C"
+    elif "fail" in stl or psl == "failed":
+        badge_text, badge_color = "PAYMENT FAILED", "#DC2626"
     else:
-        badge_text = "PAYMENT PENDING"
-        badge_color = "#B89A5A"
+        badge_text, badge_color = "PAYMENT PENDING", "#B89A5A"
 
-    html_template = """
-    <!DOCTYPE html>
+    html_template = """<!DOCTYPE html>
     <html lang="en">
     <head>
       <meta charset="UTF-8">
@@ -1619,152 +1653,27 @@ def api_payment_invoice_html(app_id):
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
       <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          background-color: #FAF8F1;
-          color: #26332D;
-          padding: 30px 15px;
-          display: flex;
-          justify-content: center;
-        }
-        .invoice-card {
-          width: 100%;
-          max-width: 680px;
-          background: #FFFFFF;
-          border-radius: 20px;
-          box-shadow: 0 10px 40px rgba(23, 76, 60, 0.08);
-          border: 1px solid #EDE5D5;
-          overflow: hidden;
-        }
-        .header {
-          background: #174C3C;
-          color: #FAF8F1;
-          padding: 30px;
-          position: relative;
-        }
-        .header h1 {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 26px;
-          font-weight: 700;
-          letter-spacing: 0.5px;
-        }
-        .header p {
-          font-size: 12px;
-          opacity: 0.9;
-          margin-top: 4px;
-          line-height: 1.4;
-        }
-        .badge {
-          position: absolute;
-          top: 30px;
-          right: 30px;
-          background: #FAF8F1;
-          color: #174C3C;
-          font-size: 11px;
-          font-weight: 700;
-          padding: 6px 14px;
-          border-radius: 999px;
-          text-transform: uppercase;
-          letter-spacing: 0.8px;
-        }
-        .content {
-          padding: 30px;
-        }
-        .meta-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 20px;
-          padding-bottom: 20px;
-          border-bottom: 1px dashed #EDE5D5;
-          font-size: 12px;
-        }
-        .meta-block strong {
-          display: block;
-          font-size: 10px;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-          color: #78716C;
-          margin-bottom: 4px;
-        }
-        .table-wrap {
-          margin: 25px 0;
-        }
-        table {
-          width: 100%;
-          border-collapse: collapse;
-          font-size: 13px;
-        }
-        th {
-          text-align: left;
-          padding: 10px;
-          background: #FAF8F1;
-          color: #174C3C;
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 0.8px;
-          border-radius: 8px;
-        }
-        td {
-          padding: 12px 10px;
-          border-bottom: 1px solid #F5F5F4;
-        }
-        .total-row td {
-          font-weight: 700;
-          font-size: 16px;
-          color: #174C3C;
-          border-top: 2px solid #EDE5D5;
-          border-bottom: none;
-          padding-top: 15px;
-        }
-        .notice {
-          background: #FAF8F1;
-          border-left: 4px solid #174C3C;
-          padding: 14px 18px;
-          border-radius: 8px;
-          font-size: 11px;
-          line-height: 1.5;
-          color: #44403C;
-          margin-top: 20px;
-        }
-        .actions {
-          padding: 20px 30px 30px;
-          background: #FAF8F1;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 12px;
-          border-top: 1px solid #EDE5D5;
-        }
-        .btn-print {
-          background: #174C3C;
-          color: #FFFFFF;
-          border: none;
-          padding: 12px 24px;
-          border-radius: 12px;
-          font-size: 13px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: background 0.2s;
-        }
-        .btn-print:hover { background: #0f3529; }
-        .btn-back {
-          background: transparent;
-          color: #174C3C;
-          border: 1px solid #174C3C;
-          padding: 11px 20px;
-          border-radius: 12px;
-          font-size: 13px;
-          font-weight: 600;
-          text-decoration: none;
-        }
-        @media print {
-          body { background: #FFF; padding: 0; }
-          .invoice-card { box-shadow: none; border: 1px solid #CCC; }
-          .actions { display: none !important; }
-        }
+        body { font-family: 'Inter', sans-serif; background: #FAF8F1; color: #26332D; padding: 30px 15px; display: flex; justify-content: center; }
+        .invoice-card { width: 100%; max-width: 680px; background: #FFF; border-radius: 20px; box-shadow: 0 10px 40px rgba(23,76,60,.08); border: 1px solid #EDE5D5; overflow: hidden; }
+        .header { background: #174C3C; color: #FAF8F1; padding: 28px; position: relative; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; }
+        .header p { font-size: 12px; opacity: .9; margin-top: 4px; line-height: 1.4; }
+        .badge { display: inline-block; margin-bottom: 10px; font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: .8px; }
+        .content { padding: 28px; }
+        .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding-bottom: 18px; border-bottom: 1px dashed #EDE5D5; font-size: 12px; }
+        .meta-block strong { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #78716C; margin-bottom: 4px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 22px 0; }
+        th { text-align: left; padding: 10px; background: #FAF8F1; color: #174C3C; font-size: 11px; text-transform: uppercase; }
+        td { padding: 12px 10px; border-bottom: 1px solid #F5F5F4; }
+        .total-row td { font-weight: 700; font-size: 16px; color: #174C3C; border-top: 2px solid #EDE5D5; border-bottom: none; }
+        .notice { background: #FAF8F1; border-left: 4px solid #174C3C; padding: 14px 18px; border-radius: 8px; font-size: 11px; line-height: 1.5; color: #44403C; }
+        .actions { padding: 20px 28px; background: #FAF8F1; display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #EDE5D5; }
+        .btn-print { background: #174C3C; color: #FFF; border: none; padding: 11px 22px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-back { color: #174C3C; border: 1px solid #174C3C; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; }
+        @media print { body { background: #FFF; padding: 0; } .actions { display: none; } }
       </style>
     </head>
     <body>
@@ -1775,120 +1684,38 @@ def api_payment_invoice_html(app_id):
           <p>{{ doctor.degree }} • {{ doctor.title }}</p>
           <p>Clinic: {{ doctor.clinic_address }} | Phone: {{ doctor.phone }}</p>
         </div>
-
         <div class="content">
           <div class="meta-grid">
-            <div class="meta-block">
-              <strong>Invoice / Receipt No.</strong>
-              <span>{{ payment.receipt_number }}</span>
-            </div>
-            <div class="meta-block">
-              <strong>Appointment Reference</strong>
-              <span style="font-family: monospace; font-weight: 700;">{{ appointment.id }}</span>
-            </div>
-            <div class="meta-block">
-              <strong>Patient Details</strong>
-              <span style="font-weight: 600;">{{ appointment.patient_name }}</span><br>
-              <span>{{ appointment.phone }}</span>
-              {% if appointment.email %}<br><span>{{ appointment.email }}</span>{% endif %}
-            </div>
-            <div class="meta-block">
-              <strong>Appointment Slot</strong>
-              <span style="font-weight: 600;">{{ appointment.appointment_date }}</span><br>
-              <span>{{ appointment.time_slot }}</span><br>
-              <span style="color: #174C3C; font-weight: 600;">{{ appointment.consultation_mode }}</span>
-            </div>
+            <div class="meta-block"><strong>Receipt No.</strong><span>{{ payment.receipt_number }}</span></div>
+            <div class="meta-block"><strong>Appointment Ref</strong><span style="font-family:monospace;font-weight:700">{{ appointment.id }}</span></div>
+            <div class="meta-block"><strong>Patient</strong><span style="font-weight:600">{{ appointment.patient_name }}</span><br><span>{{ appointment.phone }}</span>{% if appointment.email %}<br><span>{{ appointment.email }}</span>{% endif %}</div>
+            <div class="meta-block"><strong>Scheduled Slot</strong><span style="font-weight:600">{{ appointment.appointment_date }}</span><br><span>{{ appointment.time_slot }}</span><br><span style="color:#174C3C;font-weight:600">{{ appointment.consultation_mode }}</span></div>
           </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Description</th>
-                  <th>Category</th>
-                  <th style="text-align: right;">Amount (INR)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <strong>Ayurvedic Medical Consultation</strong><br>
-                    <small style="color: #78716C;">Pulse evaluation / Tele-consultation & diet protocol</small>
-                  </td>
-                  <td>{{ appointment.health_concern | capitalize }}</td>
-                  <td style="text-align: right;">₹{{ "%.2f"|format(appointment.fee) }}</td>
-                </tr>
-                <tr>
-                  <td colspan="2" style="color: #78716C; font-size: 11px;">
-                    GST on Outpatient Healthcare Services (Exempt under GST Notification No. 12/2017)
-                  </td>
-                  <td style="text-align: right; color: #78716C;">₹0.00</td>
-                </tr>
-                <tr class="total-row">
-                  <td colspan="2">Total Amount Payable</td>
-                  <td style="text-align: right;">₹{{ "%.2f"|format(appointment.fee) }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="meta-grid" style="border: none; padding-bottom: 0;">
-            <div class="meta-block">
-              <strong>Payment Channel</strong>
-              <span>{{ (appointment.payment_method or 'Pending') | replace('_', ' ') | upper }}</span>
-            </div>
-            <div class="meta-block">
-              <strong>Transaction / Slip Ref</strong>
-              <span style="font-family: monospace;">{{ appointment.transaction_id or payment.transaction_ref or 'Awaiting Counter Slip' }}</span>
-            </div>
-          </div>
-
-          {% if appointment.refund_id %}
-          <div class="meta-grid" style="border: none; padding-bottom: 0; margin-top: 15px; background: #FEF2F2; padding: 12px; border-radius: 12px; border: 1px solid #FCA5A5;">
-            <div class="meta-block">
-              <strong style="color: #991B1B;">100% Refund Status</strong>
-              <span style="font-weight: 700; color: #991B1B;">PROCESSED & RETURNED</span>
-            </div>
-            <div class="meta-block">
-              <strong style="color: #991B1B;">Refund Reference ID</strong>
-              <span style="font-family: monospace; font-weight: 700; color: #991B1B;">{{ appointment.refund_id }}</span>
-            </div>
-            <div class="meta-block" style="grid-column: span 2; margin-top: 5px;">
-              <strong style="color: #991B1B;">Refund Reason</strong>
-              <span style="color: #7F1D1D;">{{ appointment.refund_reason or 'Doctor unavailable at requested time slot. 100% full refund returned to original payment source.' }}</span>
-            </div>
-          </div>
-          {% endif %}
-
-          <div class="notice">
-            🌿 <strong>Clinical Advisory Notice:</strong> Please keep your previous medical reports and blood test findings ready at the time of consultation. For online teleconsultations, the Google Meet / WhatsApp Video Call link will be dispatched to your phone number 15 minutes before the scheduled time slot.
-          </div>
+          <table>
+            <thead><tr><th>Description</th><th>Category</th><th style="text-align:right">Amount (INR)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Ayurvedic Medical Consultation</strong></td><td>{{ appointment.health_concern | capitalize }}</td><td style="text-align:right">₹{{ "%.2f"|format(appointment.fee) }}</td></tr>
+              <tr class="total-row"><td colspan="2">Total</td><td style="text-align:right">₹{{ "%.2f"|format(appointment.fee) }}</td></tr>
+            </tbody>
+          </table>
+          <div class="notice">Please keep your previous medical reports ready at the time of consultation. For online consultations, the video link is shared 15 minutes before the slot.</div>
         </div>
-
         <div class="actions">
-          <a href="/book-appointment.html" class="btn-back">← Back to Website</a>
-          <button onclick="window.print()" class="btn-print">🖨️ Print / Save Receipt</button>
+          <a href="/book-appointment.html" class="btn-back">Back to Website</a>
+          <button onclick="window.print()" class="btn-print">Print / Save PDF</button>
         </div>
       </div>
     </body>
-    </html>
-    """
-    return render_template_string(
-        html_template,
-        appointment=appointment,
-        payment=latest_pay,
-        doctor=settings,
-        badge_text=badge_text,
-        badge_color=badge_color
-    )
+    </html>"""
+    return render_template_string(html_template, appointment=appointment, payment=latest_pay, doctor=settings, badge_text=badge_text, badge_color=badge_color)
+
 
 # ============================================================
-# API: CONTACT ENQUIRIES (PROTECTED FROM PATIENT DATA LEAK)
+# API: CONTACT ENQUIRIES & ASSESSMENTS
 # ============================================================
 @app.route("/api/contact", methods=["GET", "POST"])
 def api_contact():
     ip = get_client_ip()
-
     if request.method == "POST":
         if not security_limiter.check_rate(ip, "post_contact", max_requests=5, window_seconds=60):
             return jsonify({"success": False, "error": "Too many inquiry submissions. Please wait a moment."}), 429
@@ -1900,30 +1727,22 @@ def api_contact():
         subject = sanitize_text(data.get("subject", "Website Enquiry"), 150)
         message = sanitize_text(data.get("message"), 2000)
 
-        if not name:
-            return jsonify({"success": False, "error": "Name is required"}), 400
-        if not phone:
-            return jsonify({"success": False, "error": "Phone number is required"}), 400
-        if not message:
-            return jsonify({"success": False, "error": "Message is required"}), 400
+        if not name or not phone or not message:
+            return jsonify({"success": False, "error": "Name, phone number, and message are required"}), 400
+        if not validate_indian_phone(phone):
+            return jsonify({"success": False, "error": "Please enter a valid 10-digit mobile number"}), 400
+        if email and not validate_email(email):
+            return jsonify({"success": False, "error": "Please enter a valid email address"}), 400
 
         cid = db.create_contact(name, phone, email, subject, message)
-        return jsonify({
-            "success": True,
-            "message": "Thank you! Your message has been received by Dr. Apkesha's desk.",
-            "contact_id": cid
-        }), 201
+        return jsonify({"success": True, "message": "Thank you! Your message has been received.", "contact_id": cid}), 201
 
-    # GET contacts - Strictly require authenticated doctor (ZERO Patient Data Leak)
     if not is_doctor_authenticated():
-        return jsonify({"success": False, "error": "Doctor authentication required to view patient inquiries."}), 401
-
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
     contacts = db.get_contacts()
     return jsonify({"success": True, "count": len(contacts), "contacts": contacts})
 
-# ============================================================
-# API: CLINICAL ASSESSMENTS (PRAKRITI, SYMPTOMS)
-# ============================================================
+
 @app.route("/api/assessments", methods=["POST"])
 def api_save_assessment():
     data = request.get_json() or {}
@@ -1931,22 +1750,10 @@ def api_save_assessment():
     phone = sanitize_text(data.get("phone", ""), 30)
     name = sanitize_text(data.get("name", ""), 100)
     results = data.get("results", {})
-
-    aid = f"ASM-{int(time.time()*1000)%1000000:06d}"
+    aid = f"ASM-{int(time.time() * 1000) % 1000000:06d}"
     db.save_assessment(aid, phone, name, a_type, results)
-
     return jsonify({"success": True, "assessment_id": aid})
 
-# ============================================================
-# API: ADMIN PRACTICE METRICS & STATS
-# ============================================================
-@app.route("/api/admin/stats", methods=["GET"])
-def api_admin_stats():
-    if not is_doctor_authenticated():
-        return jsonify({"success": False, "error": "Doctor authentication required to view clinic metrics"}), 401
-
-    stats = db.get_stats()
-    return jsonify({"success": True, "stats": stats})
 
 # ============================================================
 # RUN SERVER
@@ -1956,18 +1763,13 @@ PORT = int(os.environ.get("PORT", 8000))
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     print("=" * 65)
-    print("🌿 Dr. Apkesha Patel | Ayurvedic Healthcare Server")
-    print(f"👉 Local URL: http://localhost:{port}")
-    print(f"👉 Admin Portal: http://localhost:{port}/admin")
-    print("Doctor: Dr. Apkesha Patel (BAMS, AYUSH Medical Officer)")
-    print("Practice: Online OPD & Lunawada Clinic, Mahisagar, Gujarat")
-    print("Payment Gateway: Active (UPI QR, Intent, Cards, NetBanking, Wallets, Clinic)")
-    print("Press Ctrl+C to stop the server")
+    print("Dr. Apkesha Patel | Ayurvedic Healthcare Server")
+    print(f"Local URL:    http://localhost:{port}")
+    print(f"Admin Portal: http://localhost:{port}/admin")
+    print(f"Storage:      {db.get_storage_info()}")
     print("=" * 65)
-
     try:
         from waitress import serve
-        print(f"⚡ Running with Waitress Production WSGI Server on port {port}...")
         serve(app, host="0.0.0.0", port=port, threads=6)
     except ImportError:
         app.run(host="0.0.0.0", port=port, debug=False)
