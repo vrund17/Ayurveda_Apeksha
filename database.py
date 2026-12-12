@@ -81,11 +81,60 @@ def get_database_url():
     return ""
 
 
+def _parse_pg_url_safe(db_url):
+    """Safely parse postgres(ql):// URLs even if passwords contain brackets or unencoded characters."""
+    if not db_url:
+        return {"user": "", "password": "", "host": "", "port": 5432, "database": "postgres", "query": {}}
+    stripped = re.sub(r"^postgres(?:ql)?://", "", str(db_url).strip(), flags=re.IGNORECASE)
+    if "?" in stripped:
+        before_q, q_str = stripped.split("?", 1)
+        query = urllib.parse.parse_qs(q_str)
+    else:
+        before_q, query = stripped, {}
+
+    if "/" in before_q:
+        authority, path = before_q.split("/", 1)
+    else:
+        authority, path = before_q, "postgres"
+
+    if "@" in authority:
+        userinfo, hostport = authority.rsplit("@", 1)
+        if ":" in userinfo:
+            raw_user, raw_pass = userinfo.split(":", 1)
+        else:
+            raw_user, raw_pass = userinfo, ""
+    else:
+        raw_user, raw_pass, hostport = "", "", authority
+
+    host = hostport
+    port = 5432
+    if hostport.startswith("[") and "]" in hostport:
+        h_end = hostport.index("]")
+        host = hostport[1:h_end]
+        rest = hostport[h_end + 1:]
+        if rest.startswith(":") and rest[1:].isdigit():
+            port = int(rest[1:])
+    elif ":" in hostport:
+        h_part, p_part = hostport.rsplit(":", 1)
+        host = h_part
+        if p_part.isdigit():
+            port = int(p_part)
+
+    return {
+        "user": urllib.parse.unquote(raw_user),
+        "password": urllib.parse.unquote(raw_pass),
+        "host": host.strip(),
+        "port": port,
+        "database": (path or "postgres").lstrip("/") or "postgres",
+        "query": query,
+    }
+
+
 def get_env_diagnostics():
     db_env_present = any(bool((os.environ.get(var) or "").strip()) for var in ("DATABASE_URL", "POSTGRES_URL", "SUPABASE_DB_URL", "POSTGRES_PRISMA_URL"))
     db_url = get_database_url()
     admin_env_present = bool((os.environ.get("DOCTOR_ADMIN_USERNAME") or "").strip() and (os.environ.get("DOCTOR_ADMIN_PASSWORD") or "").strip())
-    parsed_host = (urllib.parse.urlparse(db_url).hostname or "").lower() if db_url else ""
+    parsed_host = _parse_pg_url_safe(db_url)["host"].lower() if db_url else ""
     return {
         "database_env_present": db_env_present,
         "database_url_valid": bool(db_url),
@@ -178,13 +227,13 @@ def _connect_pg(db_url):
     import pg8000.dbapi
     import ssl
 
-    parsed = urllib.parse.urlparse(db_url)
-    user = urllib.parse.unquote(parsed.username or "")
-    password = urllib.parse.unquote(parsed.password or "")
-    host = parsed.hostname or "localhost"
-    port = parsed.port or 5432
-    database = (parsed.path or "/postgres").lstrip("/")
-    query = urllib.parse.parse_qs(parsed.query)
+    info = _parse_pg_url_safe(db_url)
+    user = info["user"]
+    password = info["password"]
+    host = info["host"] or "localhost"
+    port = info["port"]
+    database = info["database"]
+    query = info["query"]
     sslmode = (query.get("sslmode", ["require"])[0] or "").lower()
 
     ssl_context = None

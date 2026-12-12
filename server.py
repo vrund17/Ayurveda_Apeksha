@@ -66,7 +66,7 @@ ensure_db_initialized()
 
 @app.before_request
 def _ensure_ready():
-    if request.path.startswith("/api/") and not _db_initialized:
+    if request.path.startswith("/api/") and request.path != "/api/health" and not _db_initialized:
         ensure_db_initialized()
 
 # ============================================================
@@ -1954,9 +1954,12 @@ def api_save_assessment():
 @app.errorhandler(500)
 def handle_api_500(err):
     if request.path.startswith("/api/"):
-        diag = db.get_env_diagnostics()
+        try:
+            diag = db.get_env_diagnostics()
+        except Exception:
+            diag = {}
         if diag.get("supabase_direct_ipv6_host"):
-            msg = "Database connection failed: Supabase Direct URL (db.*.supabase.co:5432) uses IPv6 and is unreachable from Vercel. Switch DATABASE_URL to Supabase Session Pooler (*.pooler.supabase.com:5432)."
+            msg = "Database connection failed: Supabase Direct URL (db.*.supabase.co:5432) is IPv6-only and unreachable from Vercel. Switch DATABASE_URL to Supabase Session Pooler (*.pooler.supabase.com:5432)."
         elif diag.get("database_placeholder_detected"):
             msg = "Database connection failed: Replace [YOUR-DATABASE-PASSWORD] placeholder inside DATABASE_URL with your real database password."
         else:
@@ -1973,9 +1976,12 @@ def handle_api_exception(err):
             return jsonify({"success": False, "error": err.description}), err.code
         return err
     if request.path.startswith("/api/"):
-        diag = db.get_env_diagnostics()
+        try:
+            diag = db.get_env_diagnostics()
+        except Exception:
+            diag = {}
         if diag.get("supabase_direct_ipv6_host"):
-            msg = "Database connection failed: Supabase Direct URL (db.*.supabase.co:5432) uses IPv6 and is unreachable from Vercel. Switch DATABASE_URL to Supabase Session Pooler (*.pooler.supabase.com:5432)."
+            msg = "Database connection failed: Supabase Direct URL (db.*.supabase.co:5432) is IPv6-only and unreachable from Vercel. Switch DATABASE_URL to Supabase Session Pooler (*.pooler.supabase.com:5432)."
         elif diag.get("database_placeholder_detected"):
             msg = "Database connection failed: Replace [YOUR-DATABASE-PASSWORD] placeholder inside DATABASE_URL with your real database password."
         else:
