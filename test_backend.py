@@ -82,6 +82,10 @@ class AyurvedaSystemTests(unittest.TestCase):
         self.assertEqual(doc["payment_policy"], "required_all")
         self.assertFalse(doc["razorpay_configured"])
 
+        # DATABASE_URL extractor handles Neon 'psql ...' CLI copy-paste safely
+        with patch.dict(os.environ, {"DATABASE_URL": "psql 'postgresql://user:pass@ep-demo.neon.tech/neondb?sslmode=require'"}):
+            self.assertEqual(db.get_database_url(), "postgresql://user:pass@ep-demo.neon.tech/neondb?sslmode=require")
+
     def test_02_booking_validation_and_required_reason(self):
         # 1. Invalid phone rejected
         r1 = self.client.post("/api/appointments", json={

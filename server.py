@@ -42,11 +42,32 @@ app = Flask(__name__, static_folder=None)
 app.config["JSON_SORT_KEYS"] = False
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or os.urandom(32).hex()
 
-# Ensure database tables exist
-try:
-    db.init_db()
-except Exception as _init_err:
-    print(f"[WARN] Database init deferred: {_init_err}")
+_db_initialized = False
+_last_init_error = None
+
+
+def ensure_db_initialized():
+    global _db_initialized, _last_init_error
+    if _db_initialized:
+        return True
+    try:
+        db.init_db()
+        _db_initialized = True
+        _last_init_error = None
+        return True
+    except Exception as _init_err:
+        _last_init_error = type(_init_err).__name__
+        print(f"[WARN] Database init deferred: {_last_init_error}")
+        return False
+
+
+ensure_db_initialized()
+
+
+@app.before_request
+def _ensure_ready():
+    if request.path.startswith("/api/") and not _db_initialized:
+        ensure_db_initialized()
 
 # ============================================================
 # CYBER SECURITY HARDENING & DEFENSE IN DEPTH
@@ -292,17 +313,24 @@ def is_smtp_configured():
 # ============================================================
 @app.route("/api/health", methods=["GET"])
 def api_health():
+    ensure_db_initialized()
     key_id, key_secret, _ = get_razorpay_credentials()
     storage = db.get_storage_info()
     settings = db.get_settings()
+    diag = db.get_env_diagnostics()
     return jsonify({
         "status": "ok",
         "database": storage["backend"],
         "database_persistent": storage["persistent"],
+        "database_env_present": diag["database_env_present"],
+        "database_url_valid": diag["database_url_valid"],
         "razorpay_configured": bool(key_id and key_secret),
         "smtp_configured": is_smtp_configured(),
         "admin_configured": db.has_doctor_users(),
-        "payment_policy": settings.get("payment_policy", "online_required_clinic_optional")
+        "admin_env_present": diag["admin_env_present"],
+        "admin_rejected_weak_default": diag["admin_rejected_weak_default"],
+        "init_error": _last_init_error,
+        "payment_policy": settings.get("payment_policy", "required_all")
     })
 
 
@@ -1072,7 +1100,13 @@ def api_razorpay_verify():
 
     appointment = db.get_appointment(appointment_id)
     if not appointment:
-        return jsonify({"success": False, "error": "Appointment not found"}), 404
+        storage = db.get_storage_info()
+        err_msg = (
+            "Appointment not found in temporary database across serverless requests. Set a valid PostgreSQL DATABASE_URL in Vercel Production Environment Variables and redeploy."
+            if not storage["persistent"]
+            else "Appointment not found"
+        )
+        return jsonify({"success": False, "error": err_msg}), 404
 
     if not razorpay_payment_id or not razorpay_order_id or not razorpay_signature:
         return jsonify({

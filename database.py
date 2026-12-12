@@ -67,12 +67,29 @@ PLACEHOLDER_PAYMENT_VALUES = {
 }
 
 
+ADMIN_REJECTED_WEAK_DEFAULT = False
+
+
 def get_database_url():
     for var in ("DATABASE_URL", "POSTGRES_URL", "SUPABASE_DB_URL", "POSTGRES_PRISMA_URL"):
-        val = (os.environ.get(var) or "").strip()
-        if val.startswith("postgres://") or val.startswith("postgresql://"):
-            return val
+        raw = (os.environ.get(var) or "").strip()
+        if not raw:
+            continue
+        m = re.search(r"(postgres(?:ql)?://[^\s'\"`]+)", raw)
+        if m:
+            return m.group(1)
     return ""
+
+
+def get_env_diagnostics():
+    db_env_present = any(bool((os.environ.get(var) or "").strip()) for var in ("DATABASE_URL", "POSTGRES_URL", "SUPABASE_DB_URL", "POSTGRES_PRISMA_URL"))
+    admin_env_present = bool((os.environ.get("DOCTOR_ADMIN_USERNAME") or "").strip() and (os.environ.get("DOCTOR_ADMIN_PASSWORD") or "").strip())
+    return {
+        "database_env_present": db_env_present,
+        "database_url_valid": is_postgres(),
+        "admin_env_present": admin_env_present,
+        "admin_rejected_weak_default": ADMIN_REJECTED_WEAK_DEFAULT,
+    }
 
 
 def is_postgres():
@@ -402,12 +419,16 @@ def init_db():
 
     # Initialize or cleanly update the single doctor account from environment variables.
     # Preserves existing account (updates username/password hash in place rather than duplicating).
+    global ADMIN_REJECTED_WEAK_DEFAULT
+    ADMIN_REJECTED_WEAK_DEFAULT = False
     import hashlib
     default_admin_user = (os.environ.get("DOCTOR_ADMIN_USERNAME") or "").strip()
     default_admin_pwd = (os.environ.get("DOCTOR_ADMIN_PASSWORD") or "").strip()
     if default_admin_user and default_admin_pwd:
         is_weak_default = (default_admin_user.lower() == "admin" and default_admin_pwd.lower() == "admin")
-        if not is_weak_default:
+        if is_weak_default:
+            ADMIN_REJECTED_WEAK_DEFAULT = True
+        else:
             env_fp = hashlib.sha256(f"{default_admin_user}:{default_admin_pwd}".encode("utf-8")).hexdigest()
             cursor.execute("SELECT value FROM settings WHERE key = 'env_admin_fingerprint'")
             fp_row = cursor.fetchone()
@@ -417,7 +438,7 @@ def init_db():
             existing_users = cursor.fetchall()
 
             if not existing_users:
-                admin_hash = generate_password_hash(default_admin_pwd, method="scrypt")
+                admin_hash = generate_password_hash(default_admin_pwd, method="pbkdf2:sha256")
                 cursor.execute(
                     "INSERT INTO doctor_users (username, password_hash, name, role) VALUES (?, ?, 'Dr. Apkesha Patel', 'doctor')",
                     (default_admin_user, admin_hash)
@@ -429,7 +450,7 @@ def init_db():
             elif existing_fp != env_fp:
                 # Reset/sync the existing primary doctor account without creating duplicate rows
                 primary_username = existing_users[0]["username"]
-                admin_hash = generate_password_hash(default_admin_pwd, method="scrypt")
+                admin_hash = generate_password_hash(default_admin_pwd, method="pbkdf2:sha256")
                 if primary_username == default_admin_user:
                     cursor.execute(
                         "UPDATE doctor_users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE username = ?",
@@ -590,7 +611,7 @@ def verify_doctor_password(username, password):
 def set_doctor_password(username, new_password):
     if not username or not new_password or len(new_password) < 8:
         return False
-    pwd_hash = generate_password_hash(new_password, method="scrypt")
+    pwd_hash = generate_password_hash(new_password, method="pbkdf2:sha256")
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("""
