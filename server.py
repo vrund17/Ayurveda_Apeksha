@@ -313,23 +313,48 @@ def is_smtp_configured():
 # ============================================================
 @app.route("/api/health", methods=["GET"])
 def api_health():
-    ensure_db_initialized()
-    key_id, key_secret, _ = get_razorpay_credentials()
-    storage = db.get_storage_info()
-    settings = db.get_settings()
     diag = db.get_env_diagnostics()
+    storage = db.get_storage_info()
+    init_ok = ensure_db_initialized()
+
+    settings = {}
+    has_admin = False
+    try:
+        if init_ok:
+            settings = db.get_settings()
+            has_admin = db.has_doctor_users()
+    except Exception as exc:
+        if not _last_init_error:
+            _set_err = type(exc).__name__
+        else:
+            _set_err = _last_init_error
+    else:
+        _set_err = _last_init_error
+
+    key_id, key_secret, _ = ("", "", "unconfigured")
+    try:
+        key_id, key_secret, _ = get_razorpay_credentials() if init_ok else (
+            (os.environ.get("RAZORPAY_KEY_ID") or "").strip(),
+            (os.environ.get("RAZORPAY_KEY_SECRET") or "").strip(),
+            "env"
+        )
+    except Exception:
+        pass
+
     return jsonify({
-        "status": "ok",
+        "status": "ok" if init_ok else "degraded",
         "database": storage["backend"],
         "database_persistent": storage["persistent"],
         "database_env_present": diag["database_env_present"],
         "database_url_valid": diag["database_url_valid"],
-        "razorpay_configured": bool(key_id and key_secret),
+        "database_placeholder_detected": diag["database_placeholder_detected"],
+        "supabase_direct_ipv6_host": diag["supabase_direct_ipv6_host"],
+        "razorpay_configured": bool(key_id and key_secret and key_id not in db.PLACEHOLDER_PAYMENT_VALUES),
         "smtp_configured": is_smtp_configured(),
-        "admin_configured": db.has_doctor_users(),
+        "admin_configured": has_admin,
         "admin_env_present": diag["admin_env_present"],
         "admin_rejected_weak_default": diag["admin_rejected_weak_default"],
-        "init_error": _last_init_error,
+        "init_error": _set_err,
         "payment_policy": settings.get("payment_policy", "required_all")
     })
 
@@ -1924,6 +1949,39 @@ def api_save_assessment():
     aid = f"ASM-{int(time.time() * 1000) % 1000000:06d}"
     db.save_assessment(aid, phone, name, a_type, results)
     return jsonify({"success": True, "assessment_id": aid})
+
+
+@app.errorhandler(500)
+def handle_api_500(err):
+    if request.path.startswith("/api/"):
+        diag = db.get_env_diagnostics()
+        if diag.get("supabase_direct_ipv6_host"):
+            msg = "Database connection failed: Supabase Direct URL (db.*.supabase.co:5432) uses IPv6 and is unreachable from Vercel. Switch DATABASE_URL to Supabase Session Pooler (*.pooler.supabase.com:5432)."
+        elif diag.get("database_placeholder_detected"):
+            msg = "Database connection failed: Replace [YOUR-DATABASE-PASSWORD] placeholder inside DATABASE_URL with your real database password."
+        else:
+            msg = "Server database connection error. Please verify DATABASE_URL and environment variables in Vercel."
+        return jsonify({"success": False, "error": msg}), 500
+    return "Internal Server Error", 500
+
+
+@app.errorhandler(Exception)
+def handle_api_exception(err):
+    from werkzeug.exceptions import HTTPException
+    if isinstance(err, HTTPException):
+        if request.path.startswith("/api/"):
+            return jsonify({"success": False, "error": err.description}), err.code
+        return err
+    if request.path.startswith("/api/"):
+        diag = db.get_env_diagnostics()
+        if diag.get("supabase_direct_ipv6_host"):
+            msg = "Database connection failed: Supabase Direct URL (db.*.supabase.co:5432) uses IPv6 and is unreachable from Vercel. Switch DATABASE_URL to Supabase Session Pooler (*.pooler.supabase.com:5432)."
+        elif diag.get("database_placeholder_detected"):
+            msg = "Database connection failed: Replace [YOUR-DATABASE-PASSWORD] placeholder inside DATABASE_URL with your real database password."
+        else:
+            msg = f"Server error ({type(err).__name__}). Check database connection settings."
+        return jsonify({"success": False, "error": msg}), 500
+    raise err
 
 
 # ============================================================

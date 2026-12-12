@@ -83,10 +83,14 @@ def get_database_url():
 
 def get_env_diagnostics():
     db_env_present = any(bool((os.environ.get(var) or "").strip()) for var in ("DATABASE_URL", "POSTGRES_URL", "SUPABASE_DB_URL", "POSTGRES_PRISMA_URL"))
+    db_url = get_database_url()
     admin_env_present = bool((os.environ.get("DOCTOR_ADMIN_USERNAME") or "").strip() and (os.environ.get("DOCTOR_ADMIN_PASSWORD") or "").strip())
+    parsed_host = (urllib.parse.urlparse(db_url).hostname or "").lower() if db_url else ""
     return {
         "database_env_present": db_env_present,
-        "database_url_valid": is_postgres(),
+        "database_url_valid": bool(db_url),
+        "database_placeholder_detected": ("[YOUR-DATABASE-PASSWORD]" in db_url or "[YOUR-PASSWORD]" in db_url) if db_url else False,
+        "supabase_direct_ipv6_host": (parsed_host.startswith("db.") and parsed_host.endswith(".supabase.co")),
         "admin_env_present": admin_env_present,
         "admin_rejected_weak_default": ADMIN_REJECTED_WEAK_DEFAULT,
     }
@@ -196,7 +200,7 @@ def _connect_pg(db_url):
         port=port,
         database=database,
         ssl_context=ssl_context,
-        timeout=15
+        timeout=6
     )
     return _CompatConnection(conn, pg_mode=True)
 
