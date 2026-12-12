@@ -46,11 +46,11 @@ const I18N = {
     myBookingsLabel: "My Bookings",
 
     // Hero
-    heroBadge: "BAMS • 4+ Years Clinical Experience • Govt. PHC Background",
-    heroHeading: "Authentic Ayurvedic Care for Lasting Health & Balance",
-    heroDesc: "Personalised, root-cause Ayurvedic healthcare by Dr. Apkesha Patel (BAMS), combining classical clinical wisdom with a compassionate, patient-focused approach.",
-    heroGovtTag: "Former AYUSH Medical Officer at a Government Primary Health Centre (PHC) in Gujarat. Available for Online Video Consultations worldwide & In-Person Clinic visits in Lunawada.",
-    heroBtnBook: "Book Appointment",
+    heroBadge: "Personalised Ayurvedic Healthcare",
+    heroHeading: "Your Journey to Better Health Begins with a Doctor Who Listens.",
+    heroDesc: "Experience personalised Ayurvedic healthcare guidance with Dr. Apkesha Patel, combining traditional Ayurvedic principles with a compassionate, patient-focused approach.",
+    heroGovtTag: "BAMS Physician • 4+ Years Healthcare Experience • AYUSH Medical Officer (Govt. PHC, Gujarat) • Online Consultations Across India & Lunawada Clinic.",
+    heroBtnBook: "Book Your Consultation",
     heroBtnMeet: "Meet Dr. Apkesha",
     heroStat1Val: "4+ Yrs",
     heroStat1Lbl: "Clinical Experience",
@@ -58,16 +58,16 @@ const I18N = {
     heroStat2Lbl: "AYUSH Medical Officer",
     heroStat3Val: "BAMS",
     heroStat3Lbl: "Ayurvedic Physician",
-    heroStat4Val: "Online & Clinic",
-    heroStat4Lbl: "Global & Lunawada",
+    heroStat4Val: "Hybrid OPD",
+    heroStat4Lbl: "India & Lunawada",
 
     // Doctor Intro
     introBadge: "Doctor Profile & Credentials",
-    introHeading: "Empathetic, Root-Cause Healthcare Grounded in Classical Ayurveda",
+    introHeading: "Grounded in Classical Ayurveda. Dedicated to Listening.",
     introDegree: "BAMS – Bachelor of Ayurvedic Medicine and Surgery",
-    introBio1: "Dr. Apkesha Patel is an experienced Ayurvedic physician dedicated to patient-centered, root-cause healing. Having served as an AYUSH Medical Officer at a Government Primary Health Centre in Gujarat, she brings extensive frontline clinical experience treating diverse acute and chronic conditions.",
-    introBio2: "Her clinical philosophy focuses on treating the individual, not merely the symptom. She designs personalised protocols integrating classical Shastriya formulations, Dinacharya (daily rhythm), and Pathya-Apathya (tailored nutrition).",
-    introBtnStory: "Read Full Biography",
+    introBio1: "Dr. Apkesha Patel is an experienced Ayurvedic physician dedicated to patient-centered, root-cause healing. Having served as an AYUSH Medical Officer at a Government Primary Health Centre in Gujarat, she brings 4+ years of grounded frontline healthcare experience.",
+    introBio2: "Her clinical philosophy focuses on treating the individual, not merely the symptom. She designs personalised guidance integrating classical Shastriya principles, Dinacharya (daily rhythm), and Pathya-Apathya (tailored nutrition).",
+    introBtnStory: "Know Your Doctor",
 
     // Services
     servicesBadge: "Consultation Services",
@@ -75,9 +75,9 @@ const I18N = {
     servicesSub: "Ethical, individualised healthcare guidance tailored to your unique Prakriti (constitution) and health history.",
 
     // Why Choose
-    whyBadge: "Why Choose Dr. Apkesha",
-    whyHeading: "Clinical Strengths Built on Trust & Experience",
-    whySub: "Transparent medical ethics, classical Ayurvedic diagnosis, and accessible multilingual care.",
+    whyBadge: "Trusted Ayurvedic Care",
+    whyHeading: "Why Patients Choose Ayurveda Apeksha",
+    whySub: "Unhurried clinical listening, classical Ayurvedic diagnosis, and transparent care across Gujarati, Hindi, and English.",
     why1Title: "4+ Years Clinical Experience",
     why1Desc: "Hands-on experience treating thousands of patients across community and private clinical settings.",
     why2Title: "Government PHC Background",
@@ -155,7 +155,7 @@ const I18N = {
     lblName: "Full Name *",
     phName: "e.g. Rameshbhai Patel",
     lblPhone: "Mobile Number (10 Digits) *",
-    phPhone: "10-digit WhatsApp mobile number",
+    phPhone: "10-digit WhatsApp number",
     lblEmail: "Email Address (Optional)",
     phEmail: "e.g. name@example.com",
     lblLang: "Preferred Consultation Language *",
@@ -208,35 +208,35 @@ const I18N = {
     btnWhatsApp: "વોટ્સએપ",
     myBookingsLabel: "મારી એપોઇન્ટમેન્ટ",
 
-    heroBadge: "BAMS • ૪+ વર્ષનો ક્લિનિકલ અનુભવ • સરકારી PHC સેવા",
-    heroHeading: "આયુર્વેદ દ્વારા કાયમી સ્વાસ્થ્ય અને સંતુલનની પ્રાપ્તિ",
-    heroDesc: "ડૉ. અપેક્ષા પટેલ (BAMS) દ્વારા પરંપરાગત શાસ્ત્રીય જ્ઞાન અને દર્દી-કેન્દ્રિત અભિગમ સાથે મૂળ-કારણ આયુર્વેદિક સારવાર.",
-    heroGovtTag: "ગુજરાતના સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC) ખાતે પૂર્વ આયુષ મેડિકલ ઓફિસર. ઓનલાઇન વિડીયો અને લુણાવાડા ક્લિનિક ખાતે રૂબરૂ પરામર્શ ઉપલબ્ધ.",
-    heroBtnBook: "એપોઇન્ટમેન્ટ બુક કરો",
-    heroBtnMeet: "ડૉ. અપેક્ષાનો પરિચય",
+    heroBadge: "વ્યક્તિગત આયુર્વેદિક આરોગ્ય સંભાળ",
+    heroHeading: "શ્રેષ્ઠ સ્વાસ્થ્યની સફર એવા ડૉક્ટરથી શરૂ થાય છે જે તમને ધ્યાનથી સાંભળે છે.",
+    heroDesc: "ડૉ. અપેક્ષા પટેલ સાથે પરંપરાગત આયુર્વેદિક સિદ્ધાંતો અને દર્દી-કેન્દ્રિત સંભાળનો સમન્વય ધરાવતું વ્યક્તિગત આયુર્વેદિક માર્ગદર્શન મેળવો.",
+    heroGovtTag: "BAMS • ૪+ વર્ષનો અનુભવ • સરકારી PHC આયુષ મેડિકલ ઓફિસર અનુભવ • ભારતભરમાં ઓનલાઇન અને લુણાવાડામાં રૂબરૂ પરામર્શ.",
+    heroBtnBook: "પરામર્શ બુક કરો",
+    heroBtnMeet: "ડૉ. અપેક્ષાને મળો",
     heroStat1Val: "૪+ વર્ષ",
     heroStat1Lbl: "તબીબી અનુભવ",
     heroStat2Val: "સરકારી PHC",
     heroStat2Lbl: "આયુષ મેડિકલ ઓફિસર",
     heroStat3Val: "BAMS",
     heroStat3Lbl: "આયુર્વેદિક ચિકિત્સક",
-    heroStat4Val: "ઓનલાઇન & રૂબરૂ",
-    heroStat4Lbl: "વિશ્વભર & લુણાવાડા",
+    heroStat4Val: "હાઇબ્રિડ OPD",
+    heroStat4Lbl: "ભારત & લુણાવાડા",
 
     introBadge: "ડૉક્ટર પરિચય અને લાયકાત",
     introHeading: "શાસ્ત્રીય આયુર્વેદ પર આધારિત સહાનુભૂતિપૂર્ણ અને મૂળ-કારણ સારવાર",
     introDegree: "BAMS – બેચલર ઓફ આયુર્વેદિક મેડિસિન એન્ડ સર્જરી",
     introBio1: "ડૉ. અપેક્ષા પટેલ એક સમર્પિત આયુર્વેદિક ચિકિત્સક છે, જે રોગના મૂળ કારણને સમજીને સચોટ સારવાર આપવા માટે પ્રતિબદ્ધ છે. ગુજરાતના સરકારી PHC ખાતે આયુષ મેડિકલ ઓફિસર તરીકે સેવા આપીને તેમણે વિવિધ રોગોના નિદાનનો ઊંડો અનુભવ મેળવ્યો છે.",
     introBio2: "તેમની સારવાર પદ્ધતિ માત્ર લક્ષણોને દબાવવાને બદલે દર્દીની પ્રકૃતિ, અગ્નિ, દિનચર્યા અને પથ્ય-અપથ્ય આહાર પર આધારિત હોય છે.",
-    introBtnStory: "સંપૂર્ણ પરિચય વાંચો",
+    introBtnStory: "તમારા ડૉક્ટરને ઓળખો",
 
     servicesBadge: "પરામર્શ સેવાઓ",
     servicesHeading: "વ્યક્તિગત આયુર્વેદિક પરામર્શ",
     servicesSub: "તમારી પ્રકૃતિ અને સ્વાસ્થ્ય સ્થિતિ અનુસાર પ્રામાણિક આયુર્વેદિક માર્ગદર્શન.",
 
-    whyBadge: "ડૉ. અપેક્ષાને કેમ પસંદ કરવા",
-    whyHeading: "વિશ્વાસ અને અનુભવ પર આધારિત સારવાર",
-    whySub: "પારદર્શિતા, તબીબી નીતિશાસ્ત્ર અને તમારી માતૃભાષામાં સરળ પરામર્શ.",
+    whyBadge: "વિશ્વસનીય આયુર્વેદ સંભાળ",
+    whyHeading: "દર્દીઓ આયુર્વેદ અપેક્ષાને કેમ પસંદ કરે છે",
+    whySub: "પારદર્શિતા, તબીબી નીતિશાસ્ત્ર અને ગુજરાતી, હિન્દી તથા અંગ્રેજીમાં સરળ પરામર્શ.",
     why1Title: "૪+ વર્ષનો ક્લિનિકલ અનુભવ",
     why1Desc: "જાહેર આરોગ્ય કેન્દ્રો અને ક્લિનિકમાં હજારો દર્દીઓની સફળ તપાસ અને સારવારનો અનુભવ.",
     why2Title: "સરકારી PHC સેવા અનુભવ",
@@ -360,35 +360,35 @@ const I18N = {
     btnWhatsApp: "व्हाट्सएप",
     myBookingsLabel: "मेरी बुकिंग",
 
-    heroBadge: "BAMS • ४+ वर्षों का क्लिनिकल अनुभव • सरकारी PHC सेवा",
-    heroHeading: "स्थायी स्वास्थ्य और संतुलन के लिए प्रामाणिक आयुर्वेदिक चिकित्सा",
-    heroDesc: "डॉ. अपेक्षा पटेल (BAMS) द्वारा पारंपरिक शास्त्रीय ज्ञान और रोगी-केंद्रित दृष्टिकोण के साथ व्यक्तिगत, मूल-कारण आयुर्वेदिक उपचार।",
-    heroGovtTag: "गुजरात के सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC) में पूर्व आयुष मेडिकल ऑफिसर। विश्वभर में ऑनलाइन वीडियो परामर्श और लूणावाडा क्लिनिक में प्रत्यक्ष भेंट उपलब्ध।",
-    heroBtnBook: "अपॉइंटमेंट बुक करें",
-    heroBtnMeet: "डॉक्टर से मिलें",
+    heroBadge: "व्यक्तिगत आयुर्वेदिक स्वास्थ्य देखभाल",
+    heroHeading: "बेहतर स्वास्थ्य की आपकी यात्रा एक ऐसी डॉक्टर से शुरू होती है जो ध्यान से सुनती हैं।",
+    heroDesc: "डॉ. अपेक्षा पटेल के साथ पारंपरिक आयुर्वेदिक सिद्धांतों और करुणामय, रोगी-केंद्रित देखभाल का अनुभव करें।",
+    heroGovtTag: "BAMS • ४+ वर्षों का अनुभव • सरकारी PHC आयुष मेडिकल ऑफिसर अनुभव • भारतभर में ऑनलाइन और लूणावाडा में प्रत्यक्ष परामर्श।",
+    heroBtnBook: "परामर्श बुक करें",
+    heroBtnMeet: "डॉ. अपेक्षा से मिलें",
     heroStat1Val: "४+ वर्ष",
     heroStat1Lbl: "क्लिनिकल अनुभव",
     heroStat2Val: "सरकारी PHC",
     heroStat2Lbl: "आयुष मेडिकल ऑफिसर",
     heroStat3Val: "BAMS",
     heroStat3Lbl: "आयुर्वेदिक चिकित्सक",
-    heroStat4Val: "ऑनलाइन व क्लिनिक",
-    heroStat4Lbl: "वैश्विक व लूणावाडा",
+    heroStat4Val: "हाइब्रिड OPD",
+    heroStat4Lbl: "भारत व लूणावाडा",
 
     introBadge: "डॉक्टर परिचय और योग्यता",
     introHeading: "शास्त्रीय आयुर्वेद पर आधारित सहानुभूतिपूर्ण और मूल-कारण उपचार",
     introDegree: "BAMS – बैचलर ऑफ आयुर्वेदिक मेडिसिन एंड सर्जरी",
     introBio1: "डॉ. अपेक्षा पटेल एक अनुभवी आयुर्वेदिक चिकित्सक हैं जो रोगी-केंद्रित और बीमारी के मूल कारण के निवारण के लिए समर्पित हैं। गुजरात के सरकारी PHC में आयुष मेडिकल ऑफिसर के रूप में सेवा देने के बाद उनके पास विविध रोगों के निदान का गहरा अनुभव है।",
     introBio2: "उनका चिकित्सा दर्शन केवल लक्षणों को दबाने के बजाय रोगी की प्रकृति, अग्नि, दिनचर्या और पथ्य-अपथ्य आहार को संतुलित करना है।",
-    introBtnStory: "पूरा परिचय पढ़ें",
+    introBtnStory: "अपनी डॉक्टर को जानें",
 
     servicesBadge: "परामर्श सेवाएं",
     servicesHeading: "व्यक्तिगत आयुर्वेदिक परामर्श",
     servicesSub: "आपकी शारीरिक प्रकृति और स्वास्थ्य इतिहास के अनुसार नैतिक एवं प्रामाणिक मार्गदर्शन।",
 
-    whyBadge: "डॉ. अपेक्षा को क्यों चुनें",
-    whyHeading: "विश्वास और अनुभव पर आधारित चिकित्सा",
-    whySub: "पारदर्शिता, चिकित्सा नैतिकता और आपकी भाषा में सहज संवाद।",
+    whyBadge: "विश्वसनीय आयुर्वेद देखभाल",
+    whyHeading: "मरीज आयुर्वेद अपेक्षा को क्यों चुनते हैं",
+    whySub: "पारदर्शिता, चिकित्सा नैतिकता और गुजराती, हिन्दी व अंग्रेजी में सहज संवाद।",
     why1Title: "४+ वर्षों का क्लिनिकल अनुभव",
     why1Desc: "सार्वजनिक स्वास्थ्य केंद्रों और क्लिनिक में हजारों रोगियों के सफल उपचार का अनुभव।",
     why2Title: "सरकारी PHC सेवा अनुभव",
@@ -979,22 +979,22 @@ function renderServices() {
     const btnText = t('btnBookNow', 'Book Appointment');
 
     return `
-      <div class="bg-white rounded-3xl p-6 sm:p-7 border border-[#174C3C]/10 shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-5">
-        <div class="space-y-4">
+      <div class="bg-white rounded-3xl p-6 sm:p-7 border border-[#164E3B]/10 shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-5 h-full">
+        <div class="flex-1 flex flex-col space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <div class="w-11 h-11 rounded-2xl bg-[#EEF3ED] text-[#174C3C] flex items-center justify-center flex-shrink-0">
+            <div class="w-11 h-11 rounded-2xl bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center flex-shrink-0">
               <i data-lucide="${s.icon}" class="w-5 h-5"></i>
             </div>
-            <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FAF8F1] text-[#174C3C] border border-[#EDE5D5]">
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FAF8F2] text-[#164E3B] border border-[#EAE3D3]">
               ${escapeHtml(s.category)}
             </span>
           </div>
           <div>
-            <h3 class="font-serif text-xl font-bold text-[#23302A] leading-snug">${escapeHtml(title)}</h3>
+            <h3 class="font-serif text-xl font-bold text-[#26312B] leading-snug sm:min-h-[3.25rem]">${escapeHtml(title)}</h3>
             <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mt-2">${escapeHtml(desc)}</p>
           </div>
-          <div class="p-3 rounded-xl bg-[#FAF8F1] border border-[#EDE5D5] text-xs text-[#23302A]">
-            <strong class="font-semibold text-[#174C3C]">${currentLang === 'gu' ? 'મુખ્ય લક્ષણો:' : (currentLang === 'hi' ? 'प्रमुख लक्षण:' : 'Indications:')}</strong>
+          <div class="mt-auto p-3.5 rounded-xl bg-[#FAF8F2] border border-[#EAE3D3] text-xs text-[#26312B]">
+            <strong class="font-semibold text-[#164E3B]">${currentLang === 'gu' ? 'મુખ્ય લક્ષણો:' : (currentLang === 'hi' ? 'प्रमुख लक्षण:' : 'Indications:')}</strong>
             <span class="text-stone-600 block mt-0.5">${escapeHtml(idealFor)}</span>
           </div>
         </div>
@@ -1002,7 +1002,7 @@ function renderServices() {
           <span class="text-xs font-medium text-stone-500">
             ${currentLang === 'gu' ? 'ઓનલાઇન / રૂબરૂ' : (currentLang === 'hi' ? 'ऑनलाइन / प्रत्यक्ष' : 'Online / In-Person')}
           </span>
-          <button onclick="selectServiceForBooking('${s.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-[#FAF8F1] font-semibold text-xs transition-colors">
+          <button onclick="selectServiceForBooking('${s.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-[#FAF8F2] font-semibold text-xs transition-colors">
             <span>${escapeHtml(btnText)}</span>
             <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
           </button>
@@ -1168,9 +1168,9 @@ async function updateTimeSlotsUI() {
       if (isDisabled) {
         const badgeText = isBooked ? t('slotBooked') : (isPast ? t('slotPast') : t('slotOff'));
         return `
-          <div class="px-2.5 py-2.5 rounded-xl border border-stone-200 bg-stone-100/80 text-stone-400 text-xs font-medium flex items-center justify-between gap-1.5 cursor-not-allowed">
-            <span class="truncate">${escapeHtml(s.time_slot)}</span>
-            <span class="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${isBooked ? 'bg-red-100 text-red-700' : 'bg-stone-200 text-stone-600'}">${escapeHtml(badgeText)}</span>
+          <div class="px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-100/80 text-stone-400 text-xs font-medium flex items-center justify-between gap-2 cursor-not-allowed">
+            <span class="whitespace-nowrap">${escapeHtml(s.time_slot)}</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase flex-shrink-0 ${isBooked ? 'bg-red-100 text-red-700' : 'bg-stone-200 text-stone-600'}">${escapeHtml(badgeText)}</span>
           </div>
         `;
       }
@@ -1178,9 +1178,9 @@ async function updateTimeSlotsUI() {
       return `
         <label class="cursor-pointer">
           <input type="radio" name="timeSlot" value="${escapeHtml(s.time_slot)}" class="sr-only peer" ${shouldCheck ? 'checked' : ''} required>
-          <div class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-charcoal text-xs font-semibold peer-checked:bg-[#174C3C] peer-checked:text-[#FAF8F1] peer-checked:border-[#174C3C] hover:border-[#174C3C]/50 transition-all flex items-center justify-between gap-1.5">
-            <span class="truncate">${escapeHtml(s.time_slot)}</span>
-            <span class="w-2 h-2 rounded-full bg-emerald-500 peer-checked:bg-[#B89A5A] flex-shrink-0"></span>
+          <div class="px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-charcoal text-xs font-semibold peer-checked:bg-[#164E3B] peer-checked:text-[#FAF8F2] peer-checked:border-[#164E3B] hover:border-[#164E3B]/50 transition-all flex items-center justify-between gap-2">
+            <span class="whitespace-nowrap">${escapeHtml(s.time_slot)}</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500 peer-checked:bg-[#B89B62] flex-shrink-0"></span>
           </div>
         </label>
       `;
@@ -1820,16 +1820,16 @@ function renderMyBookingsList() {
   if (!list) return;
 
   const lookupBox = `
-    <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 text-xs">
-      <div class="font-semibold text-[#23302A]">Find Booking &amp; Receipt from Another Device</div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <input type="text" id="lookupBookingId" placeholder="Ref ID (e.g. AP-123456)" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs font-mono">
-        <input type="tel" id="lookupBookingPhone" placeholder="10-digit mobile" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs">
+    <div class="p-4 rounded-2xl bg-[#FAF8F2] border border-[#EAE3D3] space-y-2.5 text-xs">
+      <div class="font-serif font-bold text-sm text-[#26312B]">Find Booking &amp; Receipt from Another Device</div>
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+        <input type="text" id="lookupBookingId" placeholder="Ref ID (e.g. AP-123456)" class="sm:col-span-5 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-mono focus:ring-2 focus:ring-[#164E3B] focus:outline-none">
+        <input type="tel" id="lookupBookingPhone" placeholder="10-digit mobile" class="sm:col-span-4 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs focus:ring-2 focus:ring-[#164E3B] focus:outline-none">
+        <button type="button" onclick="lookupPatientBooking()" class="sm:col-span-3 w-full px-3.5 py-2 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-white font-semibold text-xs whitespace-nowrap transition-colors">
+          Find Booking
+        </button>
       </div>
       <div id="lookupBookingStatus" class="hidden"></div>
-      <button type="button" onclick="lookupPatientBooking()" class="px-3.5 py-1.5 rounded-lg bg-[#174C3C] hover:bg-[#0f3529] text-white font-semibold text-[11px]">
-        Find Booking
-      </button>
     </div>
   `;
 
