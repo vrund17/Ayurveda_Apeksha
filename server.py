@@ -22,6 +22,7 @@ import smtplib
 from io import BytesIO
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.utils import parseaddr
 import urllib.parse
 from datetime import datetime
 from flask import Flask, request, jsonify, send_from_directory, make_response, render_template_string
@@ -1555,10 +1556,11 @@ def _dispatch_email(recipient, subject, body, app_id, email_type, html_body=None
         if html_body:
             msg.attach(MIMEText(html_body, "html", "utf-8"))
 
+        envelope_from = parseaddr(smtp_from)[1] or smtp_user
         server = smtplib.SMTP(smtp_host, smtp_port, timeout=10)
         server.starttls()
         server.login(smtp_user, smtp_password)
-        server.sendmail(smtp_from, [recipient], msg.as_string())
+        server.sendmail(envelope_from, [recipient], msg.as_string())
         server.quit()
         db.log_email(app_id, recipient, email_type, subject, "SENT", None)
         return True
