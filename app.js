@@ -1442,46 +1442,46 @@ function openPaymentCheckoutModal(appData, bookingMeta = {}) {
   const header = modal.querySelector('.text-center.pb-2');
   if (header) {
     header.innerHTML = `
-      <div class="w-12 h-12 rounded-full bg-[#EEF3ED] text-[#174C3C] flex items-center justify-center mx-auto mb-2 border border-[#A8BFA5]">
-        <i data-lucide="shield-check" class="w-6 h-6"></i>
+      <div class="w-10 h-10 rounded-full bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center mx-auto mb-1.5 border border-[#A5B99A]">
+        <i data-lucide="shield-check" class="w-5 h-5"></i>
       </div>
-      <h3 class="font-serif text-xl sm:text-2xl font-bold text-[#23302A]">Complete Your Booking</h3>
-      <p class="text-xs text-stone-500 mt-0.5">Slot temporarily held for 15 minutes • Ref: <strong class="font-mono text-[#174C3C]">${escapeHtml(appData.id)}</strong></p>
+      <h3 class="font-serif text-xl font-bold text-[#26312B]">Complete Your Booking</h3>
+      <p class="text-xs text-stone-500 mt-0.5">Slot temporarily held for 15 minutes • Ref: <strong class="font-mono text-[#164E3B]">${escapeHtml(appData.id)}</strong></p>
     `;
   }
 
   details.innerHTML = `
-    <div class="space-y-4 text-xs">
-      <div class="p-4 rounded-2xl bg-[#FAF8F1] border border-[#EDE5D5] space-y-1.5">
-        <div class="flex justify-between"><span class="text-stone-500">Patient:</span><strong class="text-[#23302A]">${escapeHtml(appData.patient_name)}</strong></div>
+    <div class="space-y-3 text-xs">
+      <div class="p-3.5 rounded-2xl bg-[#FAF8F2] border border-[#EAE3D3] space-y-1">
+        <div class="flex justify-between"><span class="text-stone-500">Patient:</span><strong class="text-[#26312B]">${escapeHtml(appData.patient_name)}</strong></div>
         <div class="flex justify-between"><span class="text-stone-500">Mobile:</span><span>${escapeHtml(appData.phone)}</span></div>
-        <div class="flex justify-between"><span class="text-stone-500">Consultation:</span><strong class="text-[#174C3C]">${escapeHtml(appData.consultation_mode)}</strong></div>
+        <div class="flex justify-between"><span class="text-stone-500">Consultation:</span><strong class="text-[#164E3B]">${escapeHtml(appData.consultation_mode)}</strong></div>
         <div class="flex justify-between"><span class="text-stone-500">Date &amp; Slot:</span><strong>${escapeHtml(appData.appointment_date)} (${escapeHtml(appData.time_slot)})</strong></div>
-        <div class="flex justify-between pt-2 border-t border-[#EDE5D5] text-sm">
+        <div class="flex justify-between pt-1.5 border-t border-[#EAE3D3] text-sm">
           <span class="font-semibold text-stone-700">Consultation Fee:</span>
-          <strong class="font-bold text-[#174C3C]">₹${parseFloat(appData.fee).toFixed(0)}</strong>
+          <strong class="font-bold text-[#164E3B]">₹${parseFloat(appData.fee).toFixed(0)}</strong>
         </div>
       </div>
 
-      <div id="paymentActionStatus" class="hidden p-3.5 rounded-xl text-xs"></div>
+      <div id="paymentActionStatus" class="hidden p-3 rounded-xl text-xs"></div>
 
-      <div class="space-y-2.5">
+      <div class="space-y-2">
         <button id="btnPayRazorpay" onclick='launchRazorpayForAppointment(${JSON.stringify(appData).replace(/'/g, "&#39;")})'
-          class="w-full py-3.5 px-4 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors">
-          <i data-lucide="lock" class="w-4 h-4 text-[#B89A5A]"></i>
+          class="w-full py-3 px-4 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors">
+          <i data-lucide="lock" class="w-4 h-4 text-[#B89B62]"></i>
           <span>Pay ₹${parseFloat(appData.fee).toFixed(0)} Securely via Razorpay</span>
         </button>
 
         ${allowClinic ? `
           <button id="btnPayAtClinic" onclick='confirmPayAtClinic("${escapeHtml(appData.id)}")'
-            class="w-full py-3 px-4 rounded-xl border border-[#174C3C] bg-white hover:bg-[#EEF3ED] text-[#174C3C] font-semibold text-xs flex items-center justify-center gap-2 transition-colors">
+            class="w-full py-2.5 px-4 rounded-xl border border-[#164E3B] bg-white hover:bg-[#E7EFE7] text-[#164E3B] font-semibold text-xs flex items-center justify-center gap-2 transition-colors">
             <i data-lucide="building-2" class="w-4 h-4"></i>
             <span>Book In-Person &amp; Pay ₹${parseFloat(appData.fee).toFixed(0)} at Clinic</span>
           </button>
         ` : ''}
 
         <button onclick='cancelPendingCheckout("${escapeHtml(appData.id)}")'
-          class="w-full py-2 text-stone-500 hover:text-stone-800 text-xs font-medium">
+          class="w-full py-1.5 text-stone-500 hover:text-stone-800 text-xs font-medium">
           Cancel &amp; Release Slot
         </button>
       </div>
