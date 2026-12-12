@@ -56,7 +56,10 @@ def ensure_db_initialized():
         _last_init_error = None
         return True
     except Exception as _init_err:
-        _last_init_error = type(_init_err).__name__
+        import traceback
+        tb_list = traceback.extract_tb(_init_err.__traceback__)
+        loc = f"{os.path.basename(tb_list[-1].filename)}:{tb_list[-1].lineno}({tb_list[-1].name})" if tb_list else ""
+        _last_init_error = f"{type(_init_err).__name__}@{loc}: {str(_init_err)[:140]}"
         print(f"[WARN] Database init deferred: {_last_init_error}")
         return False
 
