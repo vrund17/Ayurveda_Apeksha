@@ -576,6 +576,9 @@ class AyurvedaSystemTests(unittest.TestCase):
         r_home = self.client.get("/")
         csp = r_home.headers.get("Content-Security-Policy", "")
         self.assertIn("https://unpkg.com", csp.split("connect-src")[1].split(";")[0])
+        pp = r_home.headers.get("Permissions-Policy", "")
+        self.assertIn('"https://checkout.razorpay.com"', pp)
+        self.assertNotIn("'https://checkout.razorpay.com'", pp)
 
         # Repeated typos (400) must not prematurely exhaust valid submission rate quota (6 attempts -> still allowed)
         for _ in range(6):
