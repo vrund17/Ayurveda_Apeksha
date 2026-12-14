@@ -568,6 +568,34 @@ class AyurvedaSystemTests(unittest.TestCase):
             else:
                 os.environ["RAZORPAY_KEY_SECRET"] = orig_sec
 
+    def test_16_contact_validation_rate_limit_and_csp(self):
+        import server as srv
+        srv.security_limiter.endpoint_counts.clear()
+
+        # CSP allows unpkg.com in connect-src so DevTools lucide.min.js.map never blocks
+        r_home = self.client.get("/")
+        csp = r_home.headers.get("Content-Security-Policy", "")
+        self.assertIn("https://unpkg.com", csp.split("connect-src")[1].split(";")[0])
+
+        # Repeated typos (400) must not prematurely exhaust valid submission rate quota (6 attempts -> still allowed)
+        for _ in range(6):
+            r_bad = self.client.post("/api/contact", json={
+                "name": "Test User",
+                "phone": "12345",
+                "message": "Question about consultation"
+            })
+            self.assertEqual(r_bad.status_code, 400)
+
+        # Valid inquiry still succeeds (201)
+        r_ok = self.client.post("/api/contact", json={
+            "name": "Meera Patel",
+            "phone": "9876501234",
+            "message": "Looking for online consultation timings."
+        })
+        self.assertEqual(r_ok.status_code, 201)
+        self.assertTrue(r_ok.get_json()["success"])
+        srv.security_limiter.endpoint_counts.clear()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

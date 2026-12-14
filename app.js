@@ -1298,32 +1298,117 @@ function setupEventListeners() {
   updateTimeSlotsUI();
 }
 
+function setContactFormStatus(msg, isError = false) {
+  let statusEl = document.getElementById('contactFormStatus');
+  const form = document.getElementById('contactForm');
+  if (!statusEl && form) {
+    statusEl = document.createElement('div');
+    statusEl.id = 'contactFormStatus';
+    form.prepend(statusEl);
+  }
+  if (!statusEl) return;
+  if (!msg) {
+    statusEl.className = 'hidden';
+    statusEl.textContent = '';
+    return;
+  }
+  statusEl.className = isError
+    ? 'p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium'
+    : 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium';
+  statusEl.textContent = msg;
+}
+
 async function handleContactSubmit(e) {
   e.preventDefault();
-  const name = document.getElementById('contactName')?.value.trim() || '';
-  const phone = document.getElementById('contactPhone')?.value.trim() || '';
-  const email = document.getElementById('contactEmail')?.value.trim() || '';
-  const msg = document.getElementById('contactMessage')?.value.trim() || '';
+  const form = e.target;
+  if (form?.dataset.submitting === 'true') return;
 
-  if (!name || !phone || !msg) {
-    showToast('Please fill in your name, mobile number, and message.', true);
+  setContactFormStatus('');
+  const nameEl = document.getElementById('contactName');
+  const phoneEl = document.getElementById('contactPhone');
+  const emailEl = document.getElementById('contactEmail');
+  const msgEl = document.getElementById('contactMessage');
+
+  const name = nameEl?.value.trim() || '';
+  const phone = phoneEl?.value.trim() || '';
+  const email = emailEl?.value.trim() || '';
+  const msg = msgEl?.value.trim() || '';
+
+  if (!name || name.length < 2) {
+    const errText = t('errNameRequired', 'Please enter your full name (minimum 2 characters).');
+    setContactFormStatus(errText, true);
+    showToast(errText, true);
+    nameEl?.focus();
     return;
+  }
+
+  const validPhone = normalizePhoneInput(phone);
+  if (!validPhone) {
+    const errText = t('errPhoneInvalid', 'Please enter a valid 10-digit Indian mobile number starting with 6–9.');
+    setContactFormStatus(errText, true);
+    showToast(errText, true);
+    phoneEl?.focus();
+    return;
+  }
+
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    const errText = t('errEmailInvalid', 'Please enter a valid email address.');
+    setContactFormStatus(errText, true);
+    showToast(errText, true);
+    emailEl?.focus();
+    return;
+  }
+
+  if (!msg || msg.length < 5) {
+    const errText = 'Please enter a brief message or question (minimum 5 characters).';
+    setContactFormStatus(errText, true);
+    showToast(errText, true);
+    msgEl?.focus();
+    return;
+  }
+
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+  form.dataset.submitting = 'true';
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+    submitBtn.innerHTML = '<span>Sending Inquiry...</span>';
   }
 
   try {
     const res = await fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, phone, email, message: msg, subject: 'Website Patient Inquiry' })
+      body: JSON.stringify({ name, phone: validPhone, email, message: msg, subject: 'Website Patient Inquiry' })
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 429) {
+      throw new Error(data.error || 'Too many submissions in a short window. Please wait a minute or use WhatsApp.');
+    }
     if (!res.ok || !data.success) {
       throw new Error(data.error || 'Could not submit inquiry.');
     }
-    showToast(currentLang === 'gu' ? 'તમારો સંદેશ સફળતાપૂર્વક મોકલવામાં આવ્યો છે.' : (currentLang === 'hi' ? 'आपका संदेश सफलतापूर्वक भेजा गया है।' : 'Your inquiry has been received by Dr. Apkesha Patel’s desk.'));
-    e.target.reset();
+    const okMsg = currentLang === 'gu'
+      ? 'તમારો સંદેશ સફળતાપૂર્વક મોકલવામાં આવ્યો છે.'
+      : (currentLang === 'hi'
+        ? 'आपका संदेश सफलतापूर्वक भेजा गया है।'
+        : 'Your inquiry has been received by Dr. Apkesha Patel’s desk.');
+    setContactFormStatus(okMsg, false);
+    showToast(okMsg);
+    form.reset();
   } catch (err) {
-    showToast(err.message || 'Could not send inquiry. Please contact via WhatsApp.', true);
+    const errMsg = err.message || 'Could not send inquiry. Please contact via WhatsApp.';
+    setContactFormStatus(errMsg, true);
+    showToast(errMsg, true);
+  } finally {
+    delete form.dataset.submitting;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+      submitBtn.innerHTML = originalBtnHtml;
+      initLucideIcons();
+    }
   }
 }
 

@@ -234,7 +234,7 @@ def add_headers(response):
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data: https:; "
-        "connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://lumberjack.razorpay.com https://wa.me; "
+        "connect-src 'self' https://unpkg.com https://api.razorpay.com https://checkout.razorpay.com https://lumberjack.razorpay.com https://wa.me; "
         "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; "
         "object-src 'none'; "
         "base-uri 'self';"
@@ -2005,8 +2005,8 @@ def api_payment_invoice_html(app_id):
 def api_contact():
     ip = get_client_ip()
     if request.method == "POST":
-        if not security_limiter.check_rate(ip, "post_contact", max_requests=5, window_seconds=60):
-            return jsonify({"success": False, "error": "Too many inquiry submissions. Please wait a moment."}), 429
+        if not security_limiter.check_rate(ip, "post_contact_flood", max_requests=30, window_seconds=60):
+            return jsonify({"success": False, "error": "Too many inquiry attempts. Please wait a minute or reach us on WhatsApp."}), 429
 
         data = request.get_json(silent=True) or {}
         name = sanitize_text(data.get("name"), 100)
@@ -2015,14 +2015,18 @@ def api_contact():
         subject = sanitize_text(data.get("subject", "Website Enquiry"), 150)
         message = sanitize_text(data.get("message"), 2000)
 
-        if not name or not phone or not message:
-            return jsonify({"success": False, "error": "Name, phone number, and message are required"}), 400
-        if not validate_indian_phone(phone):
-            return jsonify({"success": False, "error": "Please enter a valid 10-digit mobile number"}), 400
+        if not name or len(name) < 2 or not phone or not message or len(message) < 5:
+            return jsonify({"success": False, "error": "Please provide your name, 10-digit mobile number, and message (minimum 5 characters)."}), 400
+        valid_phone = validate_indian_phone(phone)
+        if not valid_phone:
+            return jsonify({"success": False, "error": "Please enter a valid 10-digit Indian mobile number (starting with 6-9)."}), 400
         if email and not validate_email(email):
-            return jsonify({"success": False, "error": "Please enter a valid email address"}), 400
+            return jsonify({"success": False, "error": "Please enter a valid email address."}), 400
 
-        cid = db.create_contact(name, phone, email, subject, message)
+        if not security_limiter.check_rate(ip, "post_contact", max_requests=8, window_seconds=60):
+            return jsonify({"success": False, "error": "Too many inquiry submissions. Please wait a minute before sending another message."}), 429
+
+        cid = db.create_contact(name, f"+91 {valid_phone}", email, subject, message)
         return jsonify({"success": True, "message": "Thank you! Your message has been received.", "contact_id": cid}), 201
 
     if not is_doctor_authenticated():

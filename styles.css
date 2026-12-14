@@ -359,3 +359,172 @@ button:focus-visible, a:focus-visible {
   -webkit-overflow-scrolling: touch;
   max-width: 100%;
 }
+
+/* ==========================================================================
+   5% MUTED AYURVEDIC ORANGE ACCENT LAYER (#D97732, #F4E3D3, #FFF7EF, #B85C20)
+   Preserves 95% Forest Green, Sage Green, Warm Ivory & Charcoal Brand Identity
+   ========================================================================== */
+:root {
+  --orange-accent: #D97732;
+  --orange-soft: #F4E3D3;
+  --orange-light: #FFF7EF;
+  --orange-hover: #B85C20;
+}
+
+#pageProgressBar {
+  background: linear-gradient(90deg, #164E3B 80%, var(--orange-accent) 100%) !important;
+}
+
+div.bg-\[\#123B2F\] span.bg-emerald-400 {
+  background-color: var(--orange-accent) !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 50, 0.3);
+}
+
+.nav-link::after {
+  background-color: var(--orange-accent) !important;
+}
+
+header .btn-book-nav,
+#pageContent > section:first-of-type a[href="#book-appointment"],
+#btnSubmitBooking {
+  background-color: #164E3B !important;
+  border: 1px solid rgba(217, 119, 50, 0.45) !important;
+  box-shadow: inset 0 -2.5px 0 var(--orange-accent), 0 6px 16px -6px rgba(22, 78, 59, 0.3) !important;
+  transition: all 0.22s ease !important;
+}
+
+header .btn-book-nav:hover,
+#pageContent > section:first-of-type a[href="#book-appointment"]:hover,
+#btnSubmitBooking:hover {
+  background-color: #123B2F !important;
+  border-color: var(--orange-accent) !important;
+  box-shadow: inset 0 -3px 0 var(--orange-accent), 0 10px 22px -6px rgba(184, 92, 32, 0.34) !important;
+}
+
+header .btn-book-nav svg,
+header .btn-book-nav i,
+#pageContent > section:first-of-type a[href="#book-appointment"] svg,
+#pageContent > section:first-of-type a[href="#book-appointment"] i,
+#btnSubmitBooking svg,
+#btnSubmitBooking i {
+  color: #F2A366 !important;
+}
+
+a.doc-whatsapp-link:not(.bg-forest):hover {
+  border-color: var(--orange-accent) !important;
+  background-color: var(--orange-light) !important;
+}
+
+a.doc-whatsapp-link:not(.bg-forest):hover svg {
+  color: var(--orange-hover) !important;
+}
+
+#pageContent > section:first-of-type .bg-sage-soft {
+  background-color: var(--orange-light) !important;
+  border-color: var(--orange-soft) !important;
+  color: var(--orange-hover) !important;
+}
+
+#pageContent > section:first-of-type .bg-sage-soft span.bg-forest {
+  background-color: var(--orange-accent) !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 50, 0.22);
+}
+
+#about [data-i18n="introBadge"],
+#services [data-i18n="servicesBadge"],
+#book-appointment [data-i18n="formBadge"] {
+  background-color: var(--orange-light) !important;
+  border-color: var(--orange-soft) !important;
+  color: var(--orange-hover) !important;
+}
+
+.editorial-frame .w-16.h-16,
+.editorial-frame .w-20.h-20 {
+  border-color: var(--orange-accent) !important;
+  box-shadow: 0 0 0 4px rgba(217, 119, 50, 0.16), 0 6px 14px rgba(0, 0, 0, 0.22) !important;
+}
+
+#about .grid.sm\:grid-cols-2 > div:nth-child(2),
+#about .grid.sm\:grid-cols-2 > div:nth-child(3) {
+  border-color: var(--orange-soft) !important;
+}
+
+#about .grid.sm\:grid-cols-2 > div:nth-child(2) svg,
+#about .grid.sm\:grid-cols-2 > div:nth-child(3) svg,
+#about svg[data-lucide="sprout"] {
+  color: var(--orange-accent) !important;
+}
+
+#servicesGrid > div:hover {
+  border-color: rgba(217, 119, 50, 0.48) !important;
+}
+
+#servicesGrid > div:nth-child(2),
+#servicesGrid > div:nth-child(5) {
+  border-color: var(--orange-soft) !important;
+  box-shadow: 0 10px 28px -10px rgba(217, 119, 50, 0.14), 0 4px 12px -4px rgba(22, 78, 59, 0.06) !important;
+}
+
+#servicesGrid > div:nth-child(2) .w-10.h-10,
+#servicesGrid > div:nth-child(5) .w-10.h-10 {
+  background-color: var(--orange-light) !important;
+  border: 1px solid var(--orange-soft) !important;
+  color: var(--orange-accent) !important;
+}
+
+#servicesGrid > div:nth-child(2) span.rounded-full,
+#servicesGrid > div:nth-child(5) span.rounded-full {
+  background-color: var(--orange-light) !important;
+  border-color: var(--orange-soft) !important;
+  color: var(--orange-hover) !important;
+}
+
+#servicesGrid > div button:hover {
+  background-color: #123B2F !important;
+  box-shadow: inset 0 -2px 0 var(--orange-accent) !important;
+}
+
+#servicesGrid > div button svg {
+  color: #F2A366 !important;
+}
+
+#consultation-modes .doc-online-fee,
+#consultation-modes .doc-inclinic-fee {
+  border-color: rgba(217, 119, 50, 0.72) !important;
+}
+
+#why-consult .divide-y > div:nth-child(odd) span.text-gold {
+  color: var(--orange-accent) !important;
+}
+
+#how-it-works span.uppercase {
+  background-color: var(--orange-light) !important;
+  border: 1px solid var(--orange-soft) !important;
+  color: var(--orange-hover) !important;
+}
+
+.journey-connector {
+  background: linear-gradient(90deg, rgba(22, 78, 59, 0.16), rgba(217, 119, 50, 0.55), rgba(22, 78, 59, 0.16)) !important;
+}
+
+#bookingProgressFill {
+  background: linear-gradient(90deg, #164E3B 72%, var(--orange-accent) 100%) !important;
+}
+
+#stepPill1.is-step-done,
+.booking-step-pill.is-step-active {
+  border-color: var(--orange-soft) !important;
+  background-color: var(--orange-light) !important;
+  color: var(--orange-hover) !important;
+}
+
+#appointmentForm input[name="consultationMode"][value="online"] + div .w-10.h-10 {
+  background-color: var(--orange-light) !important;
+  border: 1px solid var(--orange-soft) !important;
+  color: var(--orange-accent) !important;
+}
+
+#timeSlotsContainer label > div:not(.cursor-not-allowed):hover {
+  border-color: var(--orange-accent) !important;
+  background-color: var(--orange-light) !important;
+}
