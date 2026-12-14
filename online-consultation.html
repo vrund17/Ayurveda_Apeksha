@@ -79,21 +79,21 @@
 
   <!-- ================= STICKY HEADER ================= -->
   <header class="sticky top-0 z-40 glass-nav shadow-luxury-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
-      <a href="/" class="flex items-center gap-2.5 sm:gap-3 group flex-shrink-0">
-        <div class="w-10 h-10 rounded-2xl bg-forest flex items-center justify-center shadow-sm border border-gold/40 flex-shrink-0">
-          <i data-lucide="leaf" class="w-5 h-5 text-gold"></i>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-2 xl:gap-4">
+      <a href="/" class="flex items-center gap-2.5 group flex-shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-forest flex items-center justify-center shadow-sm border border-gold/40 flex-shrink-0">
+          <i data-lucide="leaf" class="w-4 h-4 sm:w-5 sm:h-5 text-gold"></i>
         </div>
         <div class="flex flex-col">
-          <div class="flex items-center gap-2">
-            <span class="font-serif text-lg sm:text-xl font-bold text-charcoal whitespace-nowrap tracking-tight">Ayurveda Apeksha</span>
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="font-serif text-base sm:text-lg 2xl:text-xl font-bold text-charcoal whitespace-nowrap tracking-tight">Ayurveda Apeksha</span>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sage-soft text-forest border border-sage whitespace-nowrap">BAMS</span>
           </div>
           <span class="text-[11px] text-stone-500 font-medium whitespace-nowrap doc-name">Dr. Apkesha Patel</span>
         </div>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-3.5 xl:gap-5 text-[13px]">
+      <nav class="hidden xl:flex items-center gap-3 2xl:gap-5">
         <a href="/" data-i18n="navHome" class="nav-link whitespace-nowrap">Home</a>
         <a href="/about" data-i18n="navAbout" class="nav-link whitespace-nowrap">About Doctor</a>
         <a href="/services" data-i18n="navServices" class="nav-link whitespace-nowrap">Services</a>
@@ -104,11 +104,11 @@
         <a href="/contact" data-i18n="navContact" class="nav-link whitespace-nowrap">Contact</a>
       </nav>
 
-      <div class="hidden sm:flex items-center gap-2 flex-shrink-0">
-        <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer"
-          class="doc-whatsapp-link hidden xl:flex px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-sage-soft text-forest text-xs font-semibold transition-colors items-center gap-1.5">
+      <div class="hidden sm:flex items-center gap-2 flex-shrink-0 ml-auto xl:ml-0">
+        <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" title="WhatsApp Clinic"
+          class="doc-whatsapp-link hidden xl:inline-flex p-2 2xl:px-3 2xl:py-2 rounded-xl border border-stone-300 bg-white hover:bg-sage-soft text-forest text-xs font-semibold transition-colors items-center gap-1.5">
           <i data-lucide="message-circle" class="w-4 h-4 text-forest"></i>
-          <span data-i18n="btnWhatsApp">WhatsApp</span>
+          <span class="hidden 2xl:inline" data-i18n="btnWhatsApp">WhatsApp</span>
         </a>
         <a href="/book-appointment"
           class="btn-book-nav bg-forest hover:bg-forest-dark text-ivory shadow-sm transition-colors flex items-center gap-1.5 whitespace-nowrap">
@@ -117,8 +117,8 @@
         </a>
       </div>
 
-      <div class="flex items-center gap-2 lg:hidden">
-        <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="p-2 rounded-lg text-forest bg-sage-soft border border-sage/70" aria-label="WhatsApp">
+      <div class="flex items-center gap-2 xl:hidden flex-shrink-0">
+        <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="sm:hidden p-2 rounded-lg text-forest bg-sage-soft border border-sage/70" aria-label="WhatsApp">
           <i data-lucide="message-circle" class="w-5 h-5 text-forest"></i>
         </a>
         <button onclick="toggleMobileMenu()" class="p-2 rounded-lg text-charcoal hover:bg-stone-100" aria-label="Toggle Menu">
@@ -127,8 +127,8 @@
       </div>
     </div>
 
-    <!-- Mobile Drawer -->
-    <div id="mobileMenuDrawer" class="hidden lg:hidden bg-ivory border-b border-beige px-5 py-4 space-y-2.5">
+    <!-- Mobile / Tablet Drawer -->
+    <div id="mobileMenuDrawer" class="hidden xl:hidden bg-ivory border-b border-beige px-5 py-4 space-y-2.5">
       <a href="/" class="block text-sm font-medium text-charcoal py-1.5" data-i18n="navHome">Home</a>
       <a href="/about" class="block text-sm font-medium text-charcoal py-1.5" data-i18n="navAbout">About Doctor</a>
       <a href="/services" class="block text-sm font-medium text-charcoal py-1.5" data-i18n="navServices">Services</a>
@@ -256,6 +256,10 @@
   </section>
 
   </main>
+
+  <!-- ================= FOOTER ================= -->
+
+  <!-- ================= FOOTER ================= -->
 
   <!-- ================= FOOTER ================= -->
   <footer class="bg-[#123B2F] text-stone-300 text-xs pt-12 pb-24 sm:pb-12 border-t border-forest/60">
