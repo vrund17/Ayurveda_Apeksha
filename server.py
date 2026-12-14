@@ -722,6 +722,191 @@ def api_toggle_day():
 # ============================================================
 # API: APPOINTMENTS
 # ============================================================
+ALLOWED_SEX_VALUES = {
+    "male": "Male",
+    "female": "Female",
+    "other": "Other",
+    "prefer not to say": "Prefer not to say",
+}
+
+PAST_MEDICAL_HISTORY_OPTIONS = {
+    "Diabetes",
+    "High Blood Pressure (Hypertension)",
+    "Thyroid Disorder",
+    "Heart Disease",
+    "Asthma",
+    "Kidney Disease",
+    "Liver Disease",
+    "Previous Surgery",
+    "Allergies",
+    "Other",
+    "No Previous Medical History",
+}
+
+COMORBIDITY_OPTIONS = {
+    "Diabetes Mellitus",
+    "Hypertension",
+    "Thyroid Disorders",
+    "Cardiovascular Disease",
+    "Chronic Kidney Disease",
+    "Chronic Liver Disease",
+    "Asthma / COPD",
+    "Obesity",
+    "Arthritis",
+    "PCOS / PCOD",
+    "Anemia",
+    "Neurological Disorders",
+    "Other",
+    "None",
+}
+
+KNOWN_ALLERGY_STATUSES = {
+    "": "",
+    "no known allergies": "No known allergies",
+    "known allergies": "Known allergies",
+    "other / specify": "Other / Specify",
+    "other": "Other / Specify",
+}
+
+SENSITIVE_INTAKE_FIELDS = (
+    "patient_address",
+    "past_medical_history",
+    "comorbidities",
+    "current_medications",
+    "known_allergies",
+    "assessment_data",
+)
+
+
+def _redact_intake_for_public(app_dict):
+    """Strip sensitive clinical/address fields before returning appointments to public/patient endpoints."""
+    if not isinstance(app_dict, dict):
+        return app_dict
+    sanitized = dict(app_dict)
+    for k in SENSITIVE_INTAKE_FIELDS:
+        sanitized.pop(k, None)
+    return sanitized
+
+
+def _validate_checklist_with_other(raw_val, allowed_options, exclusive_label, section_label):
+    """Validate optional multi-select medical checklist ensuring no conflict with 'None' and valid 'Other' text."""
+    if raw_val in (None, "", []):
+        return {"selected": [], "other": ""}, None
+
+    if isinstance(raw_val, str):
+        try:
+            raw_val = json.loads(raw_val)
+        except Exception:
+            items = [sanitize_text(x, 120) for x in raw_val.split(",") if sanitize_text(x, 120)]
+            raw_val = {"selected": items, "other": ""}
+
+    if isinstance(raw_val, list):
+        selected_raw = raw_val
+        other_raw = ""
+    elif isinstance(raw_val, dict):
+        selected_raw = raw_val.get("selected") or []
+        other_raw = raw_val.get("other") or ""
+    else:
+        return None, f"Invalid {section_label} format."
+
+    if not isinstance(selected_raw, list):
+        return None, f"Invalid {section_label} selection list."
+
+    allowed_lower = {opt.lower(): opt for opt in allowed_options}
+    cleaned = []
+    seen = set()
+    for item in selected_raw:
+        norm = sanitize_text(item, 120)
+        if not norm:
+            continue
+        canonical = allowed_lower.get(norm.lower())
+        if not canonical:
+            return None, f"Unrecognized option '{norm}' in {section_label}."
+        if canonical not in seen:
+            seen.add(canonical)
+            cleaned.append(canonical)
+
+    if exclusive_label in seen and len(seen) > 1:
+        return None, f"'{exclusive_label}' in {section_label} cannot be selected together with other conditions."
+
+    other_text = sanitize_text(other_raw, 300)
+    if "Other" in seen:
+        if len(other_text) < 2:
+            return None, f"Please specify the 'Other' condition in {section_label}."
+    else:
+        other_text = ""
+
+    return {"selected": cleaned, "other": other_text}, None
+
+
+def _validate_known_allergies(raw_val):
+    if raw_val in (None, ""):
+        return {"status": "", "details": ""}, None
+    if isinstance(raw_val, str):
+        s = sanitize_text(raw_val, 500)
+        if not s:
+            return {"status": "", "details": ""}, None
+        if s.lower() == "no known allergies":
+            return {"status": "No known allergies", "details": ""}, None
+        return {"status": "Known allergies", "details": s}, None
+    if not isinstance(raw_val, dict):
+        return None, "Invalid Known Allergies format."
+
+    raw_status = sanitize_text(raw_val.get("status") or "", 60).lower()
+    canonical_status = KNOWN_ALLERGY_STATUSES.get(raw_status)
+    if canonical_status is None:
+        return None, "Invalid Known Allergies option."
+
+    details = sanitize_text(raw_val.get("details") or "", 500)
+    if canonical_status in ("Known allergies", "Other / Specify"):
+        if len(details) < 2:
+            return None, "Please specify details for your known allergies."
+    else:
+        details = ""
+    return {"status": canonical_status, "details": details}, None
+
+
+def _format_checklist_display(raw_val, empty_text="Not specified"):
+    if not raw_val:
+        return empty_text
+    parsed = raw_val
+    if isinstance(raw_val, str):
+        try:
+            parsed = json.loads(raw_val)
+        except Exception:
+            return raw_val.strip() or empty_text
+    if isinstance(parsed, dict):
+        selected = parsed.get("selected") or []
+        other = (parsed.get("other") or "").strip()
+        parts = [str(x) for x in selected if x != "Other"]
+        if "Other" in selected or other:
+            parts.append(f"Other: {other}" if other else "Other")
+        return ", ".join(parts) if parts else empty_text
+    if isinstance(parsed, list):
+        return ", ".join(str(x) for x in parsed) if parsed else empty_text
+    return str(parsed)
+
+
+def _format_allergies_display(raw_val, empty_text="Not specified"):
+    if not raw_val:
+        return empty_text
+    parsed = raw_val
+    if isinstance(raw_val, str):
+        try:
+            parsed = json.loads(raw_val)
+        except Exception:
+            return raw_val.strip() or empty_text
+    if isinstance(parsed, dict):
+        status = (parsed.get("status") or "").strip()
+        details = (parsed.get("details") or "").strip()
+        if not status and not details:
+            return empty_text
+        if status == "No known allergies":
+            return "No known allergies"
+        return f"{status}: {details}" if (status and details) else (details or status)
+    return str(parsed)
+
+
 @app.route("/api/appointments", methods=["GET", "POST"])
 def api_appointments():
     ip = get_client_ip()
@@ -737,6 +922,9 @@ def api_appointments():
 
         patient_name = sanitize_text(data.get("patient_name") or data.get("name"), 100)
         raw_phone = sanitize_text(data.get("phone") or data.get("patient_phone"), 30)
+        raw_age = data.get("patient_age") if "patient_age" in data else data.get("age")
+        raw_sex = sanitize_text(data.get("patient_sex") or data.get("sex") or "", 40)
+        patient_address = sanitize_text(data.get("patient_address") or data.get("address") or "", 500)
         consultation_mode = sanitize_text(data.get("consultation_mode") or data.get("mode") or "Online Video Call", 60)
         appointment_date = sanitize_text(data.get("appointment_date") or data.get("date"), 20)
         time_slot = sanitize_text(data.get("time_slot") or data.get("time"), 60)
@@ -745,16 +933,58 @@ def api_appointments():
         language = sanitize_text(data.get("language") or "English", 30)
         raw_reason = data.get("reason_for_consultation") or data.get("notes") or ""
         reason = sanitize_text(raw_reason, 1000).strip()
+        current_medications = sanitize_text(data.get("current_medications") or "", 1000)
 
         if not patient_name or len(patient_name) < 2:
             return jsonify({"success": False, "error": "Please enter the patient's full name (at least 2 characters)."}), 400
 
+        # Validate patient age (required, integer 0..120)
+        age_str = "" if raw_age is None else str(raw_age).strip()
+        if isinstance(raw_age, bool) or not re.match(r'^\d+$', age_str):
+            return jsonify({"success": False, "error": "Please enter a valid age in years between 0 and 120."}), 400
+        patient_age = int(age_str)
+        if patient_age < 0 or patient_age > 120:
+            return jsonify({"success": False, "error": "Age must be between 0 and 120 years."}), 400
+
+        # Validate sex (required)
+        patient_sex = ALLOWED_SEX_VALUES.get(raw_sex.lower())
+        if not patient_sex:
+            return jsonify({"success": False, "error": "Please select the patient's sex."}), 400
+
+        # Validate phone & email
         valid_phone = validate_indian_phone(raw_phone)
         if not valid_phone:
             return jsonify({"success": False, "error": "Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8, or 9)."}), 400
 
         if email and not validate_email(email):
             return jsonify({"success": False, "error": "Please enter a valid email address or leave it blank."}), 400
+
+        # Validate address (required)
+        if not patient_address or len(patient_address.strip()) < 10:
+            return jsonify({"success": False, "error": "Please enter the complete patient address (house/street, city/village, district, state, PIN code)."}), 400
+
+        # Validate optional clinical sections
+        past_history, hist_err = _validate_checklist_with_other(
+            data.get("past_medical_history"),
+            PAST_MEDICAL_HISTORY_OPTIONS,
+            "No Previous Medical History",
+            "Past Medical History",
+        )
+        if hist_err:
+            return jsonify({"success": False, "error": hist_err}), 400
+
+        comorbidities, com_err = _validate_checklist_with_other(
+            data.get("comorbidities"),
+            COMORBIDITY_OPTIONS,
+            "None",
+            "Existing Comorbidities",
+        )
+        if com_err:
+            return jsonify({"success": False, "error": com_err}), 400
+
+        known_allergies, allergy_err = _validate_known_allergies(data.get("known_allergies"))
+        if allergy_err:
+            return jsonify({"success": False, "error": allergy_err}), 400
 
         if not appointment_date or not re.match(r'^\d{4}-\d{2}-\d{2}$', appointment_date):
             return jsonify({"success": False, "error": "Please select a valid consultation date."}), 400
@@ -812,6 +1042,13 @@ def api_appointments():
             "phone": formatted_phone,
             "email": email,
             "language": language,
+            "patient_age": patient_age,
+            "patient_sex": patient_sex,
+            "patient_address": patient_address,
+            "past_medical_history": past_history,
+            "comorbidities": comorbidities,
+            "current_medications": current_medications,
+            "known_allergies": known_allergies,
             "consultation_mode": canonical_mode,
             "appointment_date": appointment_date,
             "time_slot": time_slot,
@@ -843,7 +1080,7 @@ def api_appointments():
                 if payment_policy == "request_only"
                 else "Slot reserved! Please complete payment to confirm your consultation."
             ),
-            "appointment": created,
+            "appointment": _redact_intake_for_public(created),
             "reservation": reserve_res,
             "payment_policy": payment_policy,
             "payment_required": payment_required,
@@ -880,7 +1117,7 @@ def api_appointments():
             return jsonify({"success": False, "error": "Too many lookup requests. Please wait a moment."}), 429
         patient_app = db.get_patient_appointment(app_id, phone)
         if patient_app:
-            return jsonify({"success": True, "count": 1, "appointments": [patient_app]})
+            return jsonify({"success": True, "count": 1, "appointments": [_redact_intake_for_public(patient_app)]})
         return jsonify({"success": False, "error": "Appointment not found or mobile number verification failed."}), 403
 
     return jsonify({
@@ -906,7 +1143,7 @@ def api_appointment_detail(app_id):
             appointment = db.get_patient_appointment(clean_id, phone)
             if appointment:
                 payments = db.get_payments_for_appointment(clean_id)
-                return jsonify({"success": True, "appointment": appointment, "payments": payments})
+                return jsonify({"success": True, "appointment": _redact_intake_for_public(appointment), "payments": payments})
             return jsonify({"success": False, "error": "Mobile number verification failed"}), 403
 
         return jsonify({"success": False, "error": "Doctor authentication or mobile verification required"}), 401
@@ -1303,7 +1540,7 @@ def api_razorpay_verify():
     return jsonify({
         "success": True,
         "message": "Payment verified and appointment confirmed successfully!",
-        "appointment": updated_app,
+        "appointment": _redact_intake_for_public(updated_app),
         "payment": {
             "payment_id": razorpay_payment_id,
             "order_id": razorpay_order_id,
@@ -1338,7 +1575,7 @@ def api_razorpay_failed():
     return jsonify({
         "success": True,
         "message": "Payment failure recorded and slot reservation released.",
-        "appointment": db.get_appointment(app_id)
+        "appointment": _redact_intake_for_public(db.get_appointment(app_id))
     })
 
 
@@ -1366,7 +1603,7 @@ def api_razorpay_cancelled():
     return jsonify({
         "success": True,
         "message": "Payment cancelled and slot released.",
-        "appointment": db.get_appointment(app_id)
+        "appointment": _redact_intake_for_public(db.get_appointment(app_id))
     })
 
 
@@ -1411,7 +1648,7 @@ def api_pay_at_clinic():
         "success": True,
         "message": "In-person appointment booked! Please pay the fee at the Lunawada clinic desk upon arrival.",
         "payment": payment_record,
-        "appointment": updated_app
+        "appointment": _redact_intake_for_public(updated_app)
     })
 
 
@@ -1558,18 +1795,39 @@ def send_confirmation_emails(appointment, payment_id):
     safe_pay_status = html.escape(str(pay_status))
     safe_addr = html.escape(str(clinic_addr))
 
+    age_str = f"{appointment.get('patient_age')} yrs" if appointment.get("patient_age") is not None else "Not provided"
+    sex_str = appointment.get("patient_sex") or "Not provided"
+    p_addr_str = appointment.get("patient_address") or "Not provided"
+    hist_str = _format_checklist_display(appointment.get("past_medical_history"))
+    comorb_str = _format_checklist_display(appointment.get("comorbidities"))
+    meds_str = (appointment.get("current_medications") or "").strip() or "Not specified"
+    allergies_str = _format_allergies_display(appointment.get("known_allergies"))
+
+    safe_age_sex = html.escape(f"{age_str} • {sex_str}")
+    safe_paddr = html.escape(str(p_addr_str)).replace("\n", "<br/>")
+    safe_hist = html.escape(str(hist_str))
+    safe_comorb = html.escape(str(comorb_str))
+    safe_meds = html.escape(str(meds_str)).replace("\n", "<br/>")
+    safe_allergies = html.escape(str(allergies_str))
+
     if not db.is_email_already_sent(app_id, "DOCTOR_NOTIFICATION"):
         doctor_subject = f"Confirmed Booking & Payment – {app_id} ({appointment['patient_name']})"
         doctor_body = f"""DR. APKESHA PATEL | PAID CONSULTATION NOTIFICATION
 
 Appointment Reference: {app_id}
 Patient Name: {appointment['patient_name']}
+Age / Sex: {age_str} | {sex_str}
 Patient Phone: {appointment['phone']}
 Patient Email: {patient_email or 'Not provided'}
+Patient Address: {p_addr_str}
 Consultation Type: {appointment['consultation_mode']}
 Consultation Date: {appointment['appointment_date']}
 Consultation Time: {appointment['time_slot']}
 Brief Reason for Consultation: {reason}
+Past Medical History: {hist_str}
+Existing Comorbidities: {comorb_str}
+Current Medications: {meds_str}
+Known Allergies: {allergies_str}
 Payment Transaction ID: {payment_id}
 Payment Method: {pay_method}
 Amount Paid: {amount_str}
@@ -1594,10 +1852,16 @@ Manage in Doctor Portal:
         <table width="100%" cellspacing="0" cellpadding="8" style="border-collapse:collapse;font-size:13px;border:1px solid #E5E7EB;">
           <tr style="background:#F9FAFB;"><td style="width:42%;font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Appointment Reference</td><td style="border-bottom:1px solid #E5E7EB;font-weight:bold;color:#174C3C;">{safe_app_id}</td></tr>
           <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Patient Name</td><td style="border-bottom:1px solid #E5E7EB;">{safe_name}</td></tr>
-          <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Patient Contact</td><td style="border-bottom:1px solid #E5E7EB;">{safe_phone} &bull; {safe_pemail}</td></tr>
+          <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Age &amp; Sex</td><td style="border-bottom:1px solid #E5E7EB;">{safe_age_sex}</td></tr>
+          <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Patient Contact</td><td style="border-bottom:1px solid #E5E7EB;">{safe_phone} &bull; {safe_pemail}</td></tr>
+          <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Patient Address</td><td style="border-bottom:1px solid #E5E7EB;">{safe_paddr}</td></tr>
           <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Consultation Type</td><td style="border-bottom:1px solid #E5E7EB;">{safe_mode}</td></tr>
           <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Date &amp; Time</td><td style="border-bottom:1px solid #E5E7EB;">{safe_date} &bull; {safe_slot}</td></tr>
           <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Brief Reason for Consultation</td><td style="border-bottom:1px solid #E5E7EB;">{safe_reason}</td></tr>
+          <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Past Medical History</td><td style="border-bottom:1px solid #E5E7EB;">{safe_hist}</td></tr>
+          <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Existing Comorbidities</td><td style="border-bottom:1px solid #E5E7EB;">{safe_comorb}</td></tr>
+          <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Current Medications</td><td style="border-bottom:1px solid #E5E7EB;">{safe_meds}</td></tr>
+          <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Known Allergies</td><td style="border-bottom:1px solid #E5E7EB;">{safe_allergies}</td></tr>
           <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Payment Transaction ID</td><td style="border-bottom:1px solid #E5E7EB;font-family:monospace;">{safe_txn}</td></tr>
           <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Payment Method</td><td style="border-bottom:1px solid #E5E7EB;">{safe_method}</td></tr>
           <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Amount Paid</td><td style="border-bottom:1px solid #E5E7EB;font-weight:bold;color:#174C3C;">{amount_str}</td></tr>
@@ -1896,7 +2160,7 @@ def api_payment_receipt_json(app_id):
     return jsonify({
         "success": True,
         "doctor": {"doctor_name": settings.get("doctor_name"), "clinic_address": settings.get("clinic_address"), "phone": settings.get("phone")},
-        "appointment": appointment,
+        "appointment": appointment if is_doctor_authenticated() else _redact_intake_for_public(appointment),
         "payment": payments[0] if payments else None
     })
 

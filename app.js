@@ -161,11 +161,23 @@ const I18N = {
     formStepPayment: "Step 6: Secure Payment",
     lblName: "Full Name *",
     phName: "e.g. Rameshbhai Patel",
+    intakeBasicTitle: "Basic Details",
+    lblAge: "Age (Years) *",
+    phAge: "0–120",
+    lblSex: "Sex *",
+    lblAddress: "Residential Address *",
+    pastHistoryTitle: "Past Medical History",
+    pastHistoryDesc: "Please share any previous medical conditions or significant health issues.",
+    comorbTitle: "Existing Comorbidities",
+    comorbDesc: "Please select any ongoing health conditions that you currently have.",
+    additionalMedTitle: "Additional Medical Information",
+    lblMedications: "Current Medications",
+    lblAllergies: "Known Allergies",
     lblPhone: "Mobile Number (10 Digits) *",
     phPhone: "10-digit WhatsApp number",
     lblEmail: "Email Address (Optional)",
     phEmail: "e.g. name@example.com",
-    lblLang: "Preferred Consultation Language *",
+    lblLang: "Preferred Language *",
     lblReason: "Brief Reason for Consultation *",
     phReason: "Briefly share your symptoms, duration, or health goal (minimum 10 characters)...",
     btnSubmitRequest: "Proceed to Secure Payment",
@@ -179,6 +191,12 @@ const I18N = {
     noSlotsTitle: "No Available Slots on Selected Date",
     noSlotsDesc: "Please choose another date to view open consultation times.",
     errNameRequired: "Please enter the patient's full name (at least 2 characters).",
+    errAgeInvalid: "Please enter a valid patient age between 0 and 120 years.",
+    errSexRequired: "Please select the patient's sex.",
+    errAddressRequired: "Please enter the complete residential address (at least 10 characters).",
+    errPastOtherRequired: "Please specify the 'Other' condition in Past Medical History.",
+    errComorbOtherRequired: "Please specify the 'Other' condition in Existing Comorbidities.",
+    errAllergiesDetailsRequired: "Please specify your known allergies or select 'No known allergies'.",
     errPhoneInvalid: "Please enter a valid 10-digit Indian mobile number.",
     errEmailInvalid: "Please enter a valid email address or leave it blank.",
     errDatePast: "Please select today or a future date.",
@@ -322,6 +340,18 @@ const I18N = {
     formStepPayment: "પગલું ૬: સુરક્ષિત પેમેન્ટ",
     lblName: "પૂરું નામ *",
     phName: "દા.ત. રમેશભાઈ પટેલ",
+    intakeBasicTitle: "મૂળભૂત વિગતો",
+    lblAge: "ઉંમર (વર્ષ) *",
+    phAge: "૦–૧૨૦",
+    lblSex: "જાતિ (Sex) *",
+    lblAddress: "રહેઠાણનું પૂરું સરનામું *",
+    pastHistoryTitle: "અગાઉનો તબીબી ઇતિહાસ (Past Medical History)",
+    pastHistoryDesc: "કૃપા કરીને અગાઉ થયેલી બીમારીઓ કે મહત્વપૂર્ણ સ્વાસ્થ્ય સમસ્યાઓ જણાવો.",
+    comorbTitle: "હાલની સહ-બીમારીઓ (Existing Comorbidities)",
+    comorbDesc: "કૃપા કરીને હાલમાં ચાલી રહેલી કોઈપણ તબીબી સ્થિતિ પસંદ કરો.",
+    additionalMedTitle: "વધારાની તબીબી માહિતી",
+    lblMedications: "હાલની ચાલુ દવાઓ",
+    lblAllergies: "જાણીતી એલર્જી",
     lblPhone: "મોબાઇલ નંબર (૧૦ અંક) *",
     phPhone: "૧૦ અંકનો વોટ્સએપ મોબાઇલ નંબર",
     lblEmail: "ઇમેઇલ એડ્રેસ (વૈકલ્પિક)",
@@ -339,6 +369,12 @@ const I18N = {
     noSlotsTitle: "પસંદ કરેલી તારીખે કોઈ સ્લોટ ઉપલબ્ધ નથી",
     noSlotsDesc: "કૃપા કરીને અન્ય તારીખ પસંદ કરો.",
     errNameRequired: "કૃપા કરીને દર્દીનું પૂરું નામ દાખલ કરો.",
+    errAgeInvalid: "કૃપા કરીને ૦ થી ૧૨૦ વર્ષની વચ્ચે માન્ય ઉંમર દાખલ કરો.",
+    errSexRequired: "કૃપા કરીને દર્દીની જાતિ પસંદ કરો.",
+    errAddressRequired: "કૃપા કરીને પૂરું સરનામું દાખલ કરો (ઓછામાં ઓછા ૧૦ અક્ષર).",
+    errPastOtherRequired: "કૃપા કરીને અગાઉના તબીબી ઇતિહાસમાં 'Other' ની વિગત લખો.",
+    errComorbOtherRequired: "કૃપા કરીને સહ-બીમારીઓમાં 'Other' ની વિગત લખો.",
+    errAllergiesDetailsRequired: "કૃપા કરીને તમારી જાણીતી એલર્જીની વિગત લખો અથવા 'No known allergies' પસંદ કરો.",
     errPhoneInvalid: "કૃપા કરીને માન્ય ૧૦ અંકનો ભારતીય મોબાઇલ નંબર દાખલ કરો.",
     errEmailInvalid: "કૃપા કરીને માન્ય ઇમેઇલ દાખલ કરો અથવા ખાલી રાખો.",
     errDatePast: "કૃપા કરીને આજની કે આવનારી તારીખ પસંદ કરો.",
@@ -481,6 +517,18 @@ const I18N = {
     formStepPayment: "चरण ६: सुरक्षित भुगतान",
     lblName: "पूरा नाम *",
     phName: "जैसे रमेशभाई पटेल",
+    intakeBasicTitle: "बुनियादी विवरण",
+    lblAge: "आयु (वर्ष) *",
+    phAge: "०–१२०",
+    lblSex: "लिंग (Sex) *",
+    lblAddress: "निवास का पूरा पता *",
+    pastHistoryTitle: "पूर्व चिकित्सीय इतिहास (Past Medical History)",
+    pastHistoryDesc: "कृपया किसी भी पिछली बीमारी या महत्वपूर्ण स्वास्थ्य समस्या की जानकारी दें।",
+    comorbTitle: "वर्तमान सह-रोग (Existing Comorbidities)",
+    comorbDesc: "कृपया वर्तमान में चल रही किसी भी स्वास्थ्य स्थिति का चयन करें।",
+    additionalMedTitle: "अतिरिक्त चिकित्सीय जानकारी",
+    lblMedications: "वर्तमान दवाएं",
+    lblAllergies: "ज्ञात एलर्जी",
     lblPhone: "मोबाइल नंबर (१० अंक) *",
     phPhone: "१० अंकों का व्हाट्सएप मोबाइल नंबर",
     lblEmail: "ईमेल पता (वैकल्पिक)",
@@ -498,6 +546,12 @@ const I18N = {
     noSlotsTitle: "चयनित तिथि पर कोई स्लॉट उपलब्ध नहीं है",
     noSlotsDesc: "कृपया अन्य तिथि चुनकर उपलब्ध समय देखें।",
     errNameRequired: "कृपया रोगी का पूरा नाम दर्ज करें (कम से कम २ अक्षर)।",
+    errAgeInvalid: "कृपया ० से १२० वर्ष के बीच मान्य आयु दर्ज करें।",
+    errSexRequired: "कृपया रोगी का लिंग चुनें।",
+    errAddressRequired: "कृपया पूरा पता दर्ज करें (कम से कम १० अक्षर)।",
+    errPastOtherRequired: "कृपया पूर्व चिकित्सीय इतिहास में 'Other' का विवरण लिखें।",
+    errComorbOtherRequired: "कृपया सह-रोगों में 'Other' का विवरण लिखें।",
+    errAllergiesDetailsRequired: "कृपया अपनी एलर्जी का विवरण लिखें या 'No known allergies' चुनें।",
     errPhoneInvalid: "कृपया मान्य १० अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
     errEmailInvalid: "कृपया मान्य ईमेल पता दर्ज करें या खाली छोड़ें।",
     errDatePast: "कृपया आज की या आने वाली तिथि चुनें।",
@@ -1168,7 +1222,23 @@ function loadAppointments() {
 }
 
 function saveAppointments() {
-  localStorage.setItem('ayur_appointments_v2', JSON.stringify(appointments));
+  // Store only minimal booking reference metadata locally (never store sensitive clinical history in localStorage)
+  const minimal = (appointments || []).slice(0, 20).map(a => ({
+    id: a.id,
+    patient_name: a.patient_name,
+    phone: a.phone,
+    email: a.email || '',
+    language: a.language || 'English',
+    consultation_mode: a.consultation_mode,
+    appointment_date: a.appointment_date,
+    time_slot: a.time_slot,
+    fee: a.fee,
+    status: a.status,
+    payment_status: a.payment_status,
+    transaction_id: a.transaction_id || '',
+    order_id: a.order_id || ''
+  }));
+  localStorage.setItem('ayur_appointments_v2', JSON.stringify(minimal));
   updateBookingsBadge();
 }
 
@@ -1242,13 +1312,20 @@ async function updateTimeSlotsUI() {
       return;
     }
 
+    let preferredSlot = '';
+    try {
+      const savedDraft = JSON.parse(sessionStorage.getItem('ayur_booking_draft_v1') || 'null');
+      if (savedDraft && savedDraft.timeSlot) preferredSlot = savedDraft.timeSlot;
+    } catch (e) {}
+    const preferredAvailable = preferredSlot && rawSlots.some(s => s.time_slot === preferredSlot && !s.is_booked && !s.is_past && s.is_available);
+
     let hasSelected = false;
     container.innerHTML = rawSlots.map(s => {
       const isBooked = !!s.is_booked;
       const isPast = !!s.is_past;
       const isOff = !s.is_available;
       const isDisabled = isBooked || isOff || isPast;
-      const shouldCheck = !isDisabled && !hasSelected;
+      const shouldCheck = !isDisabled && (preferredAvailable ? s.time_slot === preferredSlot : !hasSelected);
       if (shouldCheck) hasSelected = true;
 
       if (isDisabled) {
@@ -1295,9 +1372,18 @@ function setupEventListeners() {
   if (form && !form.dataset.bound) {
     form.dataset.bound = 'true';
     form.addEventListener('submit', handleAppointmentSubmit);
-    form.addEventListener('input', updateLiveBookingPreview);
-    form.addEventListener('change', updateLiveBookingPreview);
+    form.addEventListener('input', () => {
+      updateLiveBookingPreview();
+      saveBookingDraft();
+    });
+    form.addEventListener('change', () => {
+      updateLiveBookingPreview();
+      saveBookingDraft();
+    });
   }
+
+  initIntakeSectionListeners();
+  restoreBookingDraft();
 
   const notesEl = document.getElementById('patientNotes');
   const countEl = document.getElementById('reasonCharCount');
@@ -1479,12 +1565,202 @@ function normalizePhoneInput(raw) {
   return digits;
 }
 
+function bindExclusiveChecklist(groupName, exclusiveValue, otherWrapId, otherInputId) {
+  const boxes = Array.from(document.querySelectorAll(`input[name="${groupName}"]`));
+  if (!boxes.length) return;
+
+  const syncOtherBox = () => {
+    const otherBox = boxes.find(b => b.value === 'Other');
+    const wrap = document.getElementById(otherWrapId);
+    const input = document.getElementById(otherInputId);
+    const showOther = !!(otherBox && otherBox.checked);
+    if (wrap) wrap.classList.toggle('hidden', !showOther);
+    if (!showOther && input && wrap?.classList.contains('hidden')) {
+      input.value = '';
+    }
+  };
+
+  boxes.forEach(box => {
+    if (box.dataset.intakeBound === 'true') return;
+    box.dataset.intakeBound = 'true';
+    box.addEventListener('change', () => {
+      if (box.value === exclusiveValue && box.checked) {
+        boxes.forEach(other => {
+          if (other.value !== exclusiveValue) other.checked = false;
+        });
+      } else if (box.value !== exclusiveValue && box.checked) {
+        const excl = boxes.find(b => b.value === exclusiveValue);
+        if (excl) excl.checked = false;
+      }
+      syncOtherBox();
+      saveBookingDraft();
+    });
+  });
+  syncOtherBox();
+}
+
+function updateKnownAllergiesUI() {
+  const checked = document.querySelector('input[name="allergyStatus"]:checked')?.value || '';
+  const wrap = document.getElementById('knownAllergiesDetailsWrap');
+  const detailsInput = document.getElementById('knownAllergiesDetails');
+  const showDetails = checked === 'Known allergies' || checked === 'Other / Specify';
+  if (wrap) wrap.classList.toggle('hidden', !showDetails);
+  if (!showDetails && detailsInput) detailsInput.value = '';
+}
+
+function initIntakeSectionListeners() {
+  const ageInput = document.getElementById('patientAge');
+  if (ageInput && ageInput.dataset.intakeBound !== 'true') {
+    ageInput.dataset.intakeBound = 'true';
+    ageInput.addEventListener('keydown', (ev) => {
+      if (['-', '+', 'e', 'E', '.'].includes(ev.key)) ev.preventDefault();
+    });
+    ageInput.addEventListener('input', () => {
+      const cleaned = ageInput.value.replace(/\D/g, '').slice(0, 3);
+      if (cleaned !== ageInput.value) ageInput.value = cleaned;
+      if (cleaned !== '' && parseInt(cleaned, 10) > 120) ageInput.value = '120';
+    });
+  }
+
+  bindExclusiveChecklist('pastHistory', 'No Previous Medical History', 'pastHistoryOtherWrap', 'pastHistoryOther');
+  bindExclusiveChecklist('comorbidities', 'None', 'comorbiditiesOtherWrap', 'comorbiditiesOther');
+
+  document.querySelectorAll('input[name="allergyStatus"]').forEach(r => {
+    if (r.dataset.intakeBound === 'true') return;
+    r.dataset.intakeBound = 'true';
+    r.addEventListener('change', () => {
+      updateKnownAllergiesUI();
+      saveBookingDraft();
+    });
+  });
+  updateKnownAllergiesUI();
+}
+
+function saveBookingDraft() {
+  const form = document.getElementById('appointmentForm');
+  if (!form || typeof sessionStorage === 'undefined') return;
+  try {
+    const draft = {
+      consultationMode: document.querySelector('input[name="consultationMode"]:checked')?.value || 'online',
+      appointmentDate: document.getElementById('appointmentDate')?.value || '',
+      healthConcern: document.getElementById('healthConcern')?.value || 'general',
+      timeSlot: document.querySelector('input[name="timeSlot"]:checked')?.value || '',
+      patientName: document.getElementById('patientName')?.value || '',
+      patientAge: document.getElementById('patientAge')?.value || '',
+      patientSex: document.getElementById('patientSex')?.value || '',
+      patientPhone: document.getElementById('patientPhone')?.value || '',
+      patientLang: document.getElementById('patientLang')?.value || 'English',
+      patientEmail: document.getElementById('patientEmail')?.value || '',
+      patientAddress: document.getElementById('patientAddress')?.value || '',
+      pastHistory: Array.from(document.querySelectorAll('input[name="pastHistory"]:checked')).map(b => b.value),
+      pastHistoryOther: document.getElementById('pastHistoryOther')?.value || '',
+      comorbidities: Array.from(document.querySelectorAll('input[name="comorbidities"]:checked')).map(b => b.value),
+      comorbiditiesOther: document.getElementById('comorbiditiesOther')?.value || '',
+      currentMedications: document.getElementById('currentMedications')?.value || '',
+      allergyStatus: document.querySelector('input[name="allergyStatus"]:checked')?.value || '',
+      knownAllergiesDetails: document.getElementById('knownAllergiesDetails')?.value || '',
+      patientNotes: document.getElementById('patientNotes')?.value || ''
+    };
+    sessionStorage.setItem('ayur_booking_draft_v1', JSON.stringify(draft));
+  } catch (e) {}
+}
+
+function restoreBookingDraft() {
+  const form = document.getElementById('appointmentForm');
+  if (!form || typeof sessionStorage === 'undefined') return;
+  let raw = '';
+  try {
+    raw = sessionStorage.getItem('ayur_booking_draft_v1') || '';
+  } catch (e) {
+    return;
+  }
+  if (!raw) return;
+  try {
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== 'object') return;
+    if (d.consultationMode) {
+      const mRadio = document.querySelector(`input[name="consultationMode"][value="${d.consultationMode}"]`);
+      if (mRadio) mRadio.checked = true;
+    }
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val !== undefined && val !== null && val !== '') el.value = val;
+    };
+    setVal('appointmentDate', d.appointmentDate);
+    setVal('healthConcern', d.healthConcern);
+    setVal('patientName', d.patientName);
+    setVal('patientAge', d.patientAge);
+    setVal('patientSex', d.patientSex);
+    setVal('patientPhone', d.patientPhone);
+    setVal('patientLang', d.patientLang);
+    setVal('patientEmail', d.patientEmail);
+    setVal('patientAddress', d.patientAddress);
+    setVal('currentMedications', d.currentMedications);
+    setVal('patientNotes', d.patientNotes);
+    const notesCount = document.getElementById('reasonCharCount');
+    if (notesCount && d.patientNotes) notesCount.textContent = `${d.patientNotes.length} / 1000`;
+
+    if (Array.isArray(d.pastHistory)) {
+      document.querySelectorAll('input[name="pastHistory"]').forEach(b => {
+        b.checked = d.pastHistory.includes(b.value);
+      });
+    }
+    setVal('pastHistoryOther', d.pastHistoryOther);
+    document.getElementById('pastHistoryOtherWrap')?.classList.toggle(
+      'hidden',
+      !(Array.isArray(d.pastHistory) && d.pastHistory.includes('Other'))
+    );
+
+    if (Array.isArray(d.comorbidities)) {
+      document.querySelectorAll('input[name="comorbidities"]').forEach(b => {
+        b.checked = d.comorbidities.includes(b.value);
+      });
+    }
+    setVal('comorbiditiesOther', d.comorbiditiesOther);
+    document.getElementById('comorbiditiesOtherWrap')?.classList.toggle(
+      'hidden',
+      !(Array.isArray(d.comorbidities) && d.comorbidities.includes('Other'))
+    );
+
+    if (d.allergyStatus) {
+      const ar = Array.from(document.querySelectorAll('input[name="allergyStatus"]')).find(x => x.value === d.allergyStatus);
+      if (ar) ar.checked = true;
+    }
+    updateKnownAllergiesUI();
+    setVal('knownAllergiesDetails', d.knownAllergiesDetails);
+  } catch (e) {}
+}
+
+function clearBookingDraft() {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('ayur_booking_draft_v1');
+  } catch (e) {}
+}
+
+function collectIntakePayload() {
+  const pastSelected = Array.from(document.querySelectorAll('input[name="pastHistory"]:checked')).map(b => b.value);
+  const pastOther = document.getElementById('pastHistoryOther')?.value.trim() || '';
+  const comSelected = Array.from(document.querySelectorAll('input[name="comorbidities"]:checked')).map(b => b.value);
+  const comOther = document.getElementById('comorbiditiesOther')?.value.trim() || '';
+  const allergyStatus = document.querySelector('input[name="allergyStatus"]:checked')?.value || '';
+  const allergyDetails = document.getElementById('knownAllergiesDetails')?.value.trim() || '';
+  return {
+    past_medical_history: { selected: pastSelected, other: pastOther },
+    comorbidities: { selected: comSelected, other: comOther },
+    current_medications: document.getElementById('currentMedications')?.value.trim() || '',
+    known_allergies: { status: allergyStatus, details: allergyDetails },
+  };
+}
+
 async function handleAppointmentSubmit(e) {
   e.preventDefault();
   setBookingFormError('');
 
   const patientName = document.getElementById('patientName')?.value.trim() || '';
+  const rawAge = document.getElementById('patientAge')?.value.trim() || '';
+  const patientSex = document.getElementById('patientSex')?.value.trim() || '';
   const patientPhone = document.getElementById('patientPhone')?.value.trim() || '';
+  const patientAddress = document.getElementById('patientAddress')?.value.trim() || '';
   const patientEmail = document.getElementById('patientEmail')?.value.trim() || '';
   const patientLang = document.getElementById('patientLang')?.value || 'English';
   const consultMode = document.querySelector('input[name="consultationMode"]:checked')?.value || 'online';
@@ -1492,10 +1768,24 @@ async function handleAppointmentSubmit(e) {
   const timeSlot = document.querySelector('input[name="timeSlot"]:checked')?.value || '';
   const healthConcern = document.getElementById('healthConcern')?.value || 'general';
   const patientNotes = document.getElementById('patientNotes')?.value.trim() || '';
+  const intakeData = collectIntakePayload();
 
   if (!patientName || patientName.length < 2) {
     setBookingFormError(t('errNameRequired'));
     document.getElementById('patientName')?.focus();
+    return;
+  }
+
+  if (!/^\d+$/.test(rawAge) || Number(rawAge) < 0 || Number(rawAge) > 120) {
+    setBookingFormError(t('errAgeInvalid'));
+    document.getElementById('patientAge')?.focus();
+    return;
+  }
+  const patientAge = parseInt(rawAge, 10);
+
+  if (!patientSex) {
+    setBookingFormError(t('errSexRequired'));
+    document.getElementById('patientSex')?.focus();
     return;
   }
 
@@ -1506,9 +1796,34 @@ async function handleAppointmentSubmit(e) {
     return;
   }
 
+  if (!patientAddress || patientAddress.length < 10) {
+    setBookingFormError(t('errAddressRequired'));
+    document.getElementById('patientAddress')?.focus();
+    return;
+  }
+
   if (patientEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(patientEmail)) {
     setBookingFormError(t('errEmailInvalid'));
     document.getElementById('patientEmail')?.focus();
+    return;
+  }
+
+  if (intakeData.past_medical_history.selected.includes('Other') && intakeData.past_medical_history.other.length < 2) {
+    setBookingFormError(t('errPastOtherRequired'));
+    document.getElementById('pastHistoryOther')?.focus();
+    return;
+  }
+
+  if (intakeData.comorbidities.selected.includes('Other') && intakeData.comorbidities.other.length < 2) {
+    setBookingFormError(t('errComorbOtherRequired'));
+    document.getElementById('comorbiditiesOther')?.focus();
+    return;
+  }
+
+  if ((intakeData.known_allergies.status === 'Known allergies' || intakeData.known_allergies.status === 'Other / Specify')
+      && intakeData.known_allergies.details.length < 2) {
+    setBookingFormError(t('errAllergiesDetailsRequired'));
+    document.getElementById('knownAllergiesDetails')?.focus();
     return;
   }
 
@@ -1533,6 +1848,9 @@ async function handleAppointmentSubmit(e) {
   const isOnline = consultMode === 'online';
   const payload = {
     patient_name: patientName,
+    patient_age: patientAge,
+    patient_sex: patientSex,
+    patient_address: patientAddress,
     phone: `+91 ${validDigits}`,
     email: patientEmail,
     language: patientLang,
@@ -1540,6 +1858,10 @@ async function handleAppointmentSubmit(e) {
     appointment_date: appointmentDate,
     time_slot: timeSlot,
     health_concern: healthConcern,
+    past_medical_history: intakeData.past_medical_history,
+    comorbidities: intakeData.comorbidities,
+    current_medications: intakeData.current_medications,
+    known_allergies: intakeData.known_allergies,
     notes: patientNotes,
     reason_for_consultation: patientNotes,
     assessment_data: window.lastAssessmentData || null
@@ -1567,6 +1889,7 @@ async function handleAppointmentSubmit(e) {
     const createdApp = data.appointment;
     appointments = [createdApp, ...appointments.filter(a => a.id !== createdApp.id)];
     saveAppointments();
+    clearBookingDraft();
     updateTimeSlotsUI();
 
     if (data.payment_policy === 'request_only') {
@@ -1574,6 +1897,7 @@ async function handleAppointmentSubmit(e) {
       e.target.reset();
       initDateInput();
       updateBookingFeeLabel();
+      updateKnownAllergiesUI();
       return;
     }
 
@@ -2368,7 +2692,10 @@ function updateLiveBookingPreview() {
   const dateVal = document.getElementById('appointmentDate')?.value || '';
   const slotVal = document.querySelector('input[name="timeSlot"]:checked')?.value || '';
   const nameVal = document.getElementById('patientName')?.value.trim() || '';
+  const ageVal = document.getElementById('patientAge')?.value.trim() || '';
+  const sexVal = document.getElementById('patientSex')?.value.trim() || '';
   const phoneVal = document.getElementById('patientPhone')?.value.trim() || '';
+  const addressVal = document.getElementById('patientAddress')?.value.trim() || '';
   const langVal = document.getElementById('patientLang')?.value || 'English';
   const notesVal = document.getElementById('patientNotes')?.value.trim() || '';
 
@@ -2378,13 +2705,23 @@ function updateLiveBookingPreview() {
   };
   setEl('revMode', modeText);
   setEl('revDateSlot', dateVal ? (slotVal ? `${dateVal} • ${slotVal}` : `${dateVal} • Select a slot`) : 'Select date & slot');
-  setEl('revPatient', nameVal ? `${nameVal}${phoneVal ? ' • ' + phoneVal : ''} (${langVal})` : 'Enter patient name & phone');
+  const demoParts = [];
+  if (ageVal) demoParts.push(`${ageVal} yrs`);
+  if (sexVal) demoParts.push(sexVal);
+  const demoStr = demoParts.length ? ` (${demoParts.join(', ')})` : '';
+  setEl('revPatient', nameVal ? `${nameVal}${demoStr}${phoneVal ? ' • ' + phoneVal : ''} • ${langVal}` : 'Enter patient name, age, sex & phone');
   setEl('revReason', notesVal.length >= 10 ? (notesVal.length > 70 ? notesVal.slice(0, 67) + '...' : notesVal) : (notesVal ? `${notesVal} (${notesVal.length}/10 chars min)` : 'Pending brief reason'));
   setEl('revFee', `₹${fee}`);
 
   const s1 = !!mode;
   const s2 = !!(dateVal && slotVal);
-  const s3 = !!(nameVal.length >= 2 && phoneVal.replace(/\D/g, '').length >= 10);
+  const s3 = !!(
+    nameVal.length >= 2 &&
+    /^\d+$/.test(ageVal) && Number(ageVal) >= 0 && Number(ageVal) <= 120 &&
+    sexVal &&
+    phoneVal.replace(/\D/g, '').length >= 10 &&
+    addressVal.length >= 10
+  );
   const s4 = notesVal.length >= 10;
   const completedCount = [s1, s2, s3, s4].filter(Boolean).length;
   const bar = document.getElementById('bookingProgressFill');

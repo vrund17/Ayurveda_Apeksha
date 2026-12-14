@@ -299,6 +299,13 @@ def init_db():
         consultation_mode TEXT NOT NULL,
         appointment_date TEXT NOT NULL,
         time_slot TEXT NOT NULL,
+        patient_age INTEGER,
+        patient_sex TEXT,
+        patient_address TEXT,
+        past_medical_history TEXT,
+        comorbidities TEXT,
+        current_medications TEXT,
+        known_allergies TEXT,
         health_concern TEXT,
         notes TEXT,
         fee {real_type} NOT NULL,
@@ -357,20 +364,31 @@ def init_db():
     )
     """)
 
-    # Ensure legacy SQLite tables have all required columns
-    if not pg_mode:
+    # Ensure existing SQLite AND PostgreSQL tables have all required columns idempotently
+    appt_migration_cols = [
+        ("patient_age", "INTEGER"),
+        ("patient_sex", "TEXT"),
+        ("patient_address", "TEXT"),
+        ("past_medical_history", "TEXT"),
+        ("comorbidities", "TEXT"),
+        ("current_medications", "TEXT"),
+        ("known_allergies", "TEXT"),
+        ("order_id", "TEXT"),
+        ("razorpay_payment_id", "TEXT"),
+        ("razorpay_signature", "TEXT"),
+        ("reason_for_consultation", "TEXT"),
+        ("refund_id", "TEXT"),
+        ("refund_amount", real_type),
+        ("refund_status", "TEXT"),
+        ("refund_reason", "TEXT"),
+    ]
+    if pg_mode:
+        for col_name, col_type in appt_migration_cols:
+            cursor.execute(f"ALTER TABLE appointments ADD COLUMN IF NOT EXISTS {col_name} {col_type}")
+    else:
         cursor.execute("PRAGMA table_info(appointments)")
         cols = [r["name"] for r in cursor.fetchall()]
-        for col_name, col_type in [
-            ("order_id", "TEXT"),
-            ("razorpay_payment_id", "TEXT"),
-            ("razorpay_signature", "TEXT"),
-            ("reason_for_consultation", "TEXT"),
-            ("refund_id", "TEXT"),
-            ("refund_amount", "REAL"),
-            ("refund_status", "TEXT"),
-            ("refund_reason", "TEXT"),
-        ]:
+        for col_name, col_type in appt_migration_cols:
             if col_name not in cols:
                 cursor.execute(f"ALTER TABLE appointments ADD COLUMN {col_name} {col_type}")
 
@@ -856,6 +874,14 @@ def create_appointment(data):
     return _create_appointment_impl(data)
 
 
+def _serialize_intake_json(val):
+    if val is None or val == "":
+        return None
+    if isinstance(val, str):
+        return val
+    return json.dumps(val, ensure_ascii=False)
+
+
 def _create_appointment_impl(data):
     conn = get_db()
     cursor = conn.cursor()
@@ -869,13 +895,22 @@ def _create_appointment_impl(data):
     payment_status = data.get("payment_status", "Created")
     reason = (data.get("reason_for_consultation") or data.get("notes") or "").strip()
 
+    raw_age = data.get("patient_age")
+    try:
+        patient_age = int(raw_age) if raw_age is not None and str(raw_age).strip() != "" else None
+    except Exception:
+        patient_age = None
+
     cursor.execute("""
         INSERT INTO appointments (
             id, patient_name, phone, email, language, consultation_mode,
-            appointment_date, time_slot, health_concern, notes, fee,
+            appointment_date, time_slot,
+            patient_age, patient_sex, patient_address,
+            past_medical_history, comorbidities, current_medications, known_allergies,
+            health_concern, notes, fee,
             status, payment_status, payment_method, transaction_id, assessment_data,
             reason_for_consultation, order_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         app_id,
         data.get("patient_name", "").strip(),
@@ -885,6 +920,13 @@ def _create_appointment_impl(data):
         data.get("consultation_mode", "Online Video Call"),
         data.get("appointment_date"),
         data.get("time_slot"),
+        patient_age,
+        (data.get("patient_sex") or "").strip() or None,
+        (data.get("patient_address") or "").strip() or None,
+        _serialize_intake_json(data.get("past_medical_history")),
+        _serialize_intake_json(data.get("comorbidities")),
+        (data.get("current_medications") or "").strip() or None,
+        _serialize_intake_json(data.get("known_allergies")),
         data.get("health_concern", "general"),
         reason,
         fee,
@@ -1287,6 +1329,13 @@ def get_patients_summary(search=None):
                 "phone": r["phone"],
                 "email": r["email"] or "",
                 "language": r["language"] or "English",
+                "patient_age": r.get("patient_age"),
+                "patient_sex": r.get("patient_sex") or "",
+                "patient_address": r.get("patient_address") or "",
+                "past_medical_history": r.get("past_medical_history") or "",
+                "comorbidities": r.get("comorbidities") or "",
+                "current_medications": r.get("current_medications") or "",
+                "known_allergies": r.get("known_allergies") or "",
                 "total_appointments": 0,
                 "completed_appointments": 0,
                 "last_consultation_date": r["appointment_date"],
@@ -1296,6 +1345,12 @@ def get_patients_summary(search=None):
                 "appointments": []
             }
         p = patients_map[key]
+        if p.get("patient_age") is None and r.get("patient_age") is not None:
+            p["patient_age"] = r.get("patient_age")
+        if not p.get("patient_sex") and r.get("patient_sex"):
+            p["patient_sex"] = r.get("patient_sex")
+        if not p.get("patient_address") and r.get("patient_address"):
+            p["patient_address"] = r.get("patient_address")
         p["total_appointments"] += 1
         if (r["status"] or "").lower() == "completed":
             p["completed_appointments"] += 1
@@ -1312,6 +1367,13 @@ def get_patients_summary(search=None):
             "status": r["status"],
             "payment_status": r["payment_status"],
             "fee": r["fee"],
+            "patient_age": r.get("patient_age"),
+            "patient_sex": r.get("patient_sex") or "",
+            "patient_address": r.get("patient_address") or "",
+            "past_medical_history": r.get("past_medical_history") or "",
+            "comorbidities": r.get("comorbidities") or "",
+            "current_medications": r.get("current_medications") or "",
+            "known_allergies": r.get("known_allergies") or "",
             "reason_for_consultation": r["reason_for_consultation"] or r["notes"] or ""
         })
 

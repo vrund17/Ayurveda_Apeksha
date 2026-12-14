@@ -57,6 +57,9 @@ class AyurvedaSystemTests(unittest.TestCase):
         is_online = "online" in mode.lower()
         p = {
             "patient_name": "Test Patient",
+            "patient_age": 34,
+            "patient_sex": "Female",
+            "patient_address": "12 Shanti Nagar, Station Road, Lunawada, Mahisagar, Gujarat 389230",
             "phone": "9824011223",
             "email": "test@example.com",
             "language": "English",
@@ -90,6 +93,9 @@ class AyurvedaSystemTests(unittest.TestCase):
         # 1. Invalid phone rejected
         r1 = self.client.post("/api/appointments", json={
             "patient_name": "Ramesh Patel",
+            "patient_age": 42,
+            "patient_sex": "Male",
+            "patient_address": "House 4, Main Bazar, Lunawada, Mahisagar, Gujarat 389230",
             "phone": "12345",
             "appointment_date": self.future_date_1,
             "time_slot": "02:00 PM – 02:30 PM",
@@ -101,6 +107,9 @@ class AyurvedaSystemTests(unittest.TestCase):
         # 2. Past date rejected
         r2 = self.client.post("/api/appointments", json={
             "patient_name": "Ramesh Patel",
+            "patient_age": 42,
+            "patient_sex": "Male",
+            "patient_address": "House 4, Main Bazar, Lunawada, Mahisagar, Gujarat 389230",
             "phone": "9825012345",
             "appointment_date": self.past_date,
             "time_slot": "02:00 PM – 02:30 PM",
@@ -112,6 +121,9 @@ class AyurvedaSystemTests(unittest.TestCase):
         # 2b. Empty / too-short reason rejected (compulsory >= 10 chars)
         r_short = self.client.post("/api/appointments", json={
             "patient_name": "Ramesh Patel",
+            "patient_age": 42,
+            "patient_sex": "Male",
+            "patient_address": "House 4, Main Bazar, Lunawada, Mahisagar, Gujarat 389230",
             "phone": "9825012345",
             "appointment_date": self.future_date_1,
             "time_slot": "02:00 PM – 02:30 PM",
@@ -123,6 +135,9 @@ class AyurvedaSystemTests(unittest.TestCase):
         # 3. Valid Gujarati reason accepted & online fee is ₹600
         r3 = self.client.post("/api/appointments", json={
             "patient_name": "દિલીપભાઈ શાહ",
+            "patient_age": 51,
+            "patient_sex": "Male",
+            "patient_address": "૧૨, શાંતિ નગર, લુણાવાડા, મહીસાગર, ગુજરાત ૩૮૯૨૩૦",
             "phone": "9825099887",
             "email": "",
             "language": "Gujarati",
@@ -138,6 +153,9 @@ class AyurvedaSystemTests(unittest.TestCase):
         # 4. In-person clinic fee is ₹500 and requires payment under required_all
         r4 = self.client.post("/api/appointments", json={
             "patient_name": "अमित शर्मा",
+            "patient_age": 38,
+            "patient_sex": "Male",
+            "patient_address": "१४, मुख्य मार्ग, लूणावाडा, महीसागर, गुजरात 389230",
             "phone": "9876543210",
             "language": "Hindi",
             "appointment_date": self.future_date_1,
@@ -474,6 +492,9 @@ class AyurvedaSystemTests(unittest.TestCase):
         # 3. XSS + SQLi strings + emoji in booking are safely stripped/stored cleanly without breaking DB
         r_xss = self.client.post("/api/appointments", json={
             "patient_name": "<script>alert(1)</script>Aarav Patel 😊",
+            "patient_age": 29,
+            "patient_sex": "Male",
+            "patient_address": "101 Patel Park, <script>bad()</script>Lunawada, Mahisagar, Gujarat 389230",
             "phone": "9876543210",
             "email": "aarav@example.com",
             "consultation_mode": "Online Video Call",
@@ -505,6 +526,9 @@ class AyurvedaSystemTests(unittest.TestCase):
             with app.test_client() as cli:
                 return cli.post("/api/appointments", json={
                     "patient_name": f"Race Patient {idx}",
+                    "patient_age": 31,
+                    "patient_sex": "Male",
+                    "patient_address": f"Plot {idx}, Race Colony, Lunawada, Mahisagar, Gujarat 389230",
                     "phone": f"987650000{idx}",
                     "consultation_mode": "Online Video Call",
                     "appointment_date": self.future_date_3,
@@ -526,6 +550,9 @@ class AyurvedaSystemTests(unittest.TestCase):
 
             r = self.client.post("/api/appointments", json={
                 "patient_name": "Meera <Patel> & Co",
+                "patient_age": 36,
+                "patient_sex": "Female",
+                "patient_address": "82 Shivam Society, Lunawada, Mahisagar, Gujarat 389230",
                 "phone": "9876511122",
                 "consultation_mode": "Online Video Call",
                 "appointment_date": self.future_date_3,
@@ -597,6 +624,91 @@ class AyurvedaSystemTests(unittest.TestCase):
         })
         self.assertEqual(r_ok.status_code, 201)
         self.assertTrue(r_ok.get_json()["success"])
+        srv.security_limiter.endpoint_counts.clear()
+
+    def test_17_patient_intake_validation_persistence_and_privacy(self):
+        import server as srv
+        srv.security_limiter.endpoint_counts.clear()
+        base = {
+            "patient_name": "Kavita Desai",
+            "patient_age": 39,
+            "patient_sex": "Female",
+            "patient_address": "House 14, College Road\nLunawada, Mahisagar\nGujarat 389230",
+            "phone": "9824501122",
+            "email": "kavita@example.com",
+            "language": "Gujarati",
+            "consultation_mode": "Online Video Call",
+            "appointment_date": self.future_date_2,
+            "time_slot": "07:00 PM – 07:30 PM",
+            "reason_for_consultation": "Chronic joint stiffness and morning fatigue for 6 months",
+        }
+
+        # Negative validation checks: missing/invalid age, sex, address, conflicts, missing 'Other' text
+        for bad_patch in (
+            {"patient_age": None},
+            {"patient_age": -2},
+            {"patient_age": 121},
+            {"patient_age": "twenty"},
+            {"patient_sex": ""},
+            {"patient_sex": "InvalidSex"},
+            {"patient_address": "short"},
+            {"past_medical_history": {"selected": ["Diabetes", "No Previous Medical History"], "other": ""}},
+            {"past_medical_history": {"selected": ["Other"], "other": ""}},
+            {"comorbidities": {"selected": ["Hypertension", "None"], "other": ""}},
+            {"comorbidities": {"selected": ["Other"], "other": "x"}},
+            {"known_allergies": {"status": "Known allergies", "details": ""}},
+        ):
+            payload = dict(base, **bad_patch)
+            res_bad = self.client.post("/api/appointments", json=payload)
+            self.assertEqual(res_bad.status_code, 400, f"Expected 400 for {bad_patch}, got {res_bad.status_code}")
+
+        # Valid full intake submission
+        full_payload = dict(base, **{
+            "past_medical_history": {
+                "selected": ["Thyroid Disorder", "Previous Surgery", "Other"],
+                "other": "Appendectomy in 2018"
+            },
+            "comorbidities": {
+                "selected": ["PCOS / PCOD", "Anemia", "Other"],
+                "other": "Mild Vitamin D deficiency"
+            },
+            "current_medications": "Thyronorm 50mcg daily",
+            "known_allergies": {"status": "Known allergies", "details": "Sulfa drugs and dust mites"},
+        })
+        res_ok = self.client.post("/api/appointments", json=full_payload)
+        self.assertEqual(res_ok.status_code, 201)
+        pub_app = res_ok.get_json()["appointment"]
+        app_id = pub_app["id"]
+
+        # Public creation response & patient lookup MUST NOT expose sensitive medical intake fields
+        for secret_field in ("patient_address", "past_medical_history", "comorbidities", "current_medications", "known_allergies"):
+            self.assertNotIn(secret_field, pub_app)
+
+        res_pat = self.client.get(f"/api/appointments?id={app_id}&phone=9824501122")
+        self.assertEqual(res_pat.status_code, 200)
+        pat_app = res_pat.get_json()["appointments"][0]
+        for secret_field in ("patient_address", "past_medical_history", "comorbidities", "current_medications", "known_allergies"):
+            self.assertNotIn(secret_field, pat_app)
+
+        # Doctor-authenticated detail + patient summary endpoints MUST expose all saved intake fields
+        res_doc = self.client.get(f"/api/appointments/{app_id}", headers=self.auth_headers)
+        self.assertEqual(res_doc.status_code, 200)
+        doc_app = res_doc.get_json()["appointment"]
+        self.assertEqual(doc_app["patient_age"], 39)
+        self.assertEqual(doc_app["patient_sex"], "Female")
+        self.assertIn("College Road", doc_app["patient_address"])
+        self.assertIn("Appendectomy in 2018", doc_app["past_medical_history"])
+        self.assertIn("PCOS / PCOD", doc_app["comorbidities"])
+        self.assertIn("Thyronorm 50mcg", doc_app["current_medications"])
+        self.assertIn("Sulfa drugs", doc_app["known_allergies"])
+
+        res_patients = self.client.get("/api/admin/patients", headers=self.auth_headers)
+        self.assertEqual(res_patients.status_code, 200)
+        matched = [p for p in res_patients.get_json()["patients"] if "9824501122" in p["phone"]]
+        self.assertTrue(matched)
+        self.assertEqual(matched[0]["patient_age"], 39)
+        self.assertEqual(matched[0]["patient_sex"], "Female")
+        self.assertIn("Sulfa drugs", matched[0]["known_allergies"])
         srv.security_limiter.endpoint_counts.clear()
 
 

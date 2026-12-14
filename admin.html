@@ -672,7 +672,7 @@
 
   <!-- ================= MODAL: APPOINTMENT DETAILS & STATUS ================= -->
   <div id="statusModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-stone-100 pb-3">
         <h3 class="font-serif font-bold text-lg text-charcoal" id="modalTitle">Appointment Details</h3>
         <button onclick="closeStatusModal()" class="text-stone-400 hover:text-stone-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1218,7 +1218,7 @@
           <tr class="hover:bg-stone-50/70">
             <td class="p-3.5">
               <span class="font-mono font-bold text-forest">${escapeHtml(a.id)}</span>
-              <div class="font-semibold text-charcoal mt-0.5">${escapeHtml(a.patient_name)}</div>
+              <div class="font-semibold text-charcoal mt-0.5">${escapeHtml(a.patient_name)}${a.patient_age !== null && a.patient_age !== undefined ? ` <span class="text-[11px] font-normal text-stone-500">(${escapeHtml(a.patient_age)}y${a.patient_sex ? ', ' + escapeHtml(a.patient_sex) : ''})</span>` : ''}</div>
               <div class="text-[11px] text-stone-500">${escapeHtml(a.phone)} • ${escapeHtml(a.language || 'English')}</div>
             </td>
             <td class="p-3.5">
@@ -1305,19 +1305,74 @@
       }
     }
 
+    function formatIntakeChecklist(raw, emptyLabel = 'Not specified') {
+      if (!raw) return emptyLabel;
+      let parsed = raw;
+      if (typeof raw === 'string') {
+        try { parsed = JSON.parse(raw); } catch (e) { return raw.trim() || emptyLabel; }
+      }
+      if (Array.isArray(parsed)) return parsed.length ? parsed.join(', ') : emptyLabel;
+      if (parsed && typeof parsed === 'object') {
+        const selected = Array.isArray(parsed.selected) ? parsed.selected : [];
+        const other = (parsed.other || '').trim();
+        const items = selected.filter(x => x !== 'Other');
+        if (selected.includes('Other') || other) items.push(other ? `Other: ${other}` : 'Other');
+        return items.length ? items.join(', ') : emptyLabel;
+      }
+      return String(parsed);
+    }
+
+    function formatIntakeAllergies(raw, emptyLabel = 'Not specified') {
+      if (!raw) return emptyLabel;
+      let parsed = raw;
+      if (typeof raw === 'string') {
+        try { parsed = JSON.parse(raw); } catch (e) { return raw.trim() || emptyLabel; }
+      }
+      if (parsed && typeof parsed === 'object') {
+        const st = (parsed.status || '').trim();
+        const dt = (parsed.details || '').trim();
+        if (!st && !dt) return emptyLabel;
+        if (st === 'No known allergies') return 'No known allergies';
+        return (st && dt) ? `${st}: ${dt}` : (dt || st);
+      }
+      return String(parsed);
+    }
+
     function openStatusModal(appId) {
       currentEditingAppId = appId;
       const app = allAppointments.find(a => a.id === appId);
       if (!app) return;
 
+      const ageSexStr = (app.patient_age !== null && app.patient_age !== undefined)
+        ? `${app.patient_age} yrs • ${app.patient_sex || 'Not specified'}`
+        : (app.patient_sex || 'Not recorded');
+      const addrHtml = app.patient_address
+        ? escapeHtml(app.patient_address).replace(/\n/g, '<br/>')
+        : '<span class="text-stone-400">Not recorded</span>';
+      const pastHistStr = formatIntakeChecklist(app.past_medical_history);
+      const comorbStr = formatIntakeChecklist(app.comorbidities);
+      const medsStr = (app.current_medications || '').trim() || 'Not specified';
+      const allergiesStr = formatIntakeAllergies(app.known_allergies);
+
       document.getElementById('modalTitle').textContent = `Appointment ${app.id}`;
       document.getElementById('modalPatientSummary').innerHTML = `
-        <div><strong>Patient:</strong> ${escapeHtml(app.patient_name)} (${escapeHtml(app.phone)})</div>
-        <div><strong>Email:</strong> ${escapeHtml(app.email || 'Not provided')} • <strong>Language:</strong> ${escapeHtml(app.language || 'English')}</div>
-        <div><strong>Slot:</strong> ${escapeHtml(app.appointment_date)} (${escapeHtml(app.time_slot)}) • <strong>Mode:</strong> ${escapeHtml(app.consultation_mode)}</div>
-        <div><strong>Reason:</strong> ${escapeHtml(app.reason_for_consultation || app.notes || 'Not specified')}</div>
-        ${app.transaction_id ? `<div><strong>Transaction ID:</strong> <span class="font-mono">${escapeHtml(app.transaction_id)}</span></div>` : ''}
-        ${app.refund_id ? `<div><strong>Refund ID:</strong> <span class="font-mono">${escapeHtml(app.refund_id)}</span> (${escapeHtml(app.refund_status || 'Processed')})</div>` : ''}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 pb-2.5 border-b border-beige">
+          <div><strong>Patient:</strong> ${escapeHtml(app.patient_name)} (${escapeHtml(app.phone)})</div>
+          <div><strong>Age &amp; Sex:</strong> ${escapeHtml(ageSexStr)}</div>
+          <div><strong>Email:</strong> ${escapeHtml(app.email || 'Not provided')}</div>
+          <div><strong>Language:</strong> ${escapeHtml(app.language || 'English')}</div>
+          <div class="sm:col-span-2"><strong>Slot:</strong> ${escapeHtml(app.appointment_date)} (${escapeHtml(app.time_slot)}) • <strong>Mode:</strong> ${escapeHtml(app.consultation_mode)}</div>
+          <div class="sm:col-span-2"><strong>Address:</strong> ${addrHtml}</div>
+        </div>
+        <div class="pt-2 space-y-1.5">
+          <div><strong>Brief Reason for Consultation:</strong> ${escapeHtml(app.reason_for_consultation || app.notes || 'Not specified')}</div>
+          <div><strong>Past Medical History:</strong> ${escapeHtml(pastHistStr)}</div>
+          <div><strong>Existing Comorbidities:</strong> ${escapeHtml(comorbStr)}</div>
+          <div><strong>Current Medications:</strong> ${escapeHtml(medsStr)}</div>
+          <div><strong>Known Allergies:</strong> ${escapeHtml(allergiesStr)}</div>
+          ${app.transaction_id ? `<div><strong>Transaction ID:</strong> <span class="font-mono">${escapeHtml(app.transaction_id)}</span></div>` : ''}
+          ${app.refund_id ? `<div><strong>Refund ID:</strong> <span class="font-mono">${escapeHtml(app.refund_id)}</span> (${escapeHtml(app.refund_status || 'Processed')})</div>` : ''}
+        </div>
       `;
       document.getElementById('modalStatusSelect').value = app.status;
       document.getElementById('modalPaymentSelect').value = app.payment_status;
@@ -1437,10 +1492,14 @@
       window._filteredPatientsList = list;
       tbody.innerHTML = list.map((p, idx) => `
         <tr class="hover:bg-stone-50/70">
-          <td class="p-3.5 font-semibold text-charcoal">${escapeHtml(p.patient_name)}</td>
+          <td class="p-3.5">
+            <div class="font-semibold text-charcoal">${escapeHtml(p.patient_name)}</div>
+            ${(p.patient_age !== null && p.patient_age !== undefined) || p.patient_sex ? `<div class="text-[11px] text-stone-500">${p.patient_age !== null && p.patient_age !== undefined ? escapeHtml(p.patient_age) + ' yrs' : ''}${p.patient_sex ? ' • ' + escapeHtml(p.patient_sex) : ''}</div>` : ''}
+          </td>
           <td class="p-3.5">
             <div>${escapeHtml(p.phone)}</div>
             <div class="text-[11px] text-stone-400">${escapeHtml(p.email || '—')}</div>
+            ${p.patient_address ? `<div class="text-[11px] text-stone-500 line-clamp-1 max-w-[200px]" title="${escapeHtml(p.patient_address)}">${escapeHtml(p.patient_address)}</div>` : ''}
           </td>
           <td class="p-3.5 text-[11px] text-stone-600">${(p.consultation_types || []).map(escapeHtml).join(', ')}</td>
           <td class="p-3.5 font-bold text-forest">${p.total_appointments}</td>
@@ -1457,15 +1516,23 @@
       const p = (window._filteredPatientsList || allPatients)[idx];
       if (!p) return;
       document.getElementById('patientModalName').textContent = p.patient_name;
-      document.getElementById('patientModalMeta').textContent = `${p.phone} • ${p.email || 'No email'} • ${p.total_appointments} consultation(s) • Verified Paid: ₹${(p.total_paid || 0).toLocaleString('en-IN')}`;
+      const pAgeSex = (p.patient_age !== null && p.patient_age !== undefined)
+        ? `${p.patient_age} yrs${p.patient_sex ? ', ' + p.patient_sex : ''}`
+        : (p.patient_sex || '');
+      document.getElementById('patientModalMeta').textContent = `${p.phone}${pAgeSex ? ' • ' + pAgeSex : ''} • ${p.email || 'No email'} • ${p.total_appointments} consultation(s) • Verified Paid: ₹${(p.total_paid || 0).toLocaleString('en-IN')}`;
       document.getElementById('patientHistoryList').innerHTML = (p.appointments || []).map(a => `
-        <div class="p-3.5 rounded-xl bg-ivory border border-beige space-y-1">
+        <div class="p-3.5 rounded-xl bg-ivory border border-beige space-y-1.5">
           <div class="flex items-center justify-between">
             <strong class="font-mono text-forest">${escapeHtml(a.id)}</strong>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-stone-200">${escapeHtml(a.status)} • ${escapeHtml(a.payment_status)}</span>
           </div>
           <div>${escapeHtml(a.appointment_date)} (${escapeHtml(a.time_slot)}) — ${escapeHtml(a.consultation_mode)} — <strong>₹${a.fee}</strong></div>
-          <div class="text-stone-600">${escapeHtml(a.reason_for_consultation || 'No reason recorded')}</div>
+          ${a.patient_address ? `<div class="text-stone-700"><strong>Address:</strong> ${escapeHtml(a.patient_address)}</div>` : ''}
+          <div class="text-stone-700"><strong>Reason:</strong> ${escapeHtml(a.reason_for_consultation || 'No reason recorded')}</div>
+          <div class="text-stone-700"><strong>Past Medical History:</strong> ${escapeHtml(formatIntakeChecklist(a.past_medical_history))}</div>
+          <div class="text-stone-700"><strong>Comorbidities:</strong> ${escapeHtml(formatIntakeChecklist(a.comorbidities))}</div>
+          <div class="text-stone-700"><strong>Medications:</strong> ${escapeHtml((a.current_medications || '').trim() || 'Not specified')}</div>
+          <div class="text-stone-700"><strong>Allergies:</strong> ${escapeHtml(formatIntakeAllergies(a.known_allergies))}</div>
         </div>
       `).join('');
       document.getElementById('patientHistoryModal').classList.remove('hidden');
