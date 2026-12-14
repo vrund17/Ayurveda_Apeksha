@@ -60,7 +60,7 @@ const I18N = {
     heroStat3Val: "BAMS",
     heroStat3Lbl: "Ayurvedic Physician",
     heroStat4Val: "Hybrid OPD",
-    heroStat4Lbl: "Lunawada, GUJ, IND",
+    heroStat4Lbl: "Google Maps • Lunawada",
 
     // Doctor Intro
     introBadge: "Doctor Profile & Credentials",
@@ -229,7 +229,7 @@ const I18N = {
     heroStat3Val: "BAMS",
     heroStat3Lbl: "આયુર્વેદિક ચિકિત્સક",
     heroStat4Val: "હાઇબ્રિડ OPD",
-    heroStat4Lbl: "લુણાવાડા, ગુજ, ભારત",
+    heroStat4Lbl: "ગૂગલ મેપ્સ • લુણાવાડા",
 
     introBadge: "ડૉક્ટર પરિચય અને લાયકાત",
     introHeading: "શાસ્ત્રીય આયુર્વેદ પર આધારિત સહાનુભૂતિપૂર્ણ અને મૂળ-કારણ સારવાર",
@@ -388,7 +388,7 @@ const I18N = {
     heroStat3Val: "BAMS",
     heroStat3Lbl: "आयुर्वेदिक चिकित्सक",
     heroStat4Val: "हाइब्रिड OPD",
-    heroStat4Lbl: "लूणावाडा, गुज, भारत",
+    heroStat4Lbl: "गूगल मैप्स • लूणावाडा",
 
     introBadge: "डॉक्टर परिचय और योग्यता",
     introHeading: "शास्त्रीय आयुर्वेद पर आधारित सहानुभूतिपूर्ण और मूल-कारण उपचार",
@@ -728,7 +728,7 @@ const FAQS_DATA = [
     a: {
       en: "Message our clinic desk on WhatsApp at +91 83476 75394 at least 3 hours prior to your scheduled time and we will help reschedule your slot.",
       gu: "તમારા નિર્ધારિત સમયના ઓછામાં ઓછા ૩ કલાક પહેલાં +૯૧ ૮૩૪૭૬ ૭૫૩૯૪ પર વોટ્સએપ કરો.",
-      hi: "निर्धारित समय से कम से कम ३ घंटे पहले +91 83476 75394 पर व्हाट्सएप संदेश भेजें।"
+      hi: "निर्धारित समय से कम से कम ३ घंटे पहले +९१ ८३४७६ ७५३९४ पर व्हाट्सएप संदेश भेजें।"
     }
   },
   {
@@ -957,6 +957,24 @@ function setLanguage(lang) {
   initLucideIcons();
 }
 
+const LOCALIZED_DIGITS = {
+  gu: ['૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'],
+  hi: ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'],
+};
+
+function formatLocalizedDigits(value, lang = currentLang) {
+  const map = LOCALIZED_DIGITS[lang];
+  if (!map) return String(value ?? '');
+  return String(value ?? '').replace(/\d/g, d => map[Number(d)]);
+}
+
+function updateLocalizedPhoneNumbers(lang = currentLang) {
+  const displayPhone = formatLocalizedDigits(doctorData.phone, lang);
+  document.querySelectorAll('.doc-phone').forEach(el => {
+    el.textContent = displayPhone;
+  });
+}
+
 function t(key, fallback = '') {
   return (I18N[currentLang] && I18N[currentLang][key]) || (I18N.en && I18N.en[key]) || fallback;
 }
@@ -981,6 +999,8 @@ function applyLanguage(lang) {
     const key = el.getAttribute('data-i18n-ph');
     if (dict[key]) el.placeholder = dict[key];
   });
+
+  updateLocalizedPhoneNumbers(lang);
 }
 
 // ============================================================
@@ -1013,7 +1033,7 @@ function renderDynamicDoctorData() {
   document.querySelectorAll('.doc-name').forEach(el => el.textContent = doctorData.name);
   document.querySelectorAll('.doc-degree').forEach(el => el.textContent = doctorData.degree);
   document.querySelectorAll('.doc-address').forEach(el => el.textContent = doctorData.address);
-  document.querySelectorAll('.doc-phone').forEach(el => el.textContent = doctorData.phone);
+  updateLocalizedPhoneNumbers(currentLang);
   document.querySelectorAll('.doc-email').forEach(el => el.textContent = doctorData.email);
   document.querySelectorAll('.doc-inclinic-fee').forEach(el => el.textContent = `₹${doctorData.inClinicFee}`);
   document.querySelectorAll('.doc-online-fee').forEach(el => el.textContent = `₹${doctorData.onlineFee}`);
