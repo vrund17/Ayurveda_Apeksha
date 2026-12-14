@@ -243,7 +243,7 @@ button, a, input, select, textarea {
   left: 0;
   height: 2.5px;
   width: 0%;
-  background: linear-gradient(90deg, #174C3C 0%, #B89A5A 100%);
+  background: linear-gradient(90deg, #164E3B 0%, #B89B62 100%);
   z-index: 99999;
   transition: width 0.25s ease, opacity 0.3s ease;
   pointer-events: none;
@@ -256,6 +256,51 @@ button, a, input, select, textarea {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Gentle Scroll Reveals & Booking Progress Indicators */
+.reveal-block {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.booking-step-pill {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.booking-step-pill.is-step-done {
+  background-color: #E7EFE7;
+  border-color: rgba(22, 78, 59, 0.35);
+  color: #164E3B;
+}
+
+.journey-connector {
+  background: linear-gradient(90deg, rgba(22, 78, 59, 0.25) 0%, rgba(184, 155, 98, 0.45) 50%, rgba(22, 78, 59, 0.25) 100%);
+}
+
+@media (max-width: 767px) {
+  #floatingWhatsApp {
+    bottom: 5.25rem;
+    right: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-block {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 .animate-fadeIn {
   animation: fadeIn 0.22s ease-out forwards;

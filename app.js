@@ -35,13 +35,14 @@ const I18N = {
     langName: "English",
     topNotice: "AYUSH Medical Officer • Govt. Primary Health Centre (PHC), Gujarat • 4+ Years Healthcare Experience",
     navHome: "Home",
-    navAbout: "About",
+    navAbout: "About Doctor",
     navServices: "Services",
-    navOnline: "Online OPD",
+    navOnline: "Online Consultation",
     navOffline: "Clinic Visit",
+    navReviews: "Patient Reviews",
     navFaq: "FAQ",
     navContact: "Contact",
-    btnBookNow: "Book Appointment",
+    btnBookNow: "Book Consultation",
     btnWhatsApp: "WhatsApp",
     myBookingsLabel: "My Bookings",
 
@@ -79,17 +80,21 @@ const I18N = {
     whyHeading: "Why Patients Choose Ayurveda Apeksha",
     whySub: "Unhurried clinical listening, classical Ayurvedic diagnosis, and transparent care across Gujarati, Hindi, and English.",
     why1Title: "4+ Years Clinical Experience",
-    why1Desc: "Hands-on experience treating thousands of patients across community and private clinical settings.",
+    why1Desc: "Hands-on clinical experience supporting acute and chronic healthcare needs across public health and private clinic settings.",
     why2Title: "Government PHC Background",
     why2Desc: "Public health service as an AYUSH Medical Officer in Gujarat, cultivating sharp diagnostic judgement.",
     why3Title: "Recognised BAMS Degree",
     why3Desc: "Formal Bachelor of Ayurvedic Medicine & Surgery training in classical pharmacology and Nadi Pariksha.",
-    why4Title: "Individualised Protocols",
+    why4Title: "Personalised Care Protocols",
     why4Desc: "No generic pre-packaged kits. Every patient receives a tailored diet, lifestyle, and herbal plan.",
-    why5Title: "Patient-First Listening",
+    why5Title: "Patient-Focused Listening",
     why5Desc: "Unhurried consultations with clear explanations of root causes and practical recovery steps.",
     why6Title: "Gujarati, Hindi & English",
     why6Desc: "Consult fluently in your preferred language so you and your family feel completely understood.",
+    why7Title: "Transparent Consultation Fees",
+    why7Desc: "Clear pricing (₹600 Online • ₹500 In-Person Clinic) with zero hidden charges or compulsory kits.",
+    why8Title: "Secure Booking & Confidentiality",
+    why8Desc: "Protected Razorpay checkout, official PDF receipts, and strictly confidential patient health records.",
 
     // Consultation Modes
     modesBadge: "Consultation Options",
@@ -123,35 +128,37 @@ const I18N = {
     how4Desc: "Receive your booking confirmation and consult Dr. Apkesha in your chosen language.",
 
     // Feedback
-    feedbackBadge: "Patient Care & Ethics",
-    feedbackHeading: "Patient Experience & Feedback",
-    feedbackDesc: "We value honest, ethical care over exaggerated promises. Below are genuine patient reflections from our practice.",
-    feedbackCard1: "“Compassionate listening and very practical dietary advice that actually fit into our family's daily cooking routine.”",
-    feedbackCard1Author: "Patient feedback from Mahisagar district",
-    feedbackCard2: "“Clear explanations of why my digestion was sluggish. The herbal formulations provided steady, side-effect-free relief.”",
-    feedbackCard2Author: "Online consultation patient from Gujarat",
-    feedbackCard3: "“Honest and transparent consultation. Dr. Apkesha takes time to understand the root cause rather than rushing.”",
-    feedbackCard3Author: "In-person consultation patient",
-    feedbackInvite: "Consulted with Dr. Apkesha Patel? Share your genuine experience.",
+    feedbackBadge: "Ethical Practice & Patient Trust",
+    feedbackHeading: "Verified Patient Experiences",
+    feedbackDesc: "In accordance with medical ethics, Ayurveda Apeksha only publishes genuine feedback verified and approved by patients—never invented reviews or star ratings.",
+    feedbackEmptyTitle: "Curated Space for Approved Patient Reflections",
+    feedbackEmptyDesc: "Real patient stories and verified consultation reflections will appear here once approved for publication. We never publish anonymous stock quotes or unverified 5-star badges.",
+    feedbackPillar1: "No Fabricated Star Ratings",
+    feedbackPillar2: "Consent-Only Publication",
+    feedbackPillar3: "Transparent Clinical Standards",
+    feedbackInvite: "Consulted with Dr. Apkesha Patel? Share your genuine experience for approval.",
 
     // FAQ
     faqBadge: "Frequently Asked Questions",
     faqHeading: "Clear Answers to Common Questions",
     faqSub: "Everything you need to know about appointments, fees, reports, and consultations.",
 
-    // Booking Form
+    // Booking Form (6-Step Guided Flow)
     formBadge: "Book Appointment",
     formHeading: "Schedule Your Consultation with Dr. Apkesha Patel",
-    formSub: "Select your consultation mode, date, and available slot below. All patient details are kept strictly confidential.",
+    formSub: "Follow the six clear steps below to reserve your slot and complete payment securely.",
     formModeTitle: "Step 1: Consultation Type *",
     formModeOnline: "Online Video Consultation",
     formModeOnlineFee: "₹600 • Google Meet / WhatsApp Video",
     formModeOffline: "In-Person Clinic Visit (Lunawada)",
     formModeOfflineFee: "₹500 • Lunawada, Mahisagar Clinic",
-    formStep2: "Step 2: Consultation Date *",
-    formStep3: "Step 3: Health Category",
-    formStep4: "Step 4: Select Available Time Slot *",
-    formStep5: "Step 5: Patient Details",
+    formStep2: "Step 2: Select Date & Available Slot *",
+    formStepCategory: "Health Category (Optional)",
+    formStep3: "Step 3: Select Available Time Slot *",
+    formStep4: "Step 3: Patient Information *",
+    formStepReason: "Step 4: Brief Reason for Consultation *",
+    formStepReview: "Step 5: Review Booking Details",
+    formStepPayment: "Step 6: Secure Payment",
     lblName: "Full Name *",
     phName: "e.g. Rameshbhai Patel",
     lblPhone: "Mobile Number (10 Digits) *",
@@ -161,7 +168,7 @@ const I18N = {
     lblLang: "Preferred Consultation Language *",
     lblReason: "Brief Reason for Consultation *",
     phReason: "Briefly share your symptoms, duration, or health goal (minimum 10 characters)...",
-    btnSubmitRequest: "Proceed to Booking & Payment",
+    btnSubmitRequest: "Proceed to Secure Payment",
     formNotice: "Patient Privacy: Your personal and clinical information is strictly confidential and never shared with third parties.",
 
     // Slot & Validation Messages
@@ -198,13 +205,14 @@ const I18N = {
     langName: "ગુજરાતી",
     topNotice: "આયુષ મેડિકલ ઓફિસર • સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC), ગુજરાત • ૪+ વર્ષનો અનુભવ",
     navHome: "હોમ",
-    navAbout: "પરિચય",
+    navAbout: "ડૉક્ટર પરિચય",
     navServices: "સેવાઓ",
-    navOnline: "ઓનલાઇન OPD",
+    navOnline: "ઓનલાઇન પરામર્શ",
     navOffline: "રૂબરૂ ક્લિનિક",
+    navReviews: "દર્દી પ્રતિભાવ",
     navFaq: "પ્રશ્નોત્તરી",
     navContact: "સંપર્ક",
-    btnBookNow: "એપોઇન્ટમેન્ટ બુક કરો",
+    btnBookNow: "પરામર્શ બુક કરો",
     btnWhatsApp: "વોટ્સએપ",
     myBookingsLabel: "મારી એપોઇન્ટમેન્ટ",
 
@@ -238,7 +246,7 @@ const I18N = {
     whyHeading: "દર્દીઓ આયુર્વેદ અપેક્ષાને કેમ પસંદ કરે છે",
     whySub: "પારદર્શિતા, તબીબી નીતિશાસ્ત્ર અને ગુજરાતી, હિન્દી તથા અંગ્રેજીમાં સરળ પરામર્શ.",
     why1Title: "૪+ વર્ષનો ક્લિનિકલ અનુભવ",
-    why1Desc: "જાહેર આરોગ્ય કેન્દ્રો અને ક્લિનિકમાં હજારો દર્દીઓની સફળ તપાસ અને સારવારનો અનુભવ.",
+    why1Desc: "જાહેર આરોગ્ય કેન્દ્રો અને ક્લિનિકમાં વિવિધ રોગોના દર્દીઓની તપાસ અને સારવારનો નક્કર અનુભવ.",
     why2Title: "સરકારી PHC સેવા અનુભવ",
     why2Desc: "ગુજરાતના સરકારી પ્રાથમિક આરોગ્ય કેન્દ્રમાં આયુષ મેડિકલ ઓફિસર તરીકેની જમીની સેવા.",
     why3Title: "માન્ય BAMS પદવી",
@@ -249,6 +257,10 @@ const I18N = {
     why5Desc: "પૂરતો સમય આપીને શાંતિથી સાંભળવું અને બીમારીના કારણની સરળ સમજૂતી આપવી.",
     why6Title: "ગુજરાતી, હિન્દી અને અંગ્રેજી",
     why6Desc: "તમારી અનુકૂળ ભાષામાં સરળતાથી વાતચીત, જેથી પરિવાર સહિત સૌ નિશ્ચિંત રહી શકે.",
+    why7Title: "પારદર્શક પરામર્શ ફી",
+    why7Desc: "સ્પષ્ટ ફી (ઓનલાઇન ₹૬૦૦ • ક્લિનિક ₹૫૦૦) — કોઈ છુપા ચાર્જ કે ફરજિયાત દવાની કિટ વગર.",
+    why8Title: "સુરક્ષિત બુકિંગ અને ગોપનીયતા",
+    why8Desc: "સુરક્ષિત Razorpay પેમેન્ટ, તાત્કાલિક PDF રસીદ અને સંપૂર્ણ ગોપનીય આરોગ્ય રેકોર્ડ.",
 
     modesBadge: "પરામર્શ વિકલ્પો",
     modesHeading: "ઓનલાઇન અને રૂબરૂ પરામર્શ",
@@ -279,15 +291,14 @@ const I18N = {
     how4Title: "૪. પરામર્શ મેળવો",
     how4Desc: "બુકિંગ કન્ફર્મેશન મેળવો અને તમારી ભાષામાં ડૉ. અપેક્ષા સાથે ચર્ચા કરો.",
 
-    feedbackBadge: "દર્દી સંભાળ",
-    feedbackHeading: "દર્દીઓનો અનુભવ અને પ્રતિભાવ",
-    feedbackDesc: "અમે ખોટા કે ચમત્કારિક દાવાઓ વગર પ્રામાણિક આયુર્વેદિક માર્ગદર્શનમાં વિશ્વાસ રાખીએ છીએ.",
-    feedbackCard1: "“ડૉક્ટર ખૂબ જ ધીરજથી સાંભળે છે અને ઘરના રોજિંદા ભોજન સાથે મેળ બેસે તેવો સચોટ આહાર પ્લાન આપે છે.”",
-    feedbackCard1Author: "મહીસાગર જિલ્લાના દર્દીનો પ્રતિભાવ",
-    feedbackCard2: "“પાચનની જૂની તકલીફનું કારણ સરળતાથી સમજાવ્યું. આડઅસર વગર ધીમે ધીમે ખૂબ સારી રાહત મળી.”",
-    feedbackCard2Author: "ગુજરાતના ઓનલાઇન દર્દી",
-    feedbackCard3: "“પ્રામાણિક અને પારદર્શક સલાહ. ડૉ. અપેક્ષા ઉતાવળ કર્યા વગર મૂળ કારણ સમજવા પૂરતો સમય આપે છે.”",
-    feedbackCard3Author: "રૂબરૂ ક્લિનિક દર્દી",
+    feedbackBadge: "નૈતિક આયુર્વેદ અને દર્દી વિશ્વાસ",
+    feedbackHeading: "દર્દીઓના સાચા અનુભવો",
+    feedbackDesc: "તબીબી નીતિશાસ્ત્ર મુજબ, અહીં માત્ર દર્દીઓની સંમતિથી ચકાસાયેલા સાચા પ્રતિભાવો જ પ્રકાશિત કરવામાં આવશે—કોઈ કાલ્પનિક સમીક્ષા કે બનાવટી સ્ટાર રેટિંગ નહીં.",
+    feedbackEmptyTitle: "ચકાસાયેલા દર્દી પ્રતિભાવો માટે આરક્ષિત સ્થાન",
+    feedbackEmptyDesc: "દર્દીઓની મંજૂરી સાથે પ્રાપ્ત થયેલા વાસ્તવિક અનુભવો અહીં પ્રદર્શિત કરવામાં આવશે.",
+    feedbackPillar1: "બનાવટી સ્ટાર રેટિંગ નથી",
+    feedbackPillar2: "સંમતિ-આધારિત પ્રકાશન",
+    feedbackPillar3: "પારદર્શક ક્લિનિકલ ધોરણો",
     feedbackInvite: "શું તમે ડૉ. અપેક્ષા પટેલની સારવાર લીધી છે? તમારો સાચો અનુભવ શેર કરો.",
 
     faqBadge: "વારંવાર પૂછાતા પ્રશ્નો",
@@ -302,10 +313,13 @@ const I18N = {
     formModeOnlineFee: "₹૬૦૦ • Google Meet / WhatsApp વિડીયો",
     formModeOffline: "રૂબરૂ ક્લિનિક મુલાકાત (લુણાવાડા)",
     formModeOfflineFee: "₹૫૦૦ • લુણાવાડા, મહીસાગર ક્લિનિક",
-    formStep2: "પગલું ૨: પરામર્શ તારીખ *",
-    formStep3: "પગલું ૩: સ્વાસ્થ્ય વિષય",
-    formStep4: "પગલું ૪: ઉપલબ્ધ સમય સ્લોટ પસંદ કરો *",
-    formStep5: "પગલું ૫: દર્દીની વિગતો",
+    formStep2: "પગલું ૨: તારીખ અને ઉપલબ્ધ સમય સ્લોટ *",
+    formStepCategory: "સ્વાસ્થ્ય વિષય (વૈકલ્પિક)",
+    formStep3: "પગલું ૨: ઉપલબ્ધ સમય સ્લોટ *",
+    formStep4: "પગલું ૩: દર્દીની વિગતો *",
+    formStepReason: "પગલું ૪: પરામર્શનું ટૂંકું કારણ *",
+    formStepReview: "પગલું ૫: બુકિંગ વિગતો તપાસો",
+    formStepPayment: "પગલું ૬: સુરક્ષિત પેમેન્ટ",
     lblName: "પૂરું નામ *",
     phName: "દા.ત. રમેશભાઈ પટેલ",
     lblPhone: "મોબાઇલ નંબર (૧૦ અંક) *",
@@ -315,7 +329,7 @@ const I18N = {
     lblLang: "પરામર્શ માટે પસંદગીની ભાષા *",
     lblReason: "પરામર્શનું ટૂંકું કારણ *",
     phReason: "તમારા લક્ષણો અથવા સ્વાસ્થ્ય સમસ્યા ટૂંકમાં લખો (ઓછામાં ઓછા ૧૦ અક્ષર)...",
-    btnSubmitRequest: "બુકિંગ અને પેમેન્ટ માટે આગળ વધો",
+    btnSubmitRequest: "સુરક્ષિત પેમેન્ટ માટે આગળ વધો",
     formNotice: "ગોપનીયતા સૂચના: તમારી અંગત અને તબીબી વિગતો સંપૂર્ણપણે ગોપનીય રાખવામાં આવે છે.",
 
     slotAvailable: "ઉપલબ્ધ",
@@ -350,13 +364,14 @@ const I18N = {
     langName: "हिन्दी",
     topNotice: "आयुष मेडिकल ऑफिसर • सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC), गुजरात • ४+ वर्ष अनुभव",
     navHome: "होम",
-    navAbout: "परिचय",
+    navAbout: "डॉक्टर परिचय",
     navServices: "सेवाएं",
-    navOnline: "ऑनलाइन OPD",
+    navOnline: "ऑनलाइन परामर्श",
     navOffline: "क्लिनिक विजिट",
+    navReviews: "मरीज प्रतिक्रिया",
     navFaq: "प्रश्नोत्तरी",
     navContact: "संपर्क",
-    btnBookNow: "अपॉइंटमेंट बुक करें",
+    btnBookNow: "परामर्श बुक करें",
     btnWhatsApp: "व्हाट्सएप",
     myBookingsLabel: "मेरी बुकिंग",
 
@@ -390,7 +405,7 @@ const I18N = {
     whyHeading: "मरीज आयुर्वेद अपेक्षा को क्यों चुनते हैं",
     whySub: "पारदर्शिता, चिकित्सा नैतिकता और गुजराती, हिन्दी व अंग्रेजी में सहज संवाद।",
     why1Title: "४+ वर्षों का क्लिनिकल अनुभव",
-    why1Desc: "सार्वजनिक स्वास्थ्य केंद्रों और क्लिनिक में हजारों रोगियों के सफल उपचार का अनुभव।",
+    why1Desc: "सार्वजनिक स्वास्थ्य केंद्रों और क्लिनिक में विभिन्न रोगों के रोगियों के परीक्षण और उपचार का ठोस अनुभव।",
     why2Title: "सरकारी PHC सेवा अनुभव",
     why2Desc: "गुजरात के सरकारी प्राथमिक स्वास्थ्य केंद्र में आयुष मेडिकल ऑफिसर के रूप में जमीनी सेवा।",
     why3Title: "मान्यता प्राप्त BAMS डिग्री",
@@ -401,6 +416,10 @@ const I18N = {
     why5Desc: "पूरी बात सुनना, बीमारी के मूल कारण की सरल व्याख्या और व्यावहारिक मार्गदर्शन।",
     why6Title: "गुजराती, हिन्दी और अंग्रेजी",
     why6Desc: "अपनी पसंदीदा भाषा में सहजता से परामर्श लें ताकि आप खुलकर अपनी बात कह सकें।",
+    why7Title: "पारदर्शी परामर्श शुल्क",
+    why7Desc: "स्पष्ट शुल्क (ऑनलाइन ₹६०० • क्लिनिक ₹५००) — बिना किसी छिपे शुल्क या अनिवार्य दवा किट के।",
+    why8Title: "सुरक्षित बुकिंग व गोपनीयता",
+    why8Desc: "सुरक्षित Razorpay भुगतान, आधिकारिक PDF रसीद और पूर्णतः गोपनीय स्वास्थ्य रिकॉर्ड।",
 
     modesBadge: "परामर्श विकल्प",
     modesHeading: "ऑनलाइन एवं प्रत्यक्ष परामर्श",
@@ -431,15 +450,14 @@ const I18N = {
     how4Title: "४. परामर्श प्राप्त करें",
     how4Desc: "पुष्टि प्राप्त करें और अपनी पसंदीदा भाषा में डॉ. अपेक्षा से परामर्श लें।",
 
-    feedbackBadge: "रोगी देखभाल",
-    feedbackHeading: "रोगियों का अनुभव और प्रतिक्रिया",
-    feedbackDesc: "हम भ्रामक दावों के बजाय ईमानदार और नैतिक आयुर्वेदिक देखभाल में विश्वास रखते हैं।",
-    feedbackCard1: "“डॉक्टर बहुत ही ध्यान से सुनती हैं और घरेलू खान-पान के अनुकूल व्यावहारिक डाइट चार्ट देती हैं।”",
-    feedbackCard1Author: "महीसागर जिले के मरीज का अनुभव",
-    feedbackCard2: "“पाचन की पुरानी समस्या का कारण स्पष्ट समझाया। बिना साइड-इफेक्ट के बहुत अच्छा आराम मिला।”",
-    feedbackCard2Author: "गुजरात से ऑनलाइन परामर्श लेने वाले मरीज",
-    feedbackCard3: "“सच्ची और पारदर्शी सलाह। डॉ. अपेक्षा जल्दबाजी किए बिना मूल कारण समझने का पूरा समय देती हैं।”",
-    feedbackCard3Author: "प्रत्यक्ष क्लिनिक मरीज",
+    feedbackBadge: "नैतिक आयुर्वेद और रोगी विश्वास",
+    feedbackHeading: "रोगियों के सत्यापित अनुभव",
+    feedbackDesc: "चिकित्सा नैतिकता के अनुसार, यहाँ केवल रोगियों की सहमति से सत्यापित वास्तविक अनुभव ही प्रकाशित किए जाएंगे—कोई काल्पनिक समीक्षा या बनावटी स्टार रेटिंग नहीं।",
+    feedbackEmptyTitle: "सत्यापित रोगी अनुभवों के लिए आरक्षित स्थान",
+    feedbackEmptyDesc: "रोगियों की सहमति से प्राप्त वास्तविक अनुभव यहाँ प्रकाशित किए जाएंगे।",
+    feedbackPillar1: "कोई बनावटी स्टार रेटिंग नहीं",
+    feedbackPillar2: "सहमति-आधारित प्रकाशन",
+    feedbackPillar3: "पारदर्शी चिकित्सा मानक",
     feedbackInvite: "क्या आपने डॉ. अपेक्षा पटेल से परामर्श लिया है? अपना वास्तविक अनुभव साझा करें।",
 
     faqBadge: "सामान्य प्रश्न",
@@ -454,10 +472,13 @@ const I18N = {
     formModeOnlineFee: "₹६०० • Google Meet / WhatsApp वीडियो",
     formModeOffline: "प्रत्यक्ष क्लिनिक विजिट (लूणावाडा)",
     formModeOfflineFee: "₹५०० • लूणावाडा, महीसागर क्लिनिक",
-    formStep2: "चरण २: परामर्श तिथि *",
-    formStep3: "चरण ३: स्वास्थ्य श्रेणी",
-    formStep4: "चरण ४: उपलब्ध समय स्लॉट चुनें *",
-    formStep5: "चरण ५: रोगी विवरण",
+    formStep2: "चरण २: तिथि और उपलब्ध समय स्लॉट *",
+    formStepCategory: "स्वास्थ्य श्रेणी (वैकल्पिक)",
+    formStep3: "चरण २: उपलब्ध समय स्लॉट *",
+    formStep4: "चरण ३: रोगी विवरण *",
+    formStepReason: "चरण ४: परामर्श का संक्षिप्त कारण *",
+    formStepReview: "चरण ५: बुकिंग विवरण की समीक्षा करें",
+    formStepPayment: "चरण ६: सुरक्षित भुगतान",
     lblName: "पूरा नाम *",
     phName: "जैसे रमेशभाई पटेल",
     lblPhone: "मोबाइल नंबर (१० अंक) *",
@@ -467,7 +488,7 @@ const I18N = {
     lblLang: "परामर्श की पसंदीदा भाषा *",
     lblReason: "परामर्श का संक्षिप्त कारण *",
     phReason: "अपने लक्षण या स्वास्थ्य लक्ष्य संक्षेप में लिखें (कम से कम १० अक्षर)...",
-    btnSubmitRequest: "बुकिंग और भुगतान के लिए आगे बढ़ें",
+    btnSubmitRequest: "सुरक्षित भुगतान के लिए आगे बढ़ें",
     formNotice: "रोगी गोपनीयता: आपकी व्यक्तिगत और चिकित्सीय जानकारी पूर्णतः गोपनीय रखी जाती है।",
 
     slotAvailable: "उपलब्ध",
@@ -736,6 +757,9 @@ function initCurrentPage() {
   applyLanguage(currentLang);
   initClinicalTools();
   updateNavActiveState();
+  initScrollReveals();
+  initStickyMobileCta();
+  updateLiveBookingPreview();
 }
 
 // ============================================================
@@ -886,7 +910,12 @@ function updateNavActiveState(targetUrlStr) {
     targetPath = toCleanRoutePath(new URL(targetUrlStr || window.location.href, window.location.href).pathname);
   } catch (e) {}
   document.querySelectorAll('nav a, #mobileMenuDrawer a').forEach(a => {
-    const rawHref = (a.getAttribute('href') || '').split('#')[0];
+    const rawAttr = a.getAttribute('href') || '';
+    if (rawAttr.includes('#')) {
+      a.classList.remove('active');
+      return;
+    }
+    const rawHref = rawAttr.split('#')[0];
     let aClean = '/';
     try {
       aClean = toCleanRoutePath(new URL(rawHref || '/', window.location.origin).pathname);
@@ -1206,6 +1235,7 @@ async function updateTimeSlotsUI() {
       `;
     }).join('');
     initLucideIcons();
+    updateLiveBookingPreview();
   } catch (err) {
     container.innerHTML = `
       <div class="col-span-full p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs text-center">
@@ -1228,6 +1258,8 @@ function setupEventListeners() {
   if (form && !form.dataset.bound) {
     form.dataset.bound = 'true';
     form.addEventListener('submit', handleAppointmentSubmit);
+    form.addEventListener('input', updateLiveBookingPreview);
+    form.addEventListener('change', updateLiveBookingPreview);
   }
 
   const notesEl = document.getElementById('patientNotes');
@@ -1290,6 +1322,7 @@ function updateBookingFeeLabel() {
     if (feeLabel) feeLabel.textContent = `₹${doctorData.inClinicFee}`;
     if (typeLabel) typeLabel.textContent = t('formModeOffline', 'In-Person Clinic Visit (Lunawada)');
   }
+  updateLiveBookingPreview();
 }
 
 function setBookingFormError(msg) {
@@ -1722,8 +1755,8 @@ function renderRequestSubmittedScreen(app, payAtClinic = false) {
         <div class="flex justify-between"><span class="text-stone-500">Payment Status:</span><strong>${payAtClinic ? `Pay ₹${app.fee} at Clinic` : escapeHtml(app.payment_status)}</strong></div>
       </div>
       <a href="https://wa.me/${doctorData.whatsapp}?text=${waMsg}" target="_blank" rel="noopener noreferrer"
-        class="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-semibold flex items-center justify-center gap-2">
-        <i data-lucide="message-circle" class="w-4 h-4"></i>
+        class="w-full py-3 px-4 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-[#FAF8F2] font-semibold flex items-center justify-center gap-2 transition-colors">
+        <i data-lucide="message-circle" class="w-4 h-4 text-[#B89B62]"></i>
         <span>Send Reference on WhatsApp</span>
       </a>
       <button onclick="closeBookingModal()" class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">Close</button>
@@ -1780,8 +1813,8 @@ function renderPaymentSuccessScreen(app, payment) {
           <span>Download Official PDF Receipt</span>
         </a>
         <a href="https://wa.me/${doctorData.whatsapp}?text=${waMsg}" target="_blank" rel="noopener noreferrer"
-          class="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-semibold flex items-center justify-center gap-2">
-          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          class="w-full py-2.5 px-4 rounded-xl bg-[#FAF8F2] hover:bg-[#E7EFE7] text-[#164E3B] border border-[#164E3B]/20 font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="message-circle" class="w-4 h-4 text-[#164E3B]"></i>
           <span>Message Clinic on WhatsApp</span>
         </a>
         <button onclick="closeBookingModal()" class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">Close</button>
@@ -2181,4 +2214,100 @@ function initLucideIcons() {
 
 function toggleMobileMenu() {
   document.getElementById('mobileMenuDrawer')?.classList.toggle('hidden');
+}
+
+function updateLiveBookingPreview() {
+  const revCard = document.getElementById('bookingReviewCard');
+  if (!revCard) return;
+
+  const mode = document.querySelector('input[name="consultationMode"]:checked')?.value || 'online';
+  const fee = mode === 'online' ? doctorData.onlineFee : doctorData.inClinicFee;
+  const modeText = mode === 'online'
+    ? t('formModeOnline', 'Online Video Consultation')
+    : t('formModeOffline', 'In-Person Clinic Visit (Lunawada)');
+  const dateVal = document.getElementById('appointmentDate')?.value || '';
+  const slotVal = document.querySelector('input[name="timeSlot"]:checked')?.value || '';
+  const nameVal = document.getElementById('patientName')?.value.trim() || '';
+  const phoneVal = document.getElementById('patientPhone')?.value.trim() || '';
+  const langVal = document.getElementById('patientLang')?.value || 'English';
+  const notesVal = document.getElementById('patientNotes')?.value.trim() || '';
+
+  const setEl = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  setEl('revMode', modeText);
+  setEl('revDateSlot', dateVal ? (slotVal ? `${dateVal} • ${slotVal}` : `${dateVal} • Select a slot`) : 'Select date & slot');
+  setEl('revPatient', nameVal ? `${nameVal}${phoneVal ? ' • ' + phoneVal : ''} (${langVal})` : 'Enter patient name & phone');
+  setEl('revReason', notesVal.length >= 10 ? (notesVal.length > 70 ? notesVal.slice(0, 67) + '...' : notesVal) : (notesVal ? `${notesVal} (${notesVal.length}/10 chars min)` : 'Pending brief reason'));
+  setEl('revFee', `₹${fee}`);
+
+  const s1 = !!mode;
+  const s2 = !!(dateVal && slotVal);
+  const s3 = !!(nameVal.length >= 2 && phoneVal.replace(/\D/g, '').length >= 10);
+  const s4 = notesVal.length >= 10;
+  const completedCount = [s1, s2, s3, s4].filter(Boolean).length;
+  const bar = document.getElementById('bookingProgressFill');
+  if (bar) {
+    const pct = Math.max(16, Math.round(((completedCount + (s4 ? 1 : 0)) / 6) * 100));
+    bar.style.width = `${pct}%`;
+  }
+  const pills = [
+    { id: 'stepPill1', done: s1 },
+    { id: 'stepPill2', done: s2 },
+    { id: 'stepPill3', done: s3 },
+    { id: 'stepPill4', done: s4 },
+    { id: 'stepPill5', done: s1 && s2 && s3 && s4 },
+    { id: 'stepPill6', done: false }
+  ];
+  pills.forEach(p => {
+    const el = document.getElementById(p.id);
+    if (!el) return;
+    el.classList.toggle('is-step-done', p.done);
+  });
+}
+
+function initScrollReveals() {
+  const targets = document.querySelectorAll('[data-reveal]');
+  if (!targets.length) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || typeof IntersectionObserver === 'undefined') {
+    targets.forEach(el => el.classList.add('is-visible'));
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+  targets.forEach(el => {
+    el.classList.add('reveal-block');
+    obs.observe(el);
+  });
+}
+
+function initStickyMobileCta() {
+  const bar = document.getElementById('mobileStickyBookBar');
+  if (!bar) return;
+  const update = () => {
+    const bookForm = document.getElementById('book-appointment') || document.getElementById('appointmentForm');
+    let nearForm = false;
+    if (bookForm) {
+      const r = bookForm.getBoundingClientRect();
+      nearForm = r.top < window.innerHeight * 0.75 && r.bottom > 120;
+    }
+    const show = window.scrollY > 420 && !nearForm;
+    bar.classList.toggle('translate-y-full', !show);
+    bar.classList.toggle('pointer-events-none', !show);
+    bar.classList.toggle('opacity-0', !show);
+  };
+  if (!window._stickyCtaBound) {
+    window._stickyCtaBound = true;
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+  }
+  update();
 }
