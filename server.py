@@ -230,11 +230,11 @@ def add_headers(response):
     response.headers["Permissions-Policy"] = 'camera=(), microphone=(), geolocation=(), payment=(self "https://checkout.razorpay.com")'
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://checkout.razorpay.com; "
+        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://checkout.razorpay.com https://cdn.razorpay.com; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data: https:; "
-        "connect-src 'self' https://unpkg.com https://api.razorpay.com https://checkout.razorpay.com https://lumberjack.razorpay.com https://wa.me; "
+        "connect-src 'self' https://unpkg.com https://api.razorpay.com https://checkout.razorpay.com https://cdn.razorpay.com https://lumberjack.razorpay.com https://wa.me; "
         "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; "
         "object-src 'none'; "
         "base-uri 'self';"
