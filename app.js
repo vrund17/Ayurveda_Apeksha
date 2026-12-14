@@ -60,7 +60,7 @@ const I18N = {
     heroStat3Val: "BAMS",
     heroStat3Lbl: "Ayurvedic Physician",
     heroStat4Val: "Hybrid OPD",
-    heroStat4Lbl: "India & Lunawada",
+    heroStat4Lbl: "Lunawada, Mahisagar, GUJ, IND",
 
     // Doctor Intro
     introBadge: "Doctor Profile & Credentials",
@@ -229,7 +229,7 @@ const I18N = {
     heroStat3Val: "BAMS",
     heroStat3Lbl: "આયુર્વેદિક ચિકિત્સક",
     heroStat4Val: "હાઇબ્રિડ OPD",
-    heroStat4Lbl: "ભારત & લુણાવાડા",
+    heroStat4Lbl: "લુણાવાડા, મહિસાગર, ગુજ, ભારત",
 
     introBadge: "ડૉક્ટર પરિચય અને લાયકાત",
     introHeading: "શાસ્ત્રીય આયુર્વેદ પર આધારિત સહાનુભૂતિપૂર્ણ અને મૂળ-કારણ સારવાર",
@@ -388,7 +388,7 @@ const I18N = {
     heroStat3Val: "BAMS",
     heroStat3Lbl: "आयुर्वेदिक चिकित्सक",
     heroStat4Val: "हाइब्रिड OPD",
-    heroStat4Lbl: "भारत व लूणावाडा",
+    heroStat4Lbl: "लूणावाडा, महिसागर, गुज, भारत",
 
     introBadge: "डॉक्टर परिचय और योग्यता",
     introHeading: "शास्त्रीय आयुर्वेद पर आधारित सहानुभूतिपूर्ण और मूल-कारण उपचार",
