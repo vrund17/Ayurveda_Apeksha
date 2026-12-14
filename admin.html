@@ -35,9 +35,39 @@
     }
   </script>
   <style>
+    :root {
+      --color-accent-orange: #C85A0A;
+      --color-accent-orange-secondary: #D97732;
+      --color-accent-orange-hover: #A94708;
+      --color-accent-orange-soft: #FFF3E7;
+      --color-accent-orange-border: #E8B58B;
+    }
     .doctor-pwd-mask {
       -webkit-text-security: disc;
       text-security: disc;
+    }
+    #loginSubmitBtn,
+    button[onclick="saveScheduleConfig()"],
+    button[onclick="saveModalStatus()"],
+    button[onclick="submitReschedule()"] {
+      background-color: var(--color-accent-orange) !important;
+      border-color: var(--color-accent-orange) !important;
+      color: #FFFFFF !important;
+    }
+    #loginSubmitBtn:hover,
+    button[onclick="saveScheduleConfig()"]:hover,
+    button[onclick="saveModalStatus()"]:hover,
+    button[onclick="submitReschedule()"]:hover {
+      background-color: var(--color-accent-orange-hover) !important;
+    }
+    .tab-btn.active {
+      border-bottom-color: var(--color-accent-orange) !important;
+      color: var(--color-accent-orange) !important;
+    }
+    span.bg-sage-soft.text-forest {
+      background-color: var(--color-accent-orange-soft) !important;
+      border-color: var(--color-accent-orange-border) !important;
+      color: var(--color-accent-orange) !important;
     }
   </style>
 </head>
