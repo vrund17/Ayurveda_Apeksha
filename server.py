@@ -10,6 +10,7 @@ import re
 import hmac
 import hashlib
 import html
+import secrets
 
 # Python 3.8 OpenSSL compatibility patch for ReportLab
 _orig_hashlib_md5 = hashlib.md5
@@ -41,6 +42,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=None)
 app.config["JSON_SORT_KEYS"] = False
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or os.urandom(32).hex()
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 _db_initialized = False
 _last_init_error = None
@@ -186,20 +189,39 @@ def get_public_base_url():
     return "https://ayurvedaapeksha.vercel.app"
 
 
+def _is_allowed_cors_origin(origin):
+    if not origin:
+        return False
+    try:
+        parsed = urllib.parse.urlparse(origin)
+        host = (parsed.hostname or "").lower()
+    except Exception:
+        return False
+    allowed_hosts = {
+        "ayurvedaapeksha.vercel.app",
+        "localhost",
+        "127.0.0.1",
+    }
+    pub_host = urllib.parse.urlparse(get_public_base_url()).hostname
+    if pub_host:
+        allowed_hosts.add(pub_host.lower())
+    return host in allowed_hosts
+
+
 # ============================================================
 # CORS & HARDENED SECURITY HEADERS
 # ============================================================
 @app.after_request
 def add_headers(response):
     origin = request.headers.get("Origin", "")
-    if origin:
+    if origin and _is_allowed_cors_origin(origin):
         response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Credentials"] = "true"
         response.headers["Vary"] = "Origin"
     else:
-        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Origin"] = get_public_base_url()
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Doctor-Token, X-Requested-With, Accept, Origin"
-    response.headers["Access-Control-Allow-Credentials"] = "true"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -219,6 +241,8 @@ def add_headers(response):
     )
     if request.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    elif any(request.path.endswith(ext) for ext in (".jpg", ".jpeg", ".png", ".webp", ".svg", ".css", ".js")):
+        response.headers["Cache-Control"] = "public, max-age=3600"
     return response
 
 
@@ -403,7 +427,7 @@ def api_doctor_info():
     if request.method == "POST":
         if not is_doctor_authenticated():
             return jsonify({"success": False, "error": "Doctor authentication required to modify clinical settings"}), 401
-        data = request.get_json() or {}
+        data = request.get_json(silent=True) or {}
         allowed_keys = {
             "doctor_name", "phone", "whatsapp", "email",
             "online_fee", "in_clinic_fee", "clinic_address",
@@ -488,7 +512,7 @@ def api_auth_login():
             "error": "Doctor admin account is not configured. Set DOCTOR_ADMIN_USERNAME and DOCTOR_ADMIN_PASSWORD environment variables on the server."
         }), 503
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     username = sanitize_text(data.get("username") or "", 50)
     password = (data.get("password") or "").strip()
 
@@ -546,7 +570,7 @@ def api_auth_change_password():
     if not is_doctor_authenticated():
         return jsonify({"success": False, "error": "Authentication required"}), 401
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     current_password = (data.get("current_password") or "").strip()
     new_password = (data.get("new_password") or "").strip()
     confirm_password = (data.get("confirm_password") or "").strip()
@@ -579,7 +603,7 @@ def api_schedule_config():
     if request.method == "POST":
         if not is_doctor_authenticated():
             return jsonify({"success": False, "error": "Doctor authentication required"}), 401
-        data = request.get_json() or {}
+        data = request.get_json(silent=True) or {}
         updated = db.update_schedule_config(data)
         return jsonify({"success": True, "config": updated, "blocked_dates": db.get_blocked_dates()})
 
@@ -594,7 +618,7 @@ def api_schedule_config():
 def api_schedule_block_date():
     if not is_doctor_authenticated():
         return jsonify({"success": False, "error": "Doctor authentication required"}), 401
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     blocked_date = sanitize_text(data.get("date") or data.get("blocked_date") or "", 20)
     mode = sanitize_text(data.get("mode") or "all", 20)
     reason = sanitize_text(data.get("reason") or "Doctor unavailable", 200)
@@ -610,6 +634,17 @@ def api_schedule_block_date():
     return jsonify({"success": True, "blocked_dates": db.get_blocked_dates()})
 
 
+def _redact_public_slot_pii(slots):
+    """Strip patient names & appointment IDs from public unauthenticated slot views."""
+    sanitized = []
+    for s in slots:
+        item = dict(s)
+        item["booked_appointment_id"] = None
+        item["patient_name"] = None
+        sanitized.append(item)
+    return sanitized
+
+
 @app.route("/api/slots", methods=["GET"])
 def api_get_slots():
     slot_date = request.args.get("date") or db.today_ist_str()
@@ -617,6 +652,8 @@ def api_get_slots():
     if not re.match(r'^\d{4}-\d{2}-\d{2}$', slot_date):
         return jsonify({"success": False, "error": "Invalid date format"}), 400
     slots = db.get_slots_for_date(slot_date, mode)
+    if not is_doctor_authenticated():
+        slots = _redact_public_slot_pii(slots)
     blocked_reason = db.is_date_blocked(slot_date, mode)
     return jsonify({
         "success": True,
@@ -631,7 +668,13 @@ def api_get_slots():
 @app.route("/api/slots/week", methods=["GET"])
 def api_get_week_slots():
     start_date = request.args.get("start")
+    if start_date and not re.match(r'^\d{4}-\d{2}-\d{2}$', str(start_date)):
+        return jsonify({"success": False, "error": "Invalid start date format"}), 400
     week = db.get_week_schedule(start_date)
+    if not is_doctor_authenticated():
+        for day in week:
+            day["online"]["slots"] = _redact_public_slot_pii(day["online"]["slots"])
+            day["offline"]["slots"] = _redact_public_slot_pii(day["offline"]["slots"])
     return jsonify({"success": True, "week": week})
 
 
@@ -639,7 +682,7 @@ def api_get_week_slots():
 def api_toggle_slot():
     if not is_doctor_authenticated():
         return jsonify({"success": False, "error": "Doctor authentication required"}), 401
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     slot_date = data.get("date") or data.get("slot_date")
     mode = data.get("mode") or "online"
     time_slot = data.get("time_slot") or data.get("time")
@@ -660,7 +703,7 @@ def api_toggle_slot():
 def api_toggle_day():
     if not is_doctor_authenticated():
         return jsonify({"success": False, "error": "Doctor authentication required"}), 401
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     slot_date = data.get("date") or data.get("slot_date")
     mode = data.get("mode") or "online"
     is_available = data.get("is_available", True)
@@ -687,7 +730,10 @@ def api_appointments():
         if not security_limiter.check_rate(ip, "post_appointment", max_requests=15, window_seconds=60):
             return jsonify({"success": False, "error": "Too many booking requests. Please wait a moment."}), 429
 
-        data = request.get_json() or {}
+        data = request.get_json(silent=True) or {}
+
+        if not isinstance(data, dict):
+            return jsonify({"success": False, "error": "Invalid JSON request body."}), 400
 
         patient_name = sanitize_text(data.get("patient_name") or data.get("name"), 100)
         raw_phone = sanitize_text(data.get("phone") or data.get("patient_phone"), 30)
@@ -741,7 +787,7 @@ def api_appointments():
 
         app_id = sanitize_text(data.get("id") or "", 30)
         if not app_id:
-            app_id = f"AP-{int(time.time() * 1000) % 1000000:06d}"
+            app_id = f"AP-{secrets.randbelow(90000000) + 10000000}"
 
         canonical_mode = "Online Video Call" if is_online else "In-Person (Lunawada)"
         reserve_res = db.reserve_slot(appointment_date, canonical_mode, time_slot, app_id)
@@ -812,7 +858,11 @@ def api_appointments():
         status = request.args.get("status")
         mode_filter = request.args.get("mode")
         search = request.args.get("search")
-        limit = int(request.args.get("limit", 300))
+        try:
+            raw_limit = int(request.args.get("limit", 300))
+        except Exception:
+            raw_limit = 300
+        limit = max(1, min(500, raw_limit))
         results = db.get_appointments(
             phone=phone,
             date_filter=date_filter,
@@ -826,6 +876,8 @@ def api_appointments():
     app_id = request.args.get("id") or request.args.get("app_id")
     phone = request.args.get("phone")
     if app_id and phone:
+        if not security_limiter.check_rate(ip, "patient_lookup", max_requests=25, window_seconds=60):
+            return jsonify({"success": False, "error": "Too many lookup requests. Please wait a moment."}), 429
         patient_app = db.get_patient_appointment(app_id, phone)
         if patient_app:
             return jsonify({"success": True, "count": 1, "appointments": [patient_app]})
@@ -863,7 +915,7 @@ def api_appointment_detail(app_id):
         return jsonify({"success": False, "error": "Doctor authentication required"}), 401
 
     if request.method == "PATCH":
-        updates = request.get_json() or {}
+        updates = request.get_json(silent=True) or {}
         clean_updates = {}
         for k, v in updates.items():
             clean_updates[k] = sanitize_text(v, 1000) if isinstance(v, str) else v
@@ -887,7 +939,7 @@ def api_appointment_detail(app_id):
 def api_appointment_reschedule(app_id):
     if not is_doctor_authenticated():
         return jsonify({"success": False, "error": "Doctor authentication required"}), 401
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     new_date = sanitize_text(data.get("appointment_date") or data.get("date") or "", 20)
     new_slot = sanitize_text(data.get("time_slot") or data.get("slot") or "", 60)
 
@@ -967,7 +1019,7 @@ def api_doctor_refund():
     if not is_doctor_authenticated():
         return jsonify({"success": False, "error": "Doctor authentication required to issue refunds"}), 401
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     app_id = data.get("appointment_id") or data.get("id")
     reason = sanitize_text(data.get("reason", "Doctor unavailable at requested time slot. 100% refund initiated."), 500)
 
@@ -1033,10 +1085,14 @@ def api_razorpay_create_order():
     Creates an authentic Razorpay order using server-side Razorpay Secret Key.
     NEVER fabricates fake order IDs or keys if credentials are missing.
     """
-    data = request.get_json() or {}
-    app_id = data.get("appointment_id")
-    if not app_id:
+    ip = get_client_ip()
+    if not security_limiter.check_rate(ip, "razorpay_create_order", max_requests=25, window_seconds=60):
+        return jsonify({"success": False, "error": "Too many payment initialization requests. Please wait a moment."}), 429
+    data = request.get_json(silent=True) or {}
+    app_id = data.get("appointment_id") if isinstance(data, dict) else None
+    if not app_id or not isinstance(app_id, str):
         return jsonify({"success": False, "error": "appointment_id is required"}), 400
+    app_id = app_id.strip()
 
     appointment = db.get_appointment(app_id)
     if not appointment:
@@ -1128,15 +1184,20 @@ def api_razorpay_verify():
     Server-side HMAC SHA256 verification of Razorpay payment signature.
     Prevents duplicate payment processing and rejects unverified signatures.
     """
-    data = request.get_json() or {}
+    ip = get_client_ip()
+    if not security_limiter.check_rate(ip, "razorpay_verify", max_requests=25, window_seconds=60):
+        return jsonify({"success": False, "error": "Too many verification requests. Please wait a moment."}), 429
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"success": False, "error": "Invalid JSON body"}), 400
     appointment_id = data.get("appointment_id")
-    razorpay_order_id = (data.get("razorpay_order_id") or data.get("order_id") or "").strip()
-    razorpay_payment_id = (data.get("razorpay_payment_id") or data.get("payment_id") or "").strip()
-    razorpay_signature = (data.get("razorpay_signature") or data.get("signature") or "").strip()
-    payment_method = sanitize_text(data.get("payment_method") or "Razorpay Online", 60)
-
-    if not appointment_id:
+    if not isinstance(appointment_id, str) or not appointment_id.strip():
         return jsonify({"success": False, "error": "appointment_id is required"}), 400
+    appointment_id = appointment_id.strip()
+    razorpay_order_id = str(data.get("razorpay_order_id") or data.get("order_id") or "").strip()
+    razorpay_payment_id = str(data.get("razorpay_payment_id") or data.get("payment_id") or "").strip()
+    razorpay_signature = str(data.get("razorpay_signature") or data.get("signature") or "").strip()
+    payment_method = sanitize_text(data.get("payment_method") or "Razorpay Online", 60)
 
     appointment = db.get_appointment(appointment_id)
     if not appointment:
@@ -1175,7 +1236,6 @@ def api_razorpay_verify():
         db.record_razorpay_failure(appointment_id, razorpay_order_id, "ORDER_MISMATCH", "Order ID does not match appointment record")
         return jsonify({"success": False, "error": "Order ID mismatch. Payment verification rejected."}), 400
 
-    client, _, key_secret = get_razorpay_credentials() if callable(get_razorpay_credentials) else (None, "", "")
     _, key_id, key_secret = get_razorpay_credentials()
     client, _, _ = get_razorpay_client()
 
@@ -1256,10 +1316,14 @@ def api_razorpay_verify():
 
 @app.route("/api/payments/razorpay/failed", methods=["POST"])
 def api_razorpay_failed():
-    data = request.get_json() or {}
-    app_id = data.get("appointment_id")
-    if not app_id:
+    ip = get_client_ip()
+    if not security_limiter.check_rate(ip, "razorpay_create_order", max_requests=25, window_seconds=60):
+        return jsonify({"success": False, "error": "Too many payment initialization requests. Please wait a moment."}), 429
+    data = request.get_json(silent=True) or {}
+    app_id = data.get("appointment_id") if isinstance(data, dict) else None
+    if not app_id or not isinstance(app_id, str):
         return jsonify({"success": False, "error": "appointment_id is required"}), 400
+    app_id = app_id.strip()
     app_row = db.get_appointment(app_id)
     if not app_row:
         return jsonify({"success": False, "error": "Appointment not found"}), 404
@@ -1280,10 +1344,14 @@ def api_razorpay_failed():
 
 @app.route("/api/payments/razorpay/cancelled", methods=["POST"])
 def api_razorpay_cancelled():
-    data = request.get_json() or {}
-    app_id = data.get("appointment_id")
-    if not app_id:
+    ip = get_client_ip()
+    if not security_limiter.check_rate(ip, "razorpay_create_order", max_requests=25, window_seconds=60):
+        return jsonify({"success": False, "error": "Too many payment initialization requests. Please wait a moment."}), 429
+    data = request.get_json(silent=True) or {}
+    app_id = data.get("appointment_id") if isinstance(data, dict) else None
+    if not app_id or not isinstance(app_id, str):
         return jsonify({"success": False, "error": "appointment_id is required"}), 400
+    app_id = app_id.strip()
     app_row = db.get_appointment(app_id)
     if not app_row:
         return jsonify({"success": False, "error": "Appointment not found"}), 404
@@ -1304,10 +1372,14 @@ def api_razorpay_cancelled():
 
 @app.route("/api/payments/pay-at-clinic", methods=["POST"])
 def api_pay_at_clinic():
-    data = request.get_json() or {}
-    app_id = data.get("appointment_id")
-    if not app_id:
+    ip = get_client_ip()
+    if not security_limiter.check_rate(ip, "razorpay_create_order", max_requests=25, window_seconds=60):
+        return jsonify({"success": False, "error": "Too many payment initialization requests. Please wait a moment."}), 429
+    data = request.get_json(silent=True) or {}
+    app_id = data.get("appointment_id") if isinstance(data, dict) else None
+    if not app_id or not isinstance(app_id, str):
         return jsonify({"success": False, "error": "appointment_id is required"}), 400
+    app_id = app_id.strip()
 
     appointment = db.get_appointment(app_id)
     if not appointment:
@@ -1349,12 +1421,14 @@ def api_razorpay_webhook():
     webhook_signature = request.headers.get("X-Razorpay-Signature", "")
     webhook_secret = (os.environ.get("RAZORPAY_WEBHOOK_SECRET") or "").strip()
 
-    if webhook_secret and not webhook_secret.startswith("whsec_your_"):
-        if not webhook_signature:
-            return jsonify({"status": "error", "message": "Missing X-Razorpay-Signature"}), 400
-        expected_sig = hmac.new(webhook_secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected_sig, webhook_signature):
-            return jsonify({"status": "error", "message": "Invalid webhook signature"}), 400
+    if not webhook_secret or webhook_secret.startswith("whsec_your_"):
+        return jsonify({"status": "error", "message": "Razorpay webhook secret is not configured on the server"}), 503
+
+    if not webhook_signature:
+        return jsonify({"status": "error", "message": "Missing X-Razorpay-Signature"}), 400
+    expected_sig = hmac.new(webhook_secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected_sig, webhook_signature):
+        return jsonify({"status": "error", "message": "Invalid webhook signature"}), 400
 
     try:
         payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
@@ -1425,7 +1499,7 @@ def api_payment_verify_disabled():
     Only Razorpay cryptographic verification (/api/payments/razorpay/verify)
     or eligible clinic arrival booking (/api/payments/pay-at-clinic) is permitted.
     """
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     if data.get("payment_method") == "cash_at_clinic":
         return api_pay_at_clinic()
     return jsonify({
@@ -1649,6 +1723,9 @@ def _dispatch_email(recipient, subject, body, app_id, email_type, html_body=None
 def _authorize_patient_or_doctor(clean_id):
     if is_doctor_authenticated():
         return db.get_appointment(clean_id), None
+    ip = get_client_ip()
+    if not security_limiter.check_rate(ip, "patient_receipt_lookup", max_requests=30, window_seconds=60):
+        return None, (jsonify({"success": False, "error": "Too many receipt requests. Please wait a moment."}), 429)
     phone = request.args.get("phone")
     if not phone:
         return None, (jsonify({"success": False, "error": "Doctor authentication or patient phone verification required"}), 401)
@@ -1731,7 +1808,7 @@ def generate_pdf_receipt(appointment, payment, settings):
     fee = float(appointment.get('fee', 600.0 if 'online' in str(appointment['consultation_mode']).lower() else 500.0))
     items_data = [
         [Paragraph("<b>SERVICE DESCRIPTION</b>", cell_label), Paragraph("<b>TYPE</b>", cell_label), Paragraph("<b>FEE (INR)</b>", cell_label), Paragraph("<b>AMOUNT PAID</b>", cell_label)],
-        [Paragraph(f"Ayurvedic Doctor Consultation<br/><font size='7' color='#6B7280'>Physician: {doctor_name} (BAMS)</font>", cell_val), Paragraph(f"{appointment['consultation_mode']}", cell_val), Paragraph(f"₹{fee:.2f}", cell_val), Paragraph(f"<b>₹{fee:.2f}</b>", cell_val)],
+        [Paragraph(f"Ayurvedic Doctor Consultation<br/><font size='7' color='#6B7280'>Physician: {html.escape(str(doctor_name))} (BAMS)</font>", cell_val), Paragraph(f"{html.escape(str(appointment['consultation_mode']))}", cell_val), Paragraph(f"₹{fee:.2f}", cell_val), Paragraph(f"<b>₹{fee:.2f}</b>", cell_val)],
         [Paragraph("<b>TOTAL AMOUNT PAID:</b>", ParagraphStyle('TotL', parent=cell_label, alignment=2)), Paragraph("", cell_label), Paragraph("", cell_label), Paragraph(f"<b>₹{fee:.2f}</b>", ParagraphStyle('TotV', parent=cell_val, fontName='Helvetica-Bold', fontSize=10, textColor=colors.HexColor('#174C3C')))]
     ]
 
@@ -1758,7 +1835,7 @@ def generate_pdf_receipt(appointment, payment, settings):
         "• Please ensure stable internet and keep previous prescriptions/reports ready."
         if is_online else
         f"<b>Instructions for In-Person Clinic Consultation:</b><br/>"
-        f"• Please arrive at the clinic 10 minutes prior to your scheduled time slot: <b>{clinic_addr}</b>.<br/>"
+        f"• Please arrive at the clinic 10 minutes prior to your scheduled time slot: <b>{html.escape(str(clinic_addr))}</b>.<br/>"
         "• Please carry your physical medical files and lab reports."
     )
     instr_table = Table([[Paragraph(instructions, cell_val)]], colWidths=[7.2 * inch])
@@ -1931,7 +2008,7 @@ def api_contact():
         if not security_limiter.check_rate(ip, "post_contact", max_requests=5, window_seconds=60):
             return jsonify({"success": False, "error": "Too many inquiry submissions. Please wait a moment."}), 429
 
-        data = request.get_json() or {}
+        data = request.get_json(silent=True) or {}
         name = sanitize_text(data.get("name"), 100)
         phone = sanitize_text(data.get("phone"), 30)
         email = sanitize_text(data.get("email"), 100)
@@ -1956,7 +2033,7 @@ def api_contact():
 
 @app.route("/api/assessments", methods=["POST"])
 def api_save_assessment():
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     a_type = sanitize_text(data.get("type", "prakriti"), 50)
     phone = sanitize_text(data.get("phone", ""), 30)
     name = sanitize_text(data.get("name", ""), 100)

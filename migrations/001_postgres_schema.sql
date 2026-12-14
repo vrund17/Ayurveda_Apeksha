@@ -165,6 +165,10 @@ CREATE TABLE IF NOT EXISTS settings (
     value TEXT NOT NULL
 );
 
+CREATE INDEX IF NOT EXISTS idx_reservations_expires ON slot_reservations(expires_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON doctor_sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_email_logs_lookup ON email_logs(appointment_id, email_type);
+
 -- ============================================================
 -- Supabase Row Level Security (RLS) Hardening
 -- All client access goes through Flask server-side APIs using the
@@ -174,6 +178,9 @@ CREATE TABLE IF NOT EXISTS settings (
 ALTER TABLE appointments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE refunds ENABLE ROW LEVEL SECURITY;
+ALTER TABLE doctor_slots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE slot_reservations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE blocked_dates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contacts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assessments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE doctor_users ENABLE ROW LEVEL SECURITY;

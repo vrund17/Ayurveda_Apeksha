@@ -11,11 +11,13 @@ import json
 import time
 import shutil
 import secrets
+import threading
 import urllib.parse
 from datetime import datetime, date, timedelta, timezone
 from werkzeug.security import generate_password_hash, check_password_hash
 
 IST = timezone(timedelta(hours=5, minutes=30))
+_SQLITE_LOCK = threading.RLock()
 
 DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ayurveda.db")
 if os.environ.get("VERCEL") and not os.environ.get("AYURVEDA_DB_PATH"):
@@ -260,8 +262,8 @@ def get_db():
         return _connect_pg(db_url)
     conn = sqlite3.connect(DB_PATH, timeout=30.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout = 30000")
     conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA journal_mode = WAL")
     return _CompatConnection(conn, pg_mode=False)
 
 
@@ -276,6 +278,11 @@ def _insert_ignore_sql(table, cols, pg_mode):
 def init_db():
     pg_mode = is_postgres()
     conn = get_db()
+    if not pg_mode:
+        try:
+            conn._conn.execute("PRAGMA journal_mode = WAL")
+        except Exception:
+            pass
     cursor = conn.cursor()
 
     serial_pk = "SERIAL PRIMARY KEY" if pg_mode else "INTEGER PRIMARY KEY AUTOINCREMENT"
@@ -469,6 +476,19 @@ def init_db():
         expires_at {real_type} NOT NULL
     )
     """)
+
+    # Performance & lookup indexes (idempotent across SQLite and PostgreSQL)
+    for idx_sql in (
+        "CREATE INDEX IF NOT EXISTS idx_appointments_date_mode ON appointments(appointment_date, consultation_mode)",
+        "CREATE INDEX IF NOT EXISTS idx_appointments_phone ON appointments(phone)",
+        "CREATE INDEX IF NOT EXISTS idx_appointments_status ON appointments(status)",
+        "CREATE INDEX IF NOT EXISTS idx_payments_appointment ON payments(appointment_id)",
+        "CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status)",
+        "CREATE INDEX IF NOT EXISTS idx_reservations_expires ON slot_reservations(expires_at)",
+        "CREATE INDEX IF NOT EXISTS idx_sessions_expires ON doctor_sessions(expires_at)",
+        "CREATE INDEX IF NOT EXISTS idx_email_logs_lookup ON email_logs(appointment_id, email_type)",
+    ):
+        cursor.execute(idx_sql)
 
     # Initialize or cleanly update the single doctor account from environment variables.
     # Preserves existing account (updates username/password hash in place rather than duplicating).
@@ -830,12 +850,19 @@ def _mode_matches(db_mode, target_norm_mode):
 
 
 def create_appointment(data):
+    if not is_postgres():
+        with _SQLITE_LOCK:
+            return _create_appointment_impl(data)
+    return _create_appointment_impl(data)
+
+
+def _create_appointment_impl(data):
     conn = get_db()
     cursor = conn.cursor()
 
     app_id = data.get("id")
     if not app_id:
-        app_id = f"AP-{int(time.time() * 1000) % 1000000:06d}"
+        app_id = f"AP-{secrets.randbelow(90000000) + 10000000}"
 
     fee = float(data.get("fee", 600.0 if "online" in str(data.get("consultation_mode", "")).lower() else 500.0))
     status = data.get("status", "Pending Payment")
@@ -1500,6 +1527,13 @@ def _parse_slot_start_datetime(slot_date_str, time_slot_str):
 
 
 def clean_expired_reservations():
+    if not is_postgres():
+        with _SQLITE_LOCK:
+            return _clean_expired_reservations_impl()
+    return _clean_expired_reservations_impl()
+
+
+def _clean_expired_reservations_impl():
     now = time.time()
     conn = get_db()
     cursor = conn.cursor()
@@ -1541,6 +1575,13 @@ def seed_slots_for_date_mode(cursor, slot_date, mode):
 
 
 def reserve_slot(slot_date, mode, time_slot, appointment_id, session_token=None, duration_seconds=900):
+    if not is_postgres():
+        with _SQLITE_LOCK:
+            return _reserve_slot_impl(slot_date, mode, time_slot, appointment_id, session_token=session_token, duration_seconds=duration_seconds)
+    return _reserve_slot_impl(slot_date, mode, time_slot, appointment_id, session_token=session_token, duration_seconds=duration_seconds)
+
+
+def _reserve_slot_impl(slot_date, mode, time_slot, appointment_id, session_token=None, duration_seconds=900):
     clean_expired_reservations()
     norm_mode = normalize_slot_mode(mode)
 
@@ -1563,65 +1604,98 @@ def reserve_slot(slot_date, mode, time_slot, appointment_id, session_token=None,
     cfg = get_schedule_config()
     capacity = cfg.get("slot_capacity", 1)
 
+    pg_mode = is_postgres()
     conn = get_db()
-    cursor = conn.cursor()
-    seed_slots_for_date_mode(cursor, slot_date, norm_mode)
+    if not pg_mode:
+        conn._conn.isolation_level = None
+        conn._conn.execute("BEGIN IMMEDIATE")
+    committed = False
+    try:
+        cursor = conn.cursor()
+        seed_slots_for_date_mode(cursor, slot_date, norm_mode)
 
-    cursor.execute("""
-        SELECT booked_appointment_id, is_available 
-        FROM doctor_slots 
-        WHERE slot_date = ? AND mode = ? AND time_slot = ?
-    """, (slot_date, norm_mode, time_slot))
-    row = cursor.fetchone()
-    if row:
-        if not row["is_available"]:
-            conn.close()
-            return {"success": False, "error": "This slot is currently unavailable. Please select another slot."}
-        if capacity == 1 and row["booked_appointment_id"] and row["booked_appointment_id"] != appointment_id:
-            conn.close()
-            return {"success": False, "error": "This slot is already booked for another patient."}
+        cursor.execute("""
+            SELECT booked_appointment_id, is_available 
+            FROM doctor_slots 
+            WHERE slot_date = ? AND mode = ? AND time_slot = ?
+        """, (slot_date, norm_mode, time_slot))
+        row = cursor.fetchone()
+        if row:
+            if not row["is_available"]:
+                return {"success": False, "error": "This slot is currently unavailable. Please select another slot."}
+            if capacity == 1 and row["booked_appointment_id"] and row["booked_appointment_id"] != appointment_id:
+                return {"success": False, "error": "This slot is already booked for another patient."}
 
-    # Check active confirmed/awaiting appointments for the SAME date, time_slot, and mode
-    cursor.execute("""
-        SELECT id, consultation_mode FROM appointments
-        WHERE appointment_date = ? AND time_slot = ? AND status IN ('Confirmed', 'CONFIRMED', 'AWAITING_DOCTOR_APPROVAL') AND id != ?
-    """, (slot_date, time_slot, appointment_id))
-    same_mode_booked = [r for r in cursor.fetchall() if normalize_slot_mode(r["consultation_mode"]) == norm_mode]
-    if len(same_mode_booked) >= capacity:
+        # Check active confirmed/awaiting appointments for the SAME date, time_slot, and mode
+        cursor.execute("""
+            SELECT id, consultation_mode FROM appointments
+            WHERE appointment_date = ? AND time_slot = ? AND status IN ('Confirmed', 'CONFIRMED', 'AWAITING_DOCTOR_APPROVAL') AND id != ?
+        """, (slot_date, time_slot, appointment_id))
+        same_mode_booked = [r for r in cursor.fetchall() if normalize_slot_mode(r["consultation_mode"]) == norm_mode]
+        if len(same_mode_booked) >= capacity:
+            return {"success": False, "error": "This slot is already booked. Please choose an alternate time slot."}
+
+        now = time.time()
+        cursor.execute("""
+            DELETE FROM slot_reservations
+            WHERE slot_date = ? AND mode = ? AND time_slot = ? AND expires_at <= ?
+        """, (slot_date, norm_mode, time_slot, now))
+
+        # Check active temporary reservation for a different appointment
+        cursor.execute("""
+            SELECT appointment_id, expires_at FROM slot_reservations
+            WHERE slot_date = ? AND mode = ? AND time_slot = ? AND expires_at > ?
+        """, (slot_date, norm_mode, time_slot, now))
+        active_res = cursor.fetchone()
+        if active_res and active_res["appointment_id"] != appointment_id and (len(same_mode_booked) + 1 >= capacity):
+            return {"success": False, "error": "This slot is temporarily reserved by another patient completing payment. Please select another slot."}
+
+        res_id = f"RES-{secrets.token_hex(6).upper()}"
+        expires_at = now + duration_seconds
+        if active_res and active_res["appointment_id"] == appointment_id:
+            cursor.execute("""
+                UPDATE slot_reservations
+                SET id = ?, session_token = ?, expires_at = ?, created_at = ?
+                WHERE slot_date = ? AND mode = ? AND time_slot = ? AND appointment_id = ?
+            """, (res_id, session_token, expires_at, now, slot_date, norm_mode, time_slot, appointment_id))
+        else:
+            ins_sql = _insert_ignore_sql(
+                "slot_reservations",
+                ("id", "slot_date", "mode", "time_slot", "appointment_id", "session_token", "expires_at", "created_at"),
+                pg_mode
+            )
+            cursor.execute(ins_sql, (res_id, slot_date, norm_mode, time_slot, appointment_id, session_token, expires_at, now))
+
+        cursor.execute("""
+            SELECT appointment_id, expires_at FROM slot_reservations
+            WHERE slot_date = ? AND mode = ? AND time_slot = ? AND expires_at > ?
+        """, (slot_date, norm_mode, time_slot, now))
+        winner = cursor.fetchone()
+        if not winner or winner["appointment_id"] != appointment_id:
+            return {"success": False, "error": "This slot is temporarily reserved by another patient completing payment. Please select another slot."}
+
+        conn.commit()
+        committed = True
+        return {"success": True, "reservation_id": res_id, "expires_at": expires_at}
+    finally:
+        if not committed:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         conn.close()
-        return {"success": False, "error": "This slot is already booked. Please choose an alternate time slot."}
-
-    # Check active temporary reservation for a different appointment
-    now = time.time()
-    cursor.execute("""
-        SELECT appointment_id, expires_at FROM slot_reservations
-        WHERE slot_date = ? AND mode = ? AND time_slot = ? AND expires_at > ?
-    """, (slot_date, norm_mode, time_slot, now))
-    active_res = cursor.fetchone()
-    if active_res and active_res["appointment_id"] != appointment_id and (len(same_mode_booked) + 1 >= capacity):
-        conn.close()
-        return {"success": False, "error": "This slot is temporarily reserved by another patient completing payment. Please select another slot."}
-
-    res_id = f"RES-{int(now * 1000) % 10000000:07d}"
-    expires_at = now + duration_seconds
-    cursor.execute("""
-        INSERT INTO slot_reservations (id, slot_date, mode, time_slot, appointment_id, session_token, expires_at, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(slot_date, mode, time_slot) DO UPDATE SET
-            id = excluded.id,
-            appointment_id = excluded.appointment_id,
-            session_token = excluded.session_token,
-            expires_at = excluded.expires_at,
-            created_at = excluded.created_at
-    """, (res_id, slot_date, norm_mode, time_slot, appointment_id, session_token, expires_at, now))
-
-    conn.commit()
-    conn.close()
-    return {"success": True, "reservation_id": res_id, "expires_at": expires_at}
 
 
 def release_slot_reservation(appointment_id):
     if not appointment_id:
+        return
+    if not is_postgres():
+        with _SQLITE_LOCK:
+            conn = get_db()
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM slot_reservations WHERE appointment_id = ?", (appointment_id,))
+            conn.commit()
+            conn.close()
         return
     conn = get_db()
     cursor = conn.cursor()
@@ -1631,6 +1705,10 @@ def release_slot_reservation(appointment_id):
 
 
 def confirm_slot_booking(slot_date, mode, time_slot, appointment_id):
+    if not is_postgres():
+        with _SQLITE_LOCK:
+            release_slot_reservation(appointment_id)
+            return book_slot(slot_date, mode, time_slot, appointment_id)
     release_slot_reservation(appointment_id)
     return book_slot(slot_date, mode, time_slot, appointment_id)
 

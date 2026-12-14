@@ -51,6 +51,7 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    window.tailwind = window.tailwind || {};
     tailwind.config = {
       theme: {
         extend: {
@@ -190,8 +191,15 @@
   <main id="pageContent" class="page-transition-content min-h-[60vh]">
 
     <!-- ================= SECTION A: HERO ================= -->
-    <section class="py-12 sm:py-20 bg-luxury-mesh border-b border-beige overflow-hidden">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section class="relative py-12 sm:py-20 bg-luxury-mesh border-b border-beige overflow-hidden">
+      <!-- Subtle Background Botanical Silhouettes -->
+      <svg class="hidden md:block absolute -left-16 bottom-4 w-72 h-72 text-forest/[0.045] pointer-events-none botanical-sway" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M25 180C45 120 85 75 160 35"/>
+        <path d="M55 140C35 110 42 75 72 62C78 96 68 122 55 140Z" fill="currentColor" fill-opacity="0.35"/>
+        <path d="M95 102C82 72 95 40 128 32C128 65 112 88 95 102Z" fill="currentColor" fill-opacity="0.35"/>
+        <path d="M122 72C145 78 170 65 178 40C148 38 130 52 122 72Z" fill="currentColor" fill-opacity="0.25"/>
+      </svg>
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
           <div class="lg:col-span-7 space-y-6">
@@ -253,24 +261,31 @@
             </div>
           </div>
 
-          <!-- Editorial Physician Credential Portrait Frame -->
+          <!-- Editorial Physician Credential & Botanical Showcase Card -->
           <div class="lg:col-span-5">
-            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-luxury-lg border border-beige space-y-5 max-w-md mx-auto">
-              <div class="editorial-frame rounded-2xl p-7 sm:p-8 text-ivory text-center space-y-4 overflow-hidden">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-luxury-lg border border-beige space-y-4 max-w-md mx-auto">
+              <div class="aspect-[16/9] w-full rounded-2xl overflow-hidden bg-sage-soft border border-beige shadow-xs">
+                <img src="assets/botanical/hero-tulsi-botanicals.webp"
+                  alt="Fresh Tulsi Holy Basil branches, Neem leaves, golden turmeric roots, and handcrafted wooden mortar on warm travertine stone"
+                  width="960" height="540" fetchpriority="high"
+                  class="w-full h-full object-cover">
+              </div>
+
+              <div class="editorial-frame rounded-2xl p-6 sm:p-7 text-ivory text-center space-y-3.5 overflow-hidden">
                 <svg class="absolute -right-8 -top-8 w-40 h-40 text-gold/10 pointer-events-none" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
                   <path d="M95 18C65 20 35 45 25 85c28-5 58-30 70-67z"/>
                   <path d="M25 85C45 62 72 40 95 18"/>
                 </svg>
-                <div class="relative z-10 space-y-4">
+                <div class="relative z-10 space-y-3">
                   <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-gold/40 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">
                     Verified Ayurvedic Physician
                   </div>
-                  <div class="w-24 h-24 rounded-full bg-ivory text-forest flex flex-col items-center justify-center font-serif text-3xl font-bold mx-auto border-2 border-gold shadow-md">
+                  <div class="w-20 h-20 rounded-full bg-ivory text-forest flex flex-col items-center justify-center font-serif text-2xl font-bold mx-auto border-2 border-gold shadow-md">
                     <span>AP</span>
                   </div>
                   <div>
-                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white doc-name">Dr. Apkesha Patel</h2>
-                    <p class="text-xs font-semibold text-amber-200 mt-1.5 doc-degree">BAMS – Bachelor of Ayurvedic Medicine and Surgery</p>
+                    <h2 class="font-serif text-2xl sm:text-[26px] font-bold text-white doc-name">Dr. Apkesha Patel</h2>
+                    <p class="text-xs font-semibold text-amber-200 mt-1 doc-degree">BAMS – Bachelor of Ayurvedic Medicine and Surgery</p>
                     <p class="text-xs text-stone-200/90 mt-1">AYUSH Medical Officer Experience • Govt. PHC, Gujarat</p>
                   </div>
                 </div>
@@ -309,7 +324,20 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div class="lg:col-span-5 space-y-4">
-            <div class="editorial-frame rounded-3xl p-7 sm:p-9 text-ivory space-y-6 overflow-hidden">
+            <div class="bg-ivory rounded-3xl p-3 border border-beige shadow-luxury-sm overflow-hidden">
+              <div class="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-sage-soft">
+                <img src="assets/botanical/doctor-mortar-roots.webp"
+                  alt="Stone mortar and pestle with dried Ashwagandha roots, Neem sprig, whole Amla fruits, and amber herbal oil apothecary bottles"
+                  width="840" height="630" loading="lazy"
+                  class="w-full h-full object-cover">
+              </div>
+              <p class="text-[11px] text-stone-600 font-medium px-2 pt-2.5 pb-1 flex items-center gap-1.5">
+                <i data-lucide="sprout" class="w-3.5 h-3.5 text-forest flex-shrink-0"></i>
+                <span>Classical Shastriya preparations, roots &amp; botanicals</span>
+              </p>
+            </div>
+
+            <div class="editorial-frame rounded-3xl p-7 sm:p-8 text-ivory space-y-5 overflow-hidden">
               <div class="relative z-10 space-y-5">
                 <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-amber-200 font-semibold border-b border-white/15 pb-3">
                   <span>Clinical Profile</span>
@@ -416,7 +444,7 @@
           <div class="bg-ivory rounded-3xl overflow-hidden border border-beige shadow-luxury-sm flex flex-col justify-between card-hover-lift">
             <div>
               <div class="relative aspect-[16/9] w-full overflow-hidden bg-sage-soft border-b border-beige">
-                <img src="assets/online-consultation.jpg" alt="Calm Ayurvedic online consultation workspace with fresh herbs and herbal tea" loading="lazy" class="w-full h-full object-cover">
+                <img src="assets/online-consultation.jpg" alt="Calm Ayurvedic online consultation workspace with fresh herbs and herbal tea" width="1200" height="675" loading="lazy" class="botanical-card-img w-full h-full object-cover">
                 <div class="absolute top-4 right-4 px-4 py-1.5 rounded-full bg-forest text-ivory text-sm font-bold shadow-md border border-gold/40 doc-online-fee">₹600</div>
               </div>
               <div class="p-7 sm:p-8 space-y-5">
@@ -446,7 +474,7 @@
           <div class="bg-ivory rounded-3xl overflow-hidden border border-beige shadow-luxury-sm flex flex-col justify-between card-hover-lift">
             <div>
               <div class="relative aspect-[16/9] w-full overflow-hidden bg-sage-soft border-b border-beige">
-                <img src="assets/clinic-consultation.jpg" alt="Ayurvedic clinic consultation desk in Lunawada with brass apothecary vessels and herbal botanicals" loading="lazy" class="w-full h-full object-cover">
+                <img src="assets/clinic-consultation.jpg" alt="Ayurvedic clinic consultation desk in Lunawada with brass apothecary vessels and herbal botanicals" width="1200" height="675" loading="lazy" class="botanical-card-img w-full h-full object-cover">
                 <div class="absolute top-4 right-4 px-4 py-1.5 rounded-full bg-forest text-ivory text-sm font-bold shadow-md border border-gold/40 doc-inclinic-fee">₹500</div>
               </div>
               <div class="p-7 sm:p-8 space-y-5">
@@ -643,8 +671,13 @@
     </section>
 
     <!-- ================= SECTION H: APPOINTMENT BOOKING SYSTEM (6-STEP FLOW) ================= -->
-    <section id="book-appointment" data-reveal class="py-16 sm:py-22 bg-white border-b border-beige">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <section id="book-appointment" data-reveal class="relative py-16 sm:py-22 bg-white border-b border-beige overflow-hidden">
+      <svg class="hidden md:block absolute -right-12 top-10 w-64 h-64 text-forest/[0.045] pointer-events-none botanical-sway" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+        <path d="M175 20C140 70 105 115 40 165"/>
+        <path d="M135 65C158 55 175 72 162 102C136 96 126 82 135 65Z" fill="currentColor" fill-opacity="0.32"/>
+        <path d="M98 105C118 98 134 114 122 142C96 136 88 122 98 105Z" fill="currentColor" fill-opacity="0.32"/>
+      </svg>
+      <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div class="text-center space-y-3">
           <span class="text-xs font-bold uppercase tracking-[0.14em] text-forest bg-sage-soft px-3.5 py-1 rounded-full border border-sage/70" data-i18n="formBadge">Book Appointment</span>
           <h2 data-i18n="formHeading" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal">Schedule Your Consultation with Dr. Apkesha Patel</h2>

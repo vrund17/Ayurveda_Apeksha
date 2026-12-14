@@ -90,6 +90,11 @@ button, a, input, select, textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
+button:focus-visible, a:focus-visible {
+  outline: 2px solid #164E3B;
+  outline-offset: 2px;
+}
+
 /* Refined Natural Cream Surface */
 .bg-luxury-mesh {
   background-color: var(--color-bg-ivory);
@@ -292,6 +297,31 @@ button, a, input, select, textarea {
 
 .journey-connector {
   background: linear-gradient(90deg, rgba(22, 78, 59, 0.25) 0%, rgba(184, 155, 98, 0.45) 50%, rgba(22, 78, 59, 0.25) 100%);
+}
+
+/* Subtle Botanical Photography & Branch Accents */
+.botanical-card-img {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .botanical-card-img,
+.card-hover-lift:hover .botanical-card-img {
+  transform: scale(1.035);
+}
+
+@keyframes botanicalBreeze {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(1.2deg); }
+}
+.botanical-sway {
+  animation: botanicalBreeze 9s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.bg-botanical-soft {
+  background-color: #FAF8F2;
+  background-image:
+    radial-gradient(at 15% 15%, rgba(22, 78, 59, 0.04) 0px, transparent 55%),
+    radial-gradient(at 85% 85%, rgba(165, 185, 154, 0.12) 0px, transparent 55%);
 }
 
 @media (max-width: 767px) {

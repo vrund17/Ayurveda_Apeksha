@@ -335,50 +335,57 @@ class AyurvedaSystemTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/admin/stats", headers=hdrs).status_code, 401)
 
     def test_08_webhook_signature_and_idempotency(self):
-        os.environ["RAZORPAY_WEBHOOK_SECRET"] = "whsec_test_secret"
-        r = self._create_helper_appointment(date_val=self.future_date_3, time_slot="08:00 PM – 08:30 PM")
-        app_id = r.get_json()["appointment"]["id"]
+        orig_wh = os.environ.get("RAZORPAY_WEBHOOK_SECRET")
+        try:
+            os.environ["RAZORPAY_WEBHOOK_SECRET"] = "whsec_test_secret"
+            r = self._create_helper_appointment(date_val=self.future_date_3, time_slot="08:00 PM – 08:30 PM")
+            app_id = r.get_json()["appointment"]["id"]
 
-        payload = {
-            "entity": "event",
-            "id": "evt_unit_001",
-            "event": "payment.captured",
-            "payload": {
-                "payment": {
-                    "entity": {
-                        "id": "pay_wh_unit_001",
-                        "order_id": "order_wh_unit_001",
-                        "amount": 60000,
-                        "currency": "INR",
-                        "status": "captured",
-                        "method": "upi",
-                        "notes": {"appointment_id": app_id}
+            payload = {
+                "entity": "event",
+                "id": "evt_unit_001",
+                "event": "payment.captured",
+                "payload": {
+                    "payment": {
+                        "entity": {
+                            "id": "pay_wh_unit_001",
+                            "order_id": "order_wh_unit_001",
+                            "amount": 60000,
+                            "currency": "INR",
+                            "status": "captured",
+                            "method": "upi",
+                            "notes": {"appointment_id": app_id}
+                        }
                     }
                 }
             }
-        }
-        raw = json.dumps(payload).encode("utf-8")
-        sig = hmac.new(b"whsec_test_secret", raw, hashlib.sha256).hexdigest()
+            raw = json.dumps(payload).encode("utf-8")
+            sig = hmac.new(b"whsec_test_secret", raw, hashlib.sha256).hexdigest()
 
-        # Bad signature rejected
-        self.assertEqual(self.client.post("/api/payments/razorpay/webhook", data=raw, headers={"X-Razorpay-Signature": "bad"}).status_code, 400)
+            # Bad signature rejected
+            self.assertEqual(self.client.post("/api/payments/razorpay/webhook", data=raw, headers={"X-Razorpay-Signature": "bad"}).status_code, 400)
 
-        # Good signature processed
-        res1 = self.client.post("/api/payments/razorpay/webhook", data=raw, headers={"X-Razorpay-Signature": sig})
-        self.assertEqual(res1.status_code, 200)
-        self.assertEqual(res1.get_json()["status"], "success")
-        self.assertEqual(db.get_appointment(app_id)["status"], "Confirmed")
+            # Good signature processed
+            res1 = self.client.post("/api/payments/razorpay/webhook", data=raw, headers={"X-Razorpay-Signature": sig})
+            self.assertEqual(res1.status_code, 200)
+            self.assertEqual(res1.get_json()["status"], "success")
+            self.assertEqual(db.get_appointment(app_id)["status"], "Confirmed")
 
-        # Duplicate ignored
-        res2 = self.client.post("/api/payments/razorpay/webhook", data=raw, headers={"X-Razorpay-Signature": sig})
-        self.assertEqual(res2.status_code, 200)
-        self.assertEqual(res2.get_json()["status"], "ignored")
+            # Duplicate ignored
+            res2 = self.client.post("/api/payments/razorpay/webhook", data=raw, headers={"X-Razorpay-Signature": sig})
+            self.assertEqual(res2.status_code, 200)
+            self.assertEqual(res2.get_json()["status"], "ignored")
+        finally:
+            if orig_wh is None:
+                os.environ.pop("RAZORPAY_WEBHOOK_SECRET", None)
+            else:
+                os.environ["RAZORPAY_WEBHOOK_SECRET"] = orig_wh
 
     def test_09_clean_urls_and_permanent_redirects(self):
         # Clean extensionless routes return 200
         for path in ("/", "/about", "/services", "/online-consultation", "/offline-consultation", "/book-appointment", "/contact", "/faq", "/privacy-policy", "/medical-disclaimer", "/admin"):
-            res = self.client.get(path)
-            self.assertEqual(res.status_code, 200, f"Clean route {path} failed with {res.status_code}")
+            with self.client.get(path) as res:
+                self.assertEqual(res.status_code, 200, f"Clean route {path} failed with {res.status_code}")
 
         # Legacy .html routes and /doctor permanently redirect (301) to clean URLs
         redirects_expected = {
@@ -392,9 +399,174 @@ class AyurvedaSystemTests(unittest.TestCase):
             "/doctor.html": "/admin",
         }
         for old_path, expected_loc in redirects_expected.items():
-            res = self.client.get(old_path)
-            self.assertEqual(res.status_code, 301, f"{old_path} expected 301, got {res.status_code}")
-            self.assertTrue(res.headers.get("Location", "").endswith(expected_loc), f"{old_path} redirected to {res.headers.get('Location')}")
+            with self.client.get(old_path) as res:
+                self.assertEqual(res.status_code, 301, f"{old_path} expected 301, got {res.status_code}")
+                self.assertTrue(res.headers.get("Location", "").endswith(expected_loc), f"{old_path} redirected to {res.headers.get('Location')}")
+
+        # Sensitive path traversal / hidden file blocking
+        for blocked in ("/.env", "/server.py", "/database.py", "/../secrets"):
+            res = self.client.get(blocked)
+            self.assertIn(res.status_code, (403, 404))
+
+    def test_10_cors_allowlist_and_security_headers(self):
+        # Untrusted origin must NOT receive Access-Control-Allow-Credentials or be reflected
+        res_evil = self.client.get("/api/health", headers={"Origin": "https://evil-attacker.example"})
+        self.assertEqual(res_evil.status_code, 200)
+        self.assertNotEqual(res_evil.headers.get("Access-Control-Allow-Origin"), "https://evil-attacker.example")
+        self.assertIsNone(res_evil.headers.get("Access-Control-Allow-Credentials"))
+
+        # Trusted origin allowed with credentials
+        res_ok = self.client.get("/api/health", headers={"Origin": "https://ayurvedaapeksha.vercel.app"})
+        self.assertEqual(res_ok.headers.get("Access-Control-Allow-Origin"), "https://ayurvedaapeksha.vercel.app")
+        self.assertEqual(res_ok.headers.get("Access-Control-Allow-Credentials"), "true")
+
+        # Essential security & API cache-control headers present
+        self.assertEqual(res_ok.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(res_ok.headers.get("X-Frame-Options"), "SAMEORIGIN")
+        self.assertIn("no-store", res_ok.headers.get("Cache-Control", ""))
+        self.assertTrue(res_ok.headers.get("Content-Security-Policy"))
+        self.assertTrue(res_ok.headers.get("Strict-Transport-Security"))
+
+    def test_11_public_slot_pii_redaction(self):
+        r = self._create_helper_appointment(date_val=self.future_date_3, time_slot="02:30 PM – 03:00 PM")
+        self.assertEqual(r.status_code, 201)
+
+        # Public unauthenticated caller sees availability but NOT patient_name or booked_appointment_id
+        pub = self.client.get(f"/api/slots?date={self.future_date_3}&mode=online").get_json()
+        target_pub = next(s for s in pub["slots"] if s["time_slot"] == "02:30 PM – 03:00 PM")
+        self.assertTrue(target_pub["is_booked"])
+        self.assertIsNone(target_pub["patient_name"])
+        self.assertIsNone(target_pub["booked_appointment_id"])
+
+        pub_week = self.client.get(f"/api/slots/week?start={self.future_date_3}").get_json()
+        for s in pub_week["week"][0]["online"]["slots"]:
+            self.assertIsNone(s["patient_name"])
+            self.assertIsNone(s["booked_appointment_id"])
+
+        # Authenticated doctor CAN view slot booking details
+        auth = self.client.get(
+            f"/api/slots?date={self.future_date_3}&mode=online",
+            headers={"Authorization": f"Bearer {self.doctor_token}"}
+        ).get_json()
+        target_doc = next(s for s in auth["slots"] if s["time_slot"] == "02:30 PM – 03:00 PM")
+        self.assertTrue(target_doc["booked_appointment_id"])
+
+    def test_12_webhook_rejects_unconfigured_secret(self):
+        orig_wh = os.environ.pop("RAZORPAY_WEBHOOK_SECRET", None)
+        try:
+            raw = json.dumps({"id": "evt_unauth_01", "event": "payment.captured", "payload": {}}).encode("utf-8")
+            res = self.client.post("/api/payments/razorpay/webhook", data=raw)
+            self.assertEqual(res.status_code, 503)
+        finally:
+            if orig_wh is not None:
+                os.environ["RAZORPAY_WEBHOOK_SECRET"] = orig_wh
+
+    def test_13_input_fuzzing_sqli_xss_malformed_json_and_limits(self):
+        # 1. Malformed non-JSON payload returns clean JSON 400 rather than 415/500 crash
+        r_bad = self.client.post("/api/appointments", data="not json{{{", content_type="text/plain")
+        self.assertEqual(r_bad.status_code, 400)
+        self.assertFalse(r_bad.get_json()["success"])
+
+        # 2. List-typed ID in create-order handled cleanly
+        r_type = self.client.post("/api/payments/razorpay/create-order", json={"appointment_id": ["AP-123"]})
+        self.assertEqual(r_type.status_code, 400)
+
+        # 3. XSS + SQLi strings + emoji in booking are safely stripped/stored cleanly without breaking DB
+        r_xss = self.client.post("/api/appointments", json={
+            "patient_name": "<script>alert(1)</script>Aarav Patel 😊",
+            "phone": "9876543210",
+            "email": "aarav@example.com",
+            "consultation_mode": "Online Video Call",
+            "appointment_date": self.future_date_3,
+            "time_slot": "03:30 PM – 04:00 PM",
+            "reason_for_consultation": "'; DROP TABLE appointments; -- Chronic acidity & digestive heaviness 🌿"
+        })
+        self.assertEqual(r_xss.status_code, 201)
+        app_saved = r_xss.get_json()["appointment"]
+        self.assertNotIn("<script>", app_saved["patient_name"])
+
+        # 4. Non-numeric limit param in admin GET handled cleanly without 500 ValueError
+        r_lim = self.client.get(
+            "/api/appointments?limit=notanumber",
+            headers={"Authorization": f"Bearer {self.doctor_token}"}
+        )
+        self.assertEqual(r_lim.status_code, 200)
+        self.assertTrue(r_lim.get_json()["success"])
+
+        # 5. Direct unverified /api/payments/verify disabled
+        r_dir = self.client.post("/api/payments/verify", json={"appointment_id": app_saved["id"]})
+        self.assertEqual(r_dir.status_code, 400)
+
+    def test_14_concurrent_slot_reservation_race_condition(self):
+        import concurrent.futures
+        target_slot = "04:00 PM – 04:30 PM"
+
+        def book_attempt(idx):
+            with app.test_client() as cli:
+                return cli.post("/api/appointments", json={
+                    "patient_name": f"Race Patient {idx}",
+                    "phone": f"987650000{idx}",
+                    "consultation_mode": "Online Video Call",
+                    "appointment_date": self.future_date_3,
+                    "time_slot": target_slot,
+                    "reason_for_consultation": f"Concurrent race test request number {idx}"
+                }).status_code
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+            codes = list(ex.map(book_attempt, range(5)))
+
+        self.assertEqual(codes.count(201), 1, f"Expected exactly 1 reservation winner, got {codes}")
+        self.assertEqual(codes.count(409), 4, f"Expected 4 conflict rejections, got {codes}")
+
+    def test_15_pdf_receipt_special_chars_and_authorization(self):
+        orig_id, orig_sec = os.environ.get("RAZORPAY_KEY_ID"), os.environ.get("RAZORPAY_KEY_SECRET")
+        try:
+            os.environ["RAZORPAY_KEY_ID"] = "rzp_test_pdf123"
+            os.environ["RAZORPAY_KEY_SECRET"] = "sec_pdf_123456"
+
+            r = self.client.post("/api/appointments", json={
+                "patient_name": "Meera <Patel> & Co",
+                "phone": "9876511122",
+                "consultation_mode": "Online Video Call",
+                "appointment_date": self.future_date_3,
+                "time_slot": "08:30 PM – 09:00 PM",
+                "reason_for_consultation": "Skin rashes & excess body heat <Pitta> imbalance since 3 months"
+            })
+            self.assertEqual(r.status_code, 201)
+            app_id = r.get_json()["appointment"]["id"]
+
+            # Unpaid appointment cannot generate receipt
+            res_unpaid = self.client.get(f"/api/payments/{app_id}/receipt.pdf?phone=9876511122")
+            self.assertEqual(res_unpaid.status_code, 400)
+
+            db.record_razorpay_order(app_id, "order_pdf_123", 600.0)
+            sig = hmac.new(b"sec_pdf_123456", b"order_pdf_123|pay_test_pdf123", hashlib.sha256).hexdigest()
+            res_ver = self.client.post("/api/payments/razorpay/verify", json={
+                "appointment_id": app_id,
+                "razorpay_order_id": "order_pdf_123",
+                "razorpay_payment_id": "pay_test_pdf123",
+                "razorpay_signature": sig
+            })
+            self.assertEqual(res_ver.status_code, 200)
+
+            # Wrong phone rejected (403) & missing auth rejected (401)
+            self.assertEqual(self.client.get(f"/api/payments/{app_id}/receipt.pdf").status_code, 401)
+            self.assertEqual(self.client.get(f"/api/payments/{app_id}/receipt.pdf?phone=9999999999").status_code, 403)
+
+            # Matching phone returns valid PDF even with XML chars in name/notes
+            res_pdf = self.client.get(f"/api/payments/{app_id}/receipt.pdf?phone=9876511122")
+            self.assertEqual(res_pdf.status_code, 200)
+            self.assertEqual(res_pdf.headers.get("Content-Type"), "application/pdf")
+            self.assertTrue(res_pdf.data.startswith(b"%PDF-"))
+        finally:
+            if orig_id is None:
+                os.environ.pop("RAZORPAY_KEY_ID", None)
+            else:
+                os.environ["RAZORPAY_KEY_ID"] = orig_id
+            if orig_sec is None:
+                os.environ.pop("RAZORPAY_KEY_SECRET", None)
+            else:
+                os.environ["RAZORPAY_KEY_SECRET"] = orig_sec
 
 
 if __name__ == "__main__":

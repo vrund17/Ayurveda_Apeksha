@@ -14,6 +14,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
+    window.tailwind = window.tailwind || {};
     tailwind.config = {
       theme: {
         extend: {
@@ -1210,7 +1211,7 @@
               <button onclick="openStatusModal('${escapeHtml(a.id)}')" class="px-2 py-1 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700 text-[10px] font-semibold">Details</button>
               ${!isRefunded && !sLower.includes('cancel') ? `<button onclick="cancelAndRefundSlot('${escapeHtml(a.id)}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px] font-semibold">${isPaid ? 'Cancel & Refund' : 'Cancel'}</button>` : ''}
               ${isPaid && (isConfirmed || isCompleted) ? `<a href="/api/payments/${encodeURIComponent(a.id)}/receipt.pdf" target="_blank" class="px-2 py-1 rounded-lg bg-stone-800 text-white text-[10px] font-semibold inline-block">PDF</a>` : ''}
-              <a href="${waLink}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-[#25D366] text-white text-[10px] font-semibold inline-block">WA</a>
+              <a href="${waLink}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-forest hover:bg-forest-dark text-white text-[10px] font-semibold inline-block transition-colors">WA</a>
             </td>
           </tr>
         `;
@@ -1403,6 +1404,7 @@
         return;
       }
 
+      window._filteredPatientsList = list;
       tbody.innerHTML = list.map((p, idx) => `
         <tr class="hover:bg-stone-50/70">
           <td class="p-3.5 font-semibold text-charcoal">${escapeHtml(p.patient_name)}</td>
@@ -1415,15 +1417,14 @@
           <td class="p-3.5">${escapeHtml(p.last_consultation_date || '—')}</td>
           <td class="p-3.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-stone-700">${escapeHtml(p.latest_payment_status || '—')}</span></td>
           <td class="p-3.5 text-right">
-            <button onclick="openPatientHistory(${idx}, '${escapeHtml(q)}')" class="px-3 py-1 rounded-lg border border-stone-200 hover:bg-stone-100 font-semibold">View History</button>
+            <button onclick="openPatientHistoryByIdx(${idx})" class="px-3 py-1 rounded-lg border border-stone-200 hover:bg-stone-100 font-semibold">View History</button>
           </td>
         </tr>
       `).join('');
     }
 
-    function openPatientHistory(idx, q) {
-      const list = q ? allPatients.filter(p => `${p.patient_name} ${p.phone} ${p.email}`.toLowerCase().includes(q)) : allPatients;
-      const p = list[idx];
+    function openPatientHistoryByIdx(idx) {
+      const p = (window._filteredPatientsList || allPatients)[idx];
       if (!p) return;
       document.getElementById('patientModalName').textContent = p.patient_name;
       document.getElementById('patientModalMeta').textContent = `${p.phone} • ${p.email || 'No email'} • ${p.total_appointments} consultation(s) • Verified Paid: ₹${(p.total_paid || 0).toLocaleString('en-IN')}`;
@@ -1735,7 +1736,7 @@
             <td class="p-3.5 font-semibold text-charcoal">${escapeHtml(c.name)}</td>
             <td class="p-3.5"><div>${escapeHtml(c.phone)}</div><div class="text-[11px] text-stone-400">${escapeHtml(c.email || '—')}</div></td>
             <td class="p-3.5 max-w-sm"><strong class="text-forest block">${escapeHtml(c.subject)}</strong><p class="text-stone-600">${escapeHtml(c.message)}</p></td>
-            <td class="p-3.5 text-right"><a href="${waLink}" target="_blank" class="px-3 py-1 rounded-lg bg-[#25D366] text-white font-semibold text-[11px]">WhatsApp</a></td>
+            <td class="p-3.5 text-right"><a href="${waLink}" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-forest hover:bg-forest-dark text-white font-semibold text-[11px] transition-colors">WhatsApp</a></td>
           </tr>
         `;
       }).join('');

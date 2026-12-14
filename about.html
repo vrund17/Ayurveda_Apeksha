@@ -14,6 +14,7 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    window.tailwind = window.tailwind || {};
     tailwind.config = {
       theme: {
         extend: {
@@ -269,6 +270,20 @@
             </div>
             <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
               “Every patient possesses a unique physiological constitution (Prakriti) and digestive capacity (Agni). When diet, lifestyle, or seasonal shifts disrupt this equilibrium, toxic metabolic waste (Ama) accumulates, eventually manifesting as disease. My role is to listen with empathy, identify where the disharmony began, and guide the patient back to health using time-tested herbs, wholesome home food (Pathya), and balanced daily routines (Dinacharya).”
+            </p>
+          </div>
+
+          <!-- Botanical Apothecary Supporting Visual -->
+          <div class="bg-ivory rounded-3xl p-4 border border-beige shadow-luxury-sm overflow-hidden">
+            <div class="aspect-[16/9] w-full rounded-2xl overflow-hidden bg-sage-soft">
+              <img src="assets/botanical/doctor-mortar-roots.webp"
+                alt="Traditional stone mortar and pestle surrounded by Ashwagandha roots, Neem leaves, whole Amla fruits, and herbal oil bottles"
+                width="840" height="630" loading="lazy"
+                class="w-full h-full object-cover">
+            </div>
+            <p class="text-[11px] text-stone-600 font-medium px-2 pt-3 pb-1 flex items-center gap-1.5">
+              <i data-lucide="sprout" class="w-3.5 h-3.5 text-forest flex-shrink-0"></i>
+              <span>Rooted in authentic Dravyaguna — classical Ayurvedic medicinal plants, dried roots, and herbal formulations.</span>
             </p>
           </div>
 

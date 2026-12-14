@@ -528,6 +528,8 @@ const SERVICES_DATA = [
     id: "general",
     icon: "stethoscope",
     category: "General Health & Wellness",
+    image: "assets/botanical/svc-general-tulsi-amla.webp",
+    alt: "Fresh Tulsi Holy Basil leaves, whole green Amla gooseberries, and Giloy vine stems in an earthy ceramic bowl",
     title: {
       en: "General Ayurvedic Consultation & Wellness",
       gu: "સામાન્ય આયુર્વેદિક પરામર્શ અને વેલનેસ",
@@ -548,6 +550,8 @@ const SERVICES_DATA = [
     id: "digestive",
     icon: "apple",
     category: "Gut Health",
+    image: "assets/botanical/svc-digestive-spices.webp",
+    alt: "Raw golden turmeric rhizomes, fresh ginger, fennel seeds, and green coriander leaves in stoneware bowls",
     title: {
       en: "Digestive Health Consultation",
       gu: "પાચન અને જઠર સ્વાસ્થ્ય પરામર્શ",
@@ -568,6 +572,8 @@ const SERVICES_DATA = [
     id: "joint",
     icon: "activity",
     category: "Musculoskeletal",
+    image: "assets/botanical/svc-joint-herbal-oil.webp",
+    alt: "Amber glass bottles of Ayurvedic herbal Taila oil with eucalyptus leaves, neem leaves, and sesame seeds",
     title: {
       en: "Joint & Musculoskeletal Health",
       gu: "સાંધા અને સ્નાયુ સ્વાસ્થ્ય પરામર્શ",
@@ -588,6 +594,8 @@ const SERVICES_DATA = [
     id: "women",
     icon: "heart",
     category: "Women's Health",
+    image: "assets/botanical/svc-women-shatavari-aloe.webp",
+    alt: "Fresh Aloe Vera leaf gel, dried Shatavari roots, and pale rose petals on natural beige linen",
     title: {
       en: "Women’s Health Consultation",
       gu: "મહિલા સ્વાસ્થ્ય અને હોર્મોનલ કેર",
@@ -608,6 +616,8 @@ const SERVICES_DATA = [
     id: "stress",
     icon: "moon",
     category: "Mental Wellness",
+    image: "assets/botanical/svc-stress-brahmi.webp",
+    alt: "Lush fresh Brahmi stems, dried ashwagandha roots, sage leaves, and ceramic cup of calming herbal infusion",
     title: {
       en: "Stress & Sleep Management",
       gu: "માનસિક તણાવ અને નિદ્રા વ્યવસ્થાપન",
@@ -628,6 +638,8 @@ const SERVICES_DATA = [
     id: "hairfall",
     icon: "sparkles",
     category: "Hair & Scalp Care",
+    image: "assets/botanical/svc-hairfall-bhringraj.webp",
+    alt: "Fresh Bhringraj and Neem leaves, hibiscus blossom, fenugreek seeds in a brass bowl, and herbal scalp oil",
     title: {
       en: "Hair Fall, Hair Loss & Scalp Care",
       gu: "વાળ ખરવા અને ખોડો પરામર્શ",
@@ -1028,33 +1040,38 @@ function renderServices() {
     const btnText = t('btnBookNow', 'Book Appointment');
 
     return `
-      <div class="bg-white rounded-3xl p-6 sm:p-7 border border-[#164E3B]/10 shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-5 h-full">
-        <div class="flex-1 flex flex-col space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div class="w-11 h-11 rounded-2xl bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center flex-shrink-0">
-              <i data-lucide="${s.icon}" class="w-5 h-5"></i>
-            </div>
-            <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FAF8F2] text-[#164E3B] border border-[#EAE3D3]">
-              ${escapeHtml(s.category)}
-            </span>
-          </div>
-          <div>
-            <h3 class="font-serif text-xl font-bold text-[#26312B] leading-snug sm:min-h-[3.25rem]">${escapeHtml(title)}</h3>
-            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mt-2">${escapeHtml(desc)}</p>
-          </div>
-          <div class="mt-auto p-3.5 rounded-xl bg-[#FAF8F2] border border-[#EAE3D3] text-xs text-[#26312B]">
-            <strong class="font-semibold text-[#164E3B]">${currentLang === 'gu' ? 'મુખ્ય લક્ષણો:' : (currentLang === 'hi' ? 'प्रमुख लक्षण:' : 'Indications:')}</strong>
-            <span class="text-stone-600 block mt-0.5">${escapeHtml(idealFor)}</span>
-          </div>
+      <div class="group bg-white rounded-3xl overflow-hidden border border-[#164E3B]/10 shadow-luxury-sm card-hover-lift flex flex-col justify-between h-full">
+        <div class="aspect-[16/9] w-full overflow-hidden bg-[#E7EFE7] border-b border-[#EAE3D3]">
+          <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.alt)}" width="720" height="405" loading="lazy" class="botanical-card-img w-full h-full object-cover">
         </div>
-        <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
-          <span class="text-xs font-medium text-stone-500">
-            ${currentLang === 'gu' ? 'ઓનલાઇન / રૂબરૂ' : (currentLang === 'hi' ? 'ऑनलाइन / प्रत्यक्ष' : 'Online / In-Person')}
-          </span>
-          <button onclick="selectServiceForBooking('${s.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-[#FAF8F2] font-semibold text-xs transition-colors">
-            <span>${escapeHtml(btnText)}</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-          </button>
+        <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-5">
+          <div class="flex-1 flex flex-col space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center flex-shrink-0">
+                <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FAF8F2] text-[#164E3B] border border-[#EAE3D3]">
+                ${escapeHtml(s.category)}
+              </span>
+            </div>
+            <div>
+              <h3 class="font-serif text-xl font-bold text-[#26312B] leading-snug sm:min-h-[3.25rem]">${escapeHtml(title)}</h3>
+              <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mt-2">${escapeHtml(desc)}</p>
+            </div>
+            <div class="mt-auto p-3.5 rounded-xl bg-[#FAF8F2] border border-[#EAE3D3] text-xs text-[#26312B]">
+              <strong class="font-semibold text-[#164E3B]">${currentLang === 'gu' ? 'મુખ્ય લક્ષણો:' : (currentLang === 'hi' ? 'प्रमुख लक्षण:' : 'Indications:')}</strong>
+              <span class="text-stone-600 block mt-0.5">${escapeHtml(idealFor)}</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
+            <span class="text-xs font-medium text-stone-500">
+              ${currentLang === 'gu' ? 'ઓનલાઇન / રૂબરૂ' : (currentLang === 'hi' ? 'ऑनलाइन / प्रत्यक्ष' : 'Online / In-Person')}
+            </span>
+            <button onclick="selectServiceForBooking('${s.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-[#FAF8F2] font-semibold text-xs transition-colors">
+              <span>${escapeHtml(btnText)}</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -1483,10 +1500,27 @@ function ensureRazorpayLoaded() {
   });
 }
 
+window._bookingRegistry = window._bookingRegistry || {};
+
+function launchRazorpayById(appId) {
+  const rec = window._bookingRegistry && window._bookingRegistry[appId];
+  if (rec) launchRazorpayForAppointment(rec);
+}
+
+function retryCheckoutById(appId) {
+  const rec = (window._bookingRegistry && window._bookingRegistry[appId]) || appointments.find(a => a.id === appId);
+  closeMyBookingsModal();
+  if (rec) openPaymentCheckoutModal(rec);
+}
+
 function openPaymentCheckoutModal(appData, bookingMeta = {}) {
   const modal = document.getElementById('bookingSuccessModal');
   const details = document.getElementById('bookingSuccessDetails');
   if (!modal || !details) return;
+
+  if (appData && appData.id) {
+    window._bookingRegistry[appData.id] = appData;
+  }
 
   const isOnline = (appData.consultation_mode || '').toLowerCase().includes('online');
   const policy = bookingMeta.payment_policy || doctorData.paymentPolicy || 'required_all';
@@ -1519,7 +1553,7 @@ function openPaymentCheckoutModal(appData, bookingMeta = {}) {
       <div id="paymentActionStatus" class="hidden p-3 rounded-xl text-xs"></div>
 
       <div class="space-y-2">
-        <button id="btnPayRazorpay" onclick='launchRazorpayForAppointment(${JSON.stringify(appData).replace(/'/g, "&#39;")})'
+        <button id="btnPayRazorpay" onclick="launchRazorpayById('${escapeHtml(appData.id)}')"
           class="w-full py-3 px-4 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors">
           <i data-lucide="lock" class="w-4 h-4 text-[#B89B62]"></i>
           <span>Pay ₹${parseFloat(appData.fee).toFixed(0)} Securely via Razorpay</span>
@@ -1895,6 +1929,7 @@ function renderMyBookingsList() {
     `;
   } else {
     list.innerHTML = lookupBox + appointments.map(a => {
+      if (a && a.id) window._bookingRegistry[a.id] = a;
       const psl = (a.payment_status || '').toLowerCase();
       const stl = (a.status || '').toLowerCase();
       const isPaid = ['successful', 'paid', 'success'].includes(psl) && ['confirmed', 'completed'].includes(stl);
@@ -1923,7 +1958,7 @@ function renderMyBookingsList() {
             ${isPaid
               ? `<a href="${pdfUrl}" target="_blank" download="Receipt_${escapeHtml(a.id)}.pdf" class="px-3 py-1.5 rounded-lg bg-[#174C3C] text-white font-semibold text-[11px] inline-flex items-center gap-1"><i data-lucide="download" class="w-3 h-3"></i> Receipt PDF</a>`
               : (!isClinic && !isRefunded
-                ? `<button onclick='closeMyBookingsModal(); openPaymentCheckoutModal(${JSON.stringify(a).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-[#174C3C] text-white font-semibold text-[11px]">Complete / Retry Payment</button>`
+                ? `<button onclick="retryCheckoutById('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-lg bg-[#164E3B] hover:bg-[#123B2F] text-white font-semibold text-[11px] transition-colors">Complete / Retry Payment</button>`
                 : '<span></span>')}
             <a href="https://wa.me/${doctorData.whatsapp}?text=${encodeURIComponent('Hello Dr. Apkesha, checking appointment ' + a.id)}" target="_blank" rel="noopener noreferrer" class="text-[#174C3C] font-semibold hover:underline">WhatsApp Desk</a>
           </div>
