@@ -60,7 +60,7 @@ const I18N = {
     heroStat3Val: "BAMS",
     heroStat3Lbl: "Ayurvedic Physician",
     heroStat4Val: "Hybrid OPD",
-    heroStat4Lbl: "Google Maps • Lunawada",
+    heroStat4Lbl: "Lunawada",
 
     // Doctor Intro
     introBadge: "Doctor Profile & Credentials",
@@ -229,7 +229,7 @@ const I18N = {
     heroStat3Val: "BAMS",
     heroStat3Lbl: "આયુર્વેદિક ચિકિત્સક",
     heroStat4Val: "હાઇબ્રિડ OPD",
-    heroStat4Lbl: "ગૂગલ મેપ્સ • લુણાવાડા",
+    heroStat4Lbl: "લુણાવાડા",
 
     introBadge: "ડૉક્ટર પરિચય અને લાયકાત",
     introHeading: "શાસ્ત્રીય આયુર્વેદ પર આધારિત સહાનુભૂતિપૂર્ણ અને મૂળ-કારણ સારવાર",
@@ -388,7 +388,7 @@ const I18N = {
     heroStat3Val: "BAMS",
     heroStat3Lbl: "आयुर्वेदिक चिकित्सक",
     heroStat4Val: "हाइब्रिड OPD",
-    heroStat4Lbl: "गूगल मैप्स • लूणावाडा",
+    heroStat4Lbl: "लूणावाडा",
 
     introBadge: "डॉक्टर परिचय और योग्यता",
     introHeading: "शास्त्रीय आयुर्वेद पर आधारित सहानुभूतिपूर्ण और मूल-कारण उपचार",
