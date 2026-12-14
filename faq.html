@@ -65,6 +65,13 @@
           <span class="sm:hidden">Call</span>
         </a>
 
+        <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" title="WhatsApp Clinic" aria-label="WhatsApp Clinic"
+          class="doc-whatsapp-link inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/10 hover:bg-[#C85A0A] text-[#E8B58B] hover:text-white transition-colors flex-shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
+          </svg>
+        </a>
+
         <div class="inline-flex items-center rounded-full bg-white/10 p-0.5 border border-white/20 text-[11px]" role="group" aria-label="Language switcher">
           <button onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#164E3B] whitespace-nowrap">EN</button>
           <button onclick="setLanguage('gu')" data-lang="gu" class="lang-btn px-2 py-0.5 rounded-full text-[11px] font-medium text-stone-200 hover:text-white whitespace-nowrap">ગુજરાતી</button>
@@ -96,23 +103,17 @@
         </div>
       </a>
 
-      <nav class="hidden xl:flex items-center gap-3 2xl:gap-5">
+      <nav class="hidden xl:flex items-center gap-4 2xl:gap-6">
         <a href="/" data-i18n="navHome" class="nav-link whitespace-nowrap">Home</a>
         <a href="/about" data-i18n="navAbout" class="nav-link whitespace-nowrap">About Doctor</a>
         <a href="/services" data-i18n="navServices" class="nav-link whitespace-nowrap">Services</a>
         <a href="/online-consultation" data-i18n="navOnline" class="nav-link whitespace-nowrap">Online Consultation</a>
         <a href="/offline-consultation" data-i18n="navOffline" class="nav-link whitespace-nowrap">Clinic Visit</a>
         <a href="/#patient-feedback" data-i18n="navReviews" class="nav-link whitespace-nowrap">Patient Reviews</a>
-        <a href="/faq" data-i18n="navFaq" class="nav-link active whitespace-nowrap">FAQ</a>
         <a href="/contact" data-i18n="navContact" class="nav-link whitespace-nowrap">Contact</a>
       </nav>
 
       <div class="hidden sm:flex items-center gap-2 flex-shrink-0 ml-auto xl:ml-0">
-        <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" title="WhatsApp Clinic"
-          class="doc-whatsapp-link hidden xl:inline-flex p-2 2xl:px-3 2xl:py-2 rounded-xl border border-stone-300 bg-white hover:bg-sage-soft text-forest text-xs font-semibold transition-colors items-center gap-1.5">
-          <i data-lucide="message-circle" class="w-4 h-4 text-forest"></i>
-          <span class="hidden 2xl:inline" data-i18n="btnWhatsApp">WhatsApp</span>
-        </a>
         <a href="/book-appointment"
           class="btn-book-nav bg-forest hover:bg-forest-dark text-ivory shadow-sm transition-colors flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="calendar" class="w-4 h-4 text-gold"></i>
@@ -121,9 +122,6 @@
       </div>
 
       <div class="flex items-center gap-2 xl:hidden flex-shrink-0">
-        <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="sm:hidden p-2 rounded-lg text-forest bg-sage-soft border border-sage/70" aria-label="WhatsApp">
-          <i data-lucide="message-circle" class="w-5 h-5 text-forest"></i>
-        </a>
         <button onclick="toggleMobileMenu()" class="p-2 rounded-lg text-charcoal hover:bg-stone-100" aria-label="Toggle Menu">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
@@ -139,7 +137,6 @@
       <a href="/offline-consultation" class="block text-sm font-medium text-charcoal py-1.5" data-i18n="navOffline">Clinic Visit</a>
       <a href="/#patient-feedback" class="block text-sm font-medium text-charcoal py-1.5" data-i18n="navReviews">Patient Reviews</a>
       <a href="/book-appointment" class="block text-sm font-semibold text-forest py-1.5" data-i18n="btnBookNow">Book Consultation</a>
-      <a href="/faq" class="block text-sm font-semibold text-forest py-1.5" data-i18n="navFaq">FAQ</a>
       <a href="/contact" class="block text-sm font-medium text-charcoal py-1.5" data-i18n="navContact">Contact</a>
 
       <div class="pt-3 border-t border-beige">
