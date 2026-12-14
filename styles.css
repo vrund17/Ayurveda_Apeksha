@@ -391,20 +391,6 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-div.bg-\[\#123B2F\] span.bg-emerald-400 {
-  background-color: var(--color-accent-orange-secondary) !important;
-  box-shadow: 0 0 0 3px rgba(217, 119, 50, 0.34);
-}
-
-div.bg-\[\#123B2F\] svg[data-lucide="phone"],
-div.bg-\[\#123B2F\] svg[data-lucide="calendar"] {
-  color: var(--color-accent-orange-border) !important;
-}
-
-.nav-link::after {
-  background-color: var(--color-accent-orange) !important;
-}
-
 .nav-link:hover {
   color: var(--color-accent-orange) !important;
 }
@@ -456,16 +442,20 @@ a.bg-forest[href="/book-appointment"] svg {
   color: var(--color-accent-orange-soft) !important;
 }
 
-/* Hero Eyebrow, Stats & Physician Seal Accents */
+/* Top Bar Accent Icons & Active Nav Underline */
+div.bg-\[\#123B2F\] svg[data-lucide="phone"],
+div.bg-\[\#123B2F\] svg[data-lucide="calendar"] {
+  color: var(--color-accent-orange-border) !important;
+}
+
+.nav-link::after {
+  background-color: var(--color-accent-orange) !important;
+}
+
 #pageContent > section:first-of-type .bg-sage-soft {
   background-color: var(--color-accent-orange-soft) !important;
   border-color: var(--color-accent-orange-border) !important;
   color: var(--color-accent-orange) !important;
-}
-
-#pageContent > section:first-of-type .bg-sage-soft span.bg-forest {
-  background-color: var(--color-accent-orange) !important;
-  box-shadow: 0 0 0 3px rgba(200, 90, 10, 0.22);
 }
 
 #pageContent > section:first-of-type svg[data-lucide="map-pin"] {
@@ -473,7 +463,12 @@ a.bg-forest[href="/book-appointment"] svg {
 }
 
 #pageContent > section:first-of-type .grid.grid-cols-2 > div:nth-child(1) .font-serif,
+#pageContent > section:first-of-type .grid.grid-cols-2 > div:nth-child(2) .font-serif,
 #pageContent > section:first-of-type .grid.grid-cols-2 > div:nth-child(3) .font-serif {
+  color: #164E3B !important;
+}
+
+#pageContent > section:first-of-type .grid.grid-cols-2 > div:nth-child(4) .font-serif {
   color: var(--color-accent-orange) !important;
 }
 
@@ -668,4 +663,45 @@ footer button:hover {
 
 footer a.text-emerald-200 {
   color: var(--color-accent-orange-highlight) !important;
+}
+
+/* Container-Width Burnt Orange Final CTA Section */
+#finalCtaSection {
+  background-color: var(--color-accent-orange) !important;
+  color: #FFFFFF !important;
+}
+
+#finalCtaSection p {
+  color: var(--color-accent-orange-soft) !important;
+}
+
+#finalCtaSection .final-cta-book-btn {
+  background-color: #FAF8F2 !important;
+  color: #164E3B !important;
+  border: 1px solid var(--color-accent-orange-highlight) !important;
+  box-shadow: 0 8px 20px -6px rgba(18, 59, 47, 0.25) !important;
+}
+
+#finalCtaSection .final-cta-book-btn:hover {
+  background-color: var(--color-accent-orange-soft) !important;
+  color: #123B2F !important;
+}
+
+#finalCtaSection .final-cta-book-btn svg {
+  color: #164E3B !important;
+}
+
+#finalCtaSection .final-cta-wa-btn {
+  background-color: transparent !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+}
+
+#finalCtaSection .final-cta-wa-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: #FFFFFF !important;
+}
+
+#finalCtaSection .final-cta-wa-btn svg {
+  color: var(--color-accent-orange-soft) !important;
 }
