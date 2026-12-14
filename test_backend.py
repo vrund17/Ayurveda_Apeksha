@@ -374,6 +374,28 @@ class AyurvedaSystemTests(unittest.TestCase):
         self.assertEqual(res2.status_code, 200)
         self.assertEqual(res2.get_json()["status"], "ignored")
 
+    def test_09_clean_urls_and_permanent_redirects(self):
+        # Clean extensionless routes return 200
+        for path in ("/", "/about", "/services", "/online-consultation", "/offline-consultation", "/book-appointment", "/contact", "/faq", "/privacy-policy", "/medical-disclaimer", "/admin"):
+            res = self.client.get(path)
+            self.assertEqual(res.status_code, 200, f"Clean route {path} failed with {res.status_code}")
+
+        # Legacy .html routes and /doctor permanently redirect (301) to clean URLs
+        redirects_expected = {
+            "/index.html": "/",
+            "/about.html": "/about",
+            "/services.html": "/services",
+            "/contact.html": "/contact",
+            "/book-appointment.html": "/book-appointment",
+            "/admin.html": "/admin",
+            "/doctor": "/admin",
+            "/doctor.html": "/admin",
+        }
+        for old_path, expected_loc in redirects_expected.items():
+            res = self.client.get(old_path)
+            self.assertEqual(res.status_code, 301, f"{old_path} expected 301, got {res.status_code}")
+            self.assertTrue(res.headers.get("Location", "").endswith(expected_loc), f"{old_path} redirected to {res.headers.get('Location')}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

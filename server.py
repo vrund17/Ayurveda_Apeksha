@@ -25,7 +25,7 @@ from email.mime.text import MIMEText
 from email.utils import parseaddr
 import urllib.parse
 from datetime import datetime
-from flask import Flask, request, jsonify, send_from_directory, make_response, render_template_string
+from flask import Flask, request, jsonify, send_from_directory, make_response, render_template_string, redirect
 
 import razorpay
 from reportlab.lib.pagesizes import letter
@@ -244,7 +244,7 @@ def serve_admin():
 @app.route("/doctor")
 @app.route("/doctor/")
 def serve_doctor():
-    return send_from_directory(BASE_DIR, "admin.html")
+    return redirect("/admin", code=301)
 
 
 @app.route("/<path:filename>")
@@ -268,6 +268,18 @@ def serve_static(filename):
     if os.path.isfile(safe_path):
         if ext not in ALLOWED_STATIC_EXTENSIONS:
             return jsonify({"error": "Forbidden: File type access not permitted"}), 403
+        if ext == ".html":
+            lower_name = filename.lower().lstrip("/")
+            if lower_name == "index.html":
+                target = "/"
+            elif lower_name == "doctor.html":
+                target = "/admin"
+            else:
+                target = "/" + filename[:-5].lstrip("/")
+            qs = request.query_string.decode("utf-8", errors="ignore")
+            if qs:
+                target = f"{target}?{qs}"
+            return redirect(target, code=301)
         return send_from_directory(BASE_DIR, filename)
     elif os.path.isfile(safe_path + ".html"):
         return send_from_directory(BASE_DIR, filename + ".html")
@@ -937,7 +949,7 @@ def api_doctor_decision():
             f"Regarding your appointment {app_row['id']} on {app_row['appointment_date']} ({app_row['time_slot']}): "
             f"Dr. Apkesha Patel is unavailable at this slot.\n"
             + (f"Refund Ref: {refund_id} (₹{float(app_row['fee']):.2f} initiated).\n" if refund_id else "")
-            + f"You may select an alternate slot here: {base_url}/book-appointment.html"
+            + f"You may select an alternate slot here: {base_url}/book-appointment"
         )
 
     patient_wa_url = f"https://wa.me/{clean_patient_phone}?text={urllib.parse.quote(patient_msg)}"
@@ -1900,7 +1912,7 @@ def api_payment_invoice_html(app_id):
           <div class="notice">Please keep your previous medical reports ready at the time of consultation. For online consultations, the video link is shared 15 minutes before the slot.</div>
         </div>
         <div class="actions">
-          <a href="/book-appointment.html" class="btn-back">Back to Website</a>
+          <a href="/book-appointment" class="btn-back">Back to Website</a>
           <button onclick="window.print()" class="btn-print">Print / Save PDF</button>
         </div>
       </div>

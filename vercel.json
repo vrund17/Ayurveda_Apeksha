@@ -2,12 +2,15 @@
   "version": 2,
   "name": "ayurveda_apeksha",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/doctor", "destination": "/admin", "permanent": true },
+    { "source": "/doctor/", "destination": "/admin", "permanent": true },
+    { "source": "/doctor.html", "destination": "/admin", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/admin/", "destination": "/admin.html" },
-    { "source": "/doctor", "destination": "/admin.html" },
-    { "source": "/doctor/", "destination": "/admin.html" }
+    { "source": "/admin/", "destination": "/admin.html" }
   ],
   "headers": [
     {

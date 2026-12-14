@@ -750,10 +750,18 @@ function initSeamlessNavigation() {
   });
 }
 
+function toCleanRoutePath(pathname) {
+  let p = pathname || '/';
+  if (p === '/index.html' || p === '/index') return '/';
+  if (p.toLowerCase().endsWith('.html')) p = p.slice(0, -5) || '/';
+  if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+  return p;
+}
+
 function getNormalizedPath(urlStr) {
   try {
     const u = new URL(urlStr, window.location.href);
-    return u.origin + u.pathname;
+    return u.origin + toCleanRoutePath(u.pathname);
   } catch (e) {
     return urlStr;
   }
@@ -824,6 +832,14 @@ async function performPageSwap(urlStr, hash = '', pushState = true) {
   document.getElementById('mobileMenuDrawer')?.classList.add('hidden');
 
   const normPath = getNormalizedPath(urlStr);
+  const cleanDisplayUrl = (() => {
+    try {
+      const u = new URL(urlStr, window.location.href);
+      return toCleanRoutePath(u.pathname) + (u.search || '') + (hash || u.hash || '');
+    } catch (e) {
+      return urlStr;
+    }
+  })();
   try {
     let htmlText = pageCache.get(normPath);
     if (!htmlText) {
@@ -836,19 +852,19 @@ async function performPageSwap(urlStr, hash = '', pushState = true) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(htmlText, 'text/html');
     const newPageContent = doc.getElementById('pageContent') || doc.querySelector('main');
-    if (!newPageContent) { window.location.href = urlStr; return; }
+    if (!newPageContent) { window.location.href = cleanDisplayUrl; return; }
     if (doc.title) document.title = doc.title;
     if (pageContainer) {
       pageContainer.innerHTML = newPageContent.innerHTML;
       pageContainer.className = 'page-transition-content min-h-[60vh] page-entering';
     }
-    if (pushState) history.pushState({ path: urlStr }, '', urlStr);
+    if (pushState) history.pushState({ path: cleanDisplayUrl }, '', cleanDisplayUrl);
     if (hash && document.querySelector(hash)) {
       document.querySelector(hash).scrollIntoView({ behavior: 'smooth' });
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-    updateNavActiveState(urlStr);
+    updateNavActiveState(cleanDisplayUrl);
     initCurrentPage();
     requestAnimationFrame(() => {
       pageContainer?.classList.remove('page-entering', 'page-leaving');
@@ -858,20 +874,24 @@ async function performPageSwap(urlStr, hash = '', pushState = true) {
       setTimeout(() => { progressBar.classList.remove('active'); progressBar.style.width = '0%'; }, 220);
     }
   } catch (err) {
-    window.location.href = urlStr;
+    window.location.href = cleanDisplayUrl;
   } finally {
     isNavigating = false;
   }
 }
 
 function updateNavActiveState(targetUrlStr) {
-  let targetPath = 'index.html';
+  let targetPath = '/';
   try {
-    targetPath = new URL(targetUrlStr || window.location.href, window.location.href).pathname.split('/').pop() || 'index.html';
+    targetPath = toCleanRoutePath(new URL(targetUrlStr || window.location.href, window.location.href).pathname);
   } catch (e) {}
   document.querySelectorAll('nav a, #mobileMenuDrawer a').forEach(a => {
-    const aPath = (a.getAttribute('href') || '').split('#')[0].split('/').pop() || 'index.html';
-    a.classList.toggle('active', aPath === targetPath);
+    const rawHref = (a.getAttribute('href') || '').split('#')[0];
+    let aClean = '/';
+    try {
+      aClean = toCleanRoutePath(new URL(rawHref || '/', window.location.origin).pathname);
+    } catch (e) {}
+    a.classList.toggle('active', aClean === targetPath);
   });
 }
 
@@ -1020,7 +1040,7 @@ function selectServiceForBooking(serviceId) {
   if (bookSection) {
     bookSection.scrollIntoView({ behavior: 'smooth' });
   } else {
-    window.location.href = 'book-appointment.html';
+    window.location.href = '/book-appointment';
   }
 }
 
