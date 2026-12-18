@@ -539,6 +539,66 @@ a.btn-book-nav {
   }
 }
 
+@media screen and (min-width: 640px) {
+  header a[href="/"] {
+    gap: 0.875rem !important;
+  }
+  header a[href="/"] > div:last-child > span:last-child {
+    margin-top: 0.25rem !important;
+    gap: 0.45rem !important;
+  }
+}
+
+@media screen and (min-width: 1280px) {
+  .bg-\[\#123B2F\].z-50 > div:first-child,
+  header > div:first-child {
+    max-width: 1440px !important;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+  header > div:first-child {
+    gap: 1.375rem !important;
+  }
+  header nav {
+    gap: 0.95rem !important;
+  }
+  header nav .nav-link {
+    font-size: 0.875rem !important;
+  }
+  header .lang-dropdown-trigger {
+    padding: 0.45rem 0.65rem !important;
+    font-size: 0.875rem !important;
+  }
+  header .btn-book-nav {
+    padding: 0.5rem 0.85rem !important;
+    font-size: 0.875rem !important;
+  }
+}
+
+@media screen and (min-width: 1400px) {
+  .bg-\[\#123B2F\].z-50 > div:first-child,
+  header > div:first-child {
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+  }
+  header > div:first-child {
+    gap: 2.75rem !important;
+  }
+  header nav {
+    gap: 1.35rem !important;
+  }
+  header nav .nav-link {
+    font-size: 0.9375rem !important;
+  }
+  header .lang-dropdown-trigger {
+    padding: 0.5rem 0.85rem !important;
+  }
+  header .btn-book-nav {
+    padding: 0.625rem 1.15rem !important;
+    font-size: 0.9375rem !important;
+  }
+}
+
 .overflow-x-auto {
   -webkit-overflow-scrolling: touch;
   max-width: 100%;
@@ -684,12 +744,53 @@ div.bg-\[\#123B2F\] svg[data-lucide="calendar"] {
   color: var(--color-accent-orange) !important;
 }
 
-/* Contact & Footer Accents */
-main svg[data-lucide="map-pin"],
-main svg[data-lucide="phone"],
-main svg[data-lucide="mail"],
-main svg[data-lucide="clock"] {
+/* Contact & Footer Accents (preserve icons inside colored badges) */
+main :not(.bg-\[\#C85A0A\]):not(.bg-forest) > svg[data-lucide="map-pin"],
+main :not(.bg-\[\#C85A0A\]):not(.bg-forest) > svg[data-lucide="phone"],
+main :not(.bg-\[\#C85A0A\]):not(.bg-forest) > svg[data-lucide="mail"],
+main :not(.bg-\[\#C85A0A\]):not(.bg-forest) > svg[data-lucide="clock"] {
   color: var(--color-accent-orange) !important;
+}
+
+/* Floating Back-to-Top Button */
+.back-to-top-btn {
+  position: fixed;
+  bottom: 82px;
+  right: 24px;
+  z-index: 44;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background-color: #FAF8F2;
+  color: #164E3B;
+  border: 1.5px solid #B89B62;
+  box-shadow: 0 10px 24px -4px rgba(18, 59, 47, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.back-to-top-btn:hover {
+  background-color: var(--color-accent-orange);
+  border-color: var(--color-accent-orange);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+@media screen and (max-width: 767px) {
+  .back-to-top-btn {
+    bottom: 138px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+  }
 }
 footer a:hover,
 footer button:hover {

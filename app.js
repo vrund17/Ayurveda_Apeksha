@@ -43,6 +43,7 @@ const I18N = {
     navFaq: "FAQ",
     navContact: "Contact",
     btnBookNow: "Schedule Appointment",
+    btnCardBook: "Book Now",
     btnWhatsApp: "WhatsApp",
     myBookingsLabel: "My Bookings",
 
@@ -251,6 +252,7 @@ const I18N = {
     navFaq: "પ્રશ્નોત્તરી",
     navContact: "સંપર્ક",
     btnBookNow: "એપોઇન્ટમેન્ટ બુક કરો",
+    btnCardBook: "બુક કરો",
     btnWhatsApp: "વોટ્સએપ",
     myBookingsLabel: "મારી એપોઇન્ટમેન્ટ",
 
@@ -446,6 +448,7 @@ const I18N = {
     navFaq: "प्रश्नोत्तरी",
     navContact: "संपर्क",
     btnBookNow: "अपॉइंटमेंट बुक करें",
+    btnCardBook: "बुक करें",
     btnWhatsApp: "व्हाट्सएप",
     myBookingsLabel: "मेरी बुकिंग",
 
@@ -997,6 +1000,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCurrentPage();
   initSeamlessNavigation();
   initLangDropdownGlobalClose();
+  initBackToTopButton();
 });
 
 function initCurrentPage() {
@@ -1349,7 +1353,7 @@ function renderServices() {
     const title = s.title[currentLang] || s.title.en;
     const desc = s.desc[currentLang] || s.desc.en;
     const idealFor = s.idealFor[currentLang] || s.idealFor.en;
-    const btnText = t('btnBookNow', 'Schedule Appointment');
+    const btnText = t('btnCardBook', 'Book Now');
 
     return `
       <div class="group bg-white rounded-3xl overflow-hidden border border-[#164E3B]/10 shadow-luxury-sm card-hover-lift flex flex-col justify-between h-full">
@@ -1375,13 +1379,13 @@ function renderServices() {
               <span class="text-[#36443D] block mt-1">${escapeHtml(idealFor)}</span>
             </div>
           </div>
-          <div class="pt-4 border-t border-stone-200 flex items-center justify-between gap-3">
-            <span class="text-sm font-medium text-[#3F4D46]">
+          <div class="pt-4 border-t border-stone-200 flex items-center justify-between gap-2">
+            <span class="text-[13px] font-medium text-[#3F4D46] whitespace-nowrap">
               ${currentLang === 'gu' ? 'ઓનલાઇન / રૂબરૂ' : (currentLang === 'hi' ? 'ऑनलाइन / प्रत्यक्ष' : 'Online / In-Person')}
             </span>
-            <button onclick="selectServiceForBooking('${s.id}')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C85A0A] hover:bg-[#A94708] text-white font-semibold text-[15px] transition-colors shadow-xs">
+            <button onclick="selectServiceForBooking('${s.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#C85A0A] hover:bg-[#A94708] text-white font-semibold text-sm transition-colors shadow-xs whitespace-nowrap flex-shrink-0">
               <span>${escapeHtml(btnText)}</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 flex-shrink-0"></i>
             </button>
           </div>
         </div>
@@ -3180,6 +3184,33 @@ function initScrollReveals() {
   revealAboveOrInView();
   window.addEventListener('scroll', revealAboveOrInView, { passive: true });
   window.addEventListener('resize', revealAboveOrInView, { passive: true });
+}
+
+function initBackToTopButton() {
+  let btn = document.getElementById('backToTopBtn');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'backToTopBtn';
+    btn.type = 'button';
+    btn.className = 'back-to-top-btn';
+    btn.setAttribute('aria-label', 'Back to top');
+    btn.setAttribute('title', 'Back to top');
+    btn.innerHTML = '<i data-lucide="arrow-up" class="w-5 h-5"></i>';
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.body.appendChild(btn);
+    initLucideIcons();
+  }
+  const update = () => {
+    btn.classList.toggle('is-visible', window.scrollY > 360);
+  };
+  if (!window._backToTopBound) {
+    window._backToTopBound = true;
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+  }
+  update();
 }
 
 function initStickyMobileCta() {
