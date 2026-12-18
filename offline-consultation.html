@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -28,10 +28,10 @@
             charcoal: '#26312B'
           },
           fontFamily: {
-            serif: ['Inter', 'Roboto', 'sans-serif'],
-            sans: ['Inter', 'Roboto', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            gujarati: ['Noto Sans Gujarati', 'Inter', 'Roboto', 'sans-serif'],
-            hindi: ['Noto Sans Devanagari', 'Inter', 'Roboto', 'sans-serif']
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            gujarati: ['Noto Sans Gujarati', 'Inter', 'sans-serif'],
+            hindi: ['Noto Sans Devanagari', 'Inter', 'sans-serif']
           }
         }
       }
@@ -310,7 +310,7 @@
           <div class="bg-ivory rounded-3xl p-6 sm:p-9 border border-beige shadow-luxury-md space-y-5">
             <div class="flex items-center gap-2 text-forest">
               <i data-lucide="activity" class="w-5 h-5"></i>
-              <h3 class="font-serif text-xl font-bold text-charcoal">The In-Person Advantage: Nadi Pariksha</h3>
+              <h3 class="font-sans text-xl font-semibold text-charcoal">The In-Person Advantage: Nadi Pariksha</h3>
             </div>
 
             <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -449,7 +449,7 @@
   <div id="myBookingsModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 backdrop-blur-xs flex items-start sm:items-center justify-center p-4 py-8">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-beige space-y-4 my-auto">
       <div class="flex items-center justify-between pb-3 border-b border-beige">
-        <h3 class="font-serif text-xl font-bold text-charcoal">My Appointments</h3>
+        <h3 class="font-sans text-xl font-bold text-charcoal">My Appointments</h3>
         <button onclick="closeMyBookingsModal()" class="text-stone-400 hover:text-stone-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="myBookingsList" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>

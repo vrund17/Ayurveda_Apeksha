@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
-
 :root {
   --color-primary-forest: #164E3B;
   --color-forest-dark: #123B2F;
@@ -21,10 +19,18 @@
   --color-accent-orange-border: #E8B58B;
   --color-accent-orange-highlight: #F4E0CB;
 
-  /* Global Typography Tokens */
-  --font-primary: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-gujarati: 'Noto Sans Gujarati', 'Inter', 'Roboto', sans-serif;
-  --font-hindi: 'Noto Sans Devanagari', 'Inter', 'Roboto', sans-serif;
+  /* Global Typography System: Lora (Editorial Display) + Inter (Clinical UI & Body) */
+  --font-display: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-gujarati: 'Noto Sans Gujarati', 'Inter', sans-serif;
+  --font-hindi: 'Noto Sans Devanagari', 'Inter', sans-serif;
+
+  /* Fluid Type Scale */
+  --text-h1: clamp(2.125rem, 3.6vw, 2.875rem); /* 34px - 46px */
+  --text-h2: clamp(1.625rem, 2.5vw, 2.125rem); /* 26px - 34px */
+  --text-h3: clamp(1.25rem, 1.5vw, 1.5rem);    /* 20px - 24px */
+  --text-lead: clamp(1.0625rem, 1.2vw, 1.1875rem); /* 17px - 19px */
+  --text-body: 1rem; /* 16px */
 }
 
 *, *::before, *::after {
@@ -42,12 +48,12 @@ html {
 
 body {
   font-family: var(--font-primary);
-  font-size: 1rem;
+  font-size: var(--text-body);
   font-weight: 400;
   background-color: var(--color-bg-ivory);
   color: var(--color-text-charcoal);
   line-height: 1.65;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   overflow-x: hidden;
   max-width: 100vw;
   -webkit-font-smoothing: antialiased;
@@ -56,83 +62,112 @@ body {
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-/* Enforce Inter / Roboto across headings & neutralize legacy serif class */
-h1, h2, h3, h4, h5, h6, .font-serif {
+/* Display Hierarchy (Lora 600) & UI Subheadings (Inter 600) — Zero-specificity base defaults */
+:where(h1, h2),
+.font-display,
+.font-serif {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+:where(h3, h4, h5, h6) {
   font-family: var(--font-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
-h1 {
-  font-size: clamp(2.25rem, 4vw, 3rem); /* 36px - 48px */
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-h2 {
-  font-size: clamp(1.75rem, 2.8vw, 2.25rem); /* 28px - 36px */
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-h3 {
-  font-size: clamp(1.375rem, 1.8vw, 1.625rem); /* 22px - 26px */
+:where(h1) {
+  font-size: var(--text-h1);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.18;
 }
 
-/* Multilingual Script Typography */
+:where(h2) {
+  font-size: var(--text-h2);
+  font-weight: 600;
+  line-height: 1.24;
+}
+
+:where(h3) {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: 1.28;
+}
+
+/* Header Brand Lockup: Dignified Display Wordmark + Clean Inter Physician Subtitle */
+header a[href="/"] > div:last-child > span:first-child {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Multilingual Script Typography & Line Spacing */
 html[lang="gu"] body,
-html[lang="gu"] h1,
-html[lang="gu"] h2,
-html[lang="gu"] h3,
-html[lang="gu"] .font-serif {
+html[lang="gu"] :where(h1, h2, h3, h4),
+html[lang="gu"] .font-display,
+html[lang="gu"] .font-serif,
+html[lang="gu"] header a[href="/"] > div:last-child > span:first-child {
   font-family: var(--font-gujarati);
   letter-spacing: 0;
 }
 html[lang="gu"] body {
-  line-height: 1.7;
+  line-height: 1.72;
 }
-html[lang="gu"] h1,
-html[lang="gu"] h2,
-html[lang="gu"] h3 {
-  line-height: 1.3;
+html[lang="gu"] :where(h1, h2, h3) {
+  line-height: 1.32;
 }
 
 html[lang="hi"] body,
-html[lang="hi"] h1,
-html[lang="hi"] h2,
-html[lang="hi"] h3,
-html[lang="hi"] .font-serif {
+html[lang="hi"] :where(h1, h2, h3, h4),
+html[lang="hi"] .font-display,
+html[lang="hi"] .font-serif,
+html[lang="hi"] header a[href="/"] > div:last-child > span:first-child {
   font-family: var(--font-hindi);
   letter-spacing: 0;
 }
 html[lang="hi"] body {
-  line-height: 1.7;
+  line-height: 1.72;
 }
-html[lang="hi"] h1,
-html[lang="hi"] h2,
-html[lang="hi"] h3 {
-  line-height: 1.3;
+html[lang="hi"] :where(h1, h2, h3) {
+  line-height: 1.32;
 }
 
-/* Global Minimum Readability Guardrails */
-p, li, dd {
-  font-size: clamp(0.9375rem, 1vw, 1.0625rem); /* 15px - 17px readable body & list items */
+/* Base Body, Lead Copy, Form Controls & Numeric Alignment (Never Overrides Explicit Utilities) */
+:where(p, li, dd) {
+  font-size: var(--text-body);
   line-height: 1.65;
 }
 
-label {
+.lead-copy {
+  font-size: var(--text-lead);
+  line-height: 1.68;
+}
+
+.prose-measure {
+  max-width: 68ch;
+}
+
+:where(label) {
   font-size: 0.875rem; /* 14px minimum for form labels */
   line-height: 1.45;
 }
 
 input, select, textarea {
   font-family: var(--font-primary);
-  font-size: 1rem; /* 16px readable inputs & zero mobile auto-zoom */
+  font-size: 1rem; /* 16px readable inputs & prevents iOS auto-zoom */
   color: var(--color-text-charcoal);
 }
 
-/* Enforce readable contrast on light backgrounds (override faint light-grey Tailwind utility classes) */
+.doc-phone,
+.doc-online-fee,
+.doc-offline-fee,
+#bookingModeFee,
+#revFee,
+.slot-btn,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Enforce WCAG AA contrast on light backgrounds */
 .bg-white .text-stone-400,
 .bg-white .text-stone-500,
 .bg-ivory .text-stone-400,
@@ -147,11 +182,8 @@ input, select, textarea {
   color: #36443D;
 }
 
-/* Enforce minimum 13px supporting text in public pages */
-.text-xs,
-.text-\[11px\],
-.text-\[10px\],
-.text-\[9px\] {
+/* Enforce minimum 13px supporting text against Tailwind CDN runtime utilities */
+:is(header, main, footer) :is(.text-xs, .text-\[11px\], .text-\[10px\], .text-\[9px\]) {
   font-size: 0.8125rem; /* 13px minimum */
   line-height: 1.5;
 }

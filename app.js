@@ -2320,7 +2320,7 @@ function openPaymentCheckoutModal(appData, bookingMeta = {}) {
       <div class="w-10 h-10 rounded-full bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center mx-auto mb-1.5 border border-[#A5B99A]">
         <i data-lucide="shield-check" class="w-5 h-5"></i>
       </div>
-      <h3 class="font-serif text-xl font-bold text-[#26312B]">Complete Your Booking</h3>
+      <h3 class="font-sans text-xl font-bold text-[#26312B]">Complete Your Booking</h3>
       <p class="text-xs text-stone-500 mt-0.5">Slot temporarily held for 15 minutes • Ref: <strong class="font-mono text-[#164E3B]">${escapeHtml(appData.id)}</strong></p>
     `;
   }
@@ -2696,7 +2696,7 @@ function renderMyBookingsList() {
 
   const lookupBox = `
     <div class="p-4 rounded-2xl bg-[#FAF8F2] border border-[#EAE3D3] space-y-2.5 text-xs">
-      <div class="font-serif font-bold text-sm text-[#26312B]">Find Booking &amp; Receipt from Another Device</div>
+      <div class="font-sans font-bold text-sm text-[#26312B]">Find Booking &amp; Receipt from Another Device</div>
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
         <input type="text" id="lookupBookingId" placeholder="Ref ID (e.g. AP-123456)" class="sm:col-span-5 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-mono focus:ring-2 focus:ring-[#164E3B] focus:outline-none">
         <input type="tel" id="lookupBookingPhone" placeholder="10-digit mobile" class="sm:col-span-4 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs focus:ring-2 focus:ring-[#164E3B] focus:outline-none">
@@ -2912,7 +2912,7 @@ function renderPrakritiQuiz() {
     container.innerHTML = `
       <div class="space-y-4 text-center">
         <span class="text-xs font-bold uppercase tracking-wider text-[#174C3C]">Evaluated Tendency</span>
-        <h4 class="font-serif text-2xl font-bold text-[#23302A]">${res.name}</h4>
+        <h4 class="font-sans text-2xl font-bold text-[#23302A]">${res.name}</h4>
         <p class="text-xs sm:text-sm text-stone-600 max-w-lg mx-auto">${res.desc}</p>
         <div class="flex flex-wrap justify-center gap-3 pt-2">
           <button onclick="resetPrakritiQuiz()" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-semibold hover:bg-white">Retake Quiz</button>
@@ -2930,7 +2930,7 @@ function renderPrakritiQuiz() {
         <span>Question ${prakritiStep + 1} of ${PRAKRITI_QUESTIONS.length}</span>
         <span>Prakriti Self-Check</span>
       </div>
-      <h4 class="font-serif text-lg font-bold text-[#23302A]">${escapeHtml(qObj.q[currentLang] || qObj.q.en)}</h4>
+      <h4 class="font-sans text-lg font-semibold text-[#23302A]">${escapeHtml(qObj.q[currentLang] || qObj.q.en)}</h4>
       <div class="space-y-2.5">
         ${qObj.options.map(opt => `
           <button onclick="answerPrakriti('${opt.dosha}')" class="w-full p-3.5 rounded-xl border border-stone-200 bg-white hover:border-[#174C3C] text-left text-xs sm:text-sm font-medium text-[#23302A] flex items-center justify-between">
