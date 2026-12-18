@@ -39,10 +39,10 @@ const I18N = {
     navServices: "Services",
     navOnline: "Online Consultation",
     navOffline: "Clinic Visit",
-    navReviews: "Patient Reviews",
+    navReviews: "Testimonials",
     navFaq: "FAQ",
     navContact: "Contact",
-    btnBookNow: "Book Consultation",
+    btnBookNow: "Schedule Appointment",
     btnWhatsApp: "WhatsApp",
     myBookingsLabel: "My Bookings",
 
@@ -51,7 +51,7 @@ const I18N = {
     heroHeading: "Your Journey to Better Health Begins with a Doctor Who Listens.",
     heroDesc: "Experience personalised Ayurvedic healthcare guidance with Dr. Apkesha Patel, combining traditional Ayurvedic principles with a compassionate, patient-focused approach.",
     heroGovtTag: "BAMS Physician • 4+ Years Healthcare Experience • AYUSH Medical Officer (Govt. PHC, Gujarat) • Online Consultations Across India & Lunawada Clinic.",
-    heroBtnBook: "Book Your Consultation",
+    heroBtnBook: "Schedule Appointment",
     heroBtnMeet: "Meet Dr. Apkesha",
     heroStat1Val: "4+ Yrs",
     heroStat1Lbl: "Clinical Experience",
@@ -127,16 +127,36 @@ const I18N = {
     how4Title: "4. Attend Consultation",
     how4Desc: "Receive your booking confirmation and consult Dr. Apkesha in your chosen language.",
 
-    // Feedback
-    feedbackBadge: "Ethical Practice & Patient Trust",
-    feedbackHeading: "Verified Patient Experiences",
-    feedbackDesc: "In accordance with medical ethics, Ayurveda Apeksha only publishes genuine feedback verified and approved by patients—never invented reviews or star ratings.",
-    feedbackEmptyTitle: "Curated Space for Approved Patient Reflections",
-    feedbackEmptyDesc: "Real patient stories and verified consultation reflections will appear here once approved for publication. We never publish anonymous stock quotes or unverified 5-star badges.",
+    // Education & Academic Qualifications
+    eduBadge: "Academic Credentials",
+    eduHeading: "Education & Academic Qualifications",
+    eduSub: "Academic excellence and professional training behind personalised Ayurvedic healthcare.",
+    edu1Title: "BAMS — Bachelor of Ayurvedic Medicine & Surgery",
+    edu1Role: "Primary Medical Qualification",
+    edu1Inst: "Recognised Ayurvedic Medical University (Gujarat • Institution & Year Editable)",
+    edu1Desc: "Comprehensive medical education covering Ashtanga Hridaya, Charaka Samhita, Dravyaguna (Ayurvedic pharmacology), Rog Nidan (clinical diagnosis), and Nadi Pariksha.",
+    edu2Title: "AYUSH Medical Officer — Public Health Service",
+    edu2Role: "4+ Years Clinical Experience",
+    edu2Inst: "Government Primary Health Centre (PHC), Gujarat",
+    edu2Desc: "Frontline clinical management of chronic digestive, musculoskeletal, respiratory, women’s health, and preventive care cases across community primary health settings.",
+
+    // Certifications & Achievements
+    certBadge: "Credentials & Records",
+    certHeading: "Certifications & Professional Achievements",
+    certSub: "Recognised qualifications and continuous professional development.",
+    certViewBtn: "View Certificate",
+    certVerifiedNote: "Verified professional credentials & official document placeholders ready for upload.",
+
+    // Client Testimonials ("Trusted by Our Patients")
+    feedbackBadge: "Patient Care & Trust",
+    feedbackHeading: "Trusted by Our Patients",
+    feedbackDesc: "Real experiences that reflect our commitment to personalised Ayurvedic healthcare.",
+    feedbackEmptyTitle: "Editable Patient Testimonial Showcase (Awaiting Verified Feedback)",
+    feedbackEmptyDesc: "In accordance with medical ethics, genuine patient experiences are published here only with explicit written permission. The cards below are clearly marked editable placeholders ready for verified patient feedback.",
     feedbackPillar1: "No Fabricated Star Ratings",
     feedbackPillar2: "Consent-Only Publication",
     feedbackPillar3: "Transparent Clinical Standards",
-    feedbackInvite: "Consulted with Dr. Apkesha Patel? Share your genuine experience for approval.",
+    feedbackInvite: "Consulted with Dr. Apkesha Patel? Share your genuine experience for verified publication.",
 
     // FAQ
     faqBadge: "Frequently Asked Questions",
@@ -230,7 +250,7 @@ const I18N = {
     navReviews: "દર્દી પ્રતિભાવ",
     navFaq: "પ્રશ્નોત્તરી",
     navContact: "સંપર્ક",
-    btnBookNow: "પરામર્શ બુક કરો",
+    btnBookNow: "એપોઇન્ટમેન્ટ બુક કરો",
     btnWhatsApp: "વોટ્સએપ",
     myBookingsLabel: "મારી એપોઇન્ટમેન્ટ",
 
@@ -238,7 +258,7 @@ const I18N = {
     heroHeading: "શ્રેષ્ઠ સ્વાસ્થ્યની સફર એવા ડૉક્ટરથી શરૂ થાય છે જે તમને ધ્યાનથી સાંભળે છે.",
     heroDesc: "ડૉ. અપેક્ષા પટેલ સાથે પરંપરાગત આયુર્વેદિક સિદ્ધાંતો અને દર્દી-કેન્દ્રિત સંભાળનો સમન્વય ધરાવતું વ્યક્તિગત આયુર્વેદિક માર્ગદર્શન મેળવો.",
     heroGovtTag: "BAMS • ૪+ વર્ષનો અનુભવ • સરકારી PHC આયુષ મેડિકલ ઓફિસર અનુભવ • ભારતભરમાં ઓનલાઇન અને લુણાવાડામાં રૂબરૂ પરામર્શ.",
-    heroBtnBook: "પરામર્શ બુક કરો",
+    heroBtnBook: "એપોઇન્ટમેન્ટ બુક કરો",
     heroBtnMeet: "ડૉ. અપેક્ષાને મળો",
     heroStat1Val: "૪+ વર્ષ",
     heroStat1Lbl: "તબીબી અનુભવ",
@@ -309,11 +329,29 @@ const I18N = {
     how4Title: "૪. પરામર્શ મેળવો",
     how4Desc: "બુકિંગ કન્ફર્મેશન મેળવો અને તમારી ભાષામાં ડૉ. અપેક્ષા સાથે ચર્ચા કરો.",
 
-    feedbackBadge: "નૈતિક આયુર્વેદ અને દર્દી વિશ્વાસ",
-    feedbackHeading: "દર્દીઓના સાચા અનુભવો",
-    feedbackDesc: "તબીબી નીતિશાસ્ત્ર મુજબ, અહીં માત્ર દર્દીઓની સંમતિથી ચકાસાયેલા સાચા પ્રતિભાવો જ પ્રકાશિત કરવામાં આવશે—કોઈ કાલ્પનિક સમીક્ષા કે બનાવટી સ્ટાર રેટિંગ નહીં.",
-    feedbackEmptyTitle: "ચકાસાયેલા દર્દી પ્રતિભાવો માટે આરક્ષિત સ્થાન",
-    feedbackEmptyDesc: "દર્દીઓની મંજૂરી સાથે પ્રાપ્ત થયેલા વાસ્તવિક અનુભવો અહીં પ્રદર્શિત કરવામાં આવશે.",
+    eduBadge: "શૈક્ષણિક લાયકાત",
+    eduHeading: "શિક્ષણ અને શૈક્ષણિક લાયકાતો",
+    eduSub: "વ્યક્તિગત આયુર્વેદિક આરોગ્ય સંભાળ પાછળની શૈક્ષણિક શ્રેષ્ઠતા અને વ્યાવસાયિક તાલીમ.",
+    edu1Title: "BAMS — બેચલર ઓફ આયુર્વેદિક મેડિસિન એન્ડ સર્જરી",
+    edu1Role: "મુખ્ય તબીબી પદવી",
+    edu1Inst: "માન્ય આયુર્વેદિક મેડિકલ યુનિવર્સિટી (ગુજરાત • સંસ્થા અને વર્ષ અપડેટ માટે)",
+    edu1Desc: "અષ્ટાંગ હૃદય, ચરક સંહિતા, દ્રવ્યગુણ, રોગ નિદાન અને નાડી પરીક્ષણનું સઘન તબીબી શિક્ષણ.",
+    edu2Title: "આયુષ મેડિકલ ઓફિસર — જાહેર આરોગ્ય સેવા",
+    edu2Role: "૪+ વર્ષનો ક્લિનિકલ અનુભવ",
+    edu2Inst: "સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC), ગુજરાત",
+    edu2Desc: "પાચન, સાંધા, મહિલા સ્વાસ્થ્ય અને દૈનિક આરોગ્ય સમસ્યાઓના દર્દીઓની પ્રાથમિક સારવારનો જમીની અનુભવ.",
+
+    certBadge: "પ્રમાણપત્રો અને સિદ્ધિઓ",
+    certHeading: "પ્રમાણપત્રો અને વ્યાવસાયિક સિદ્ધિઓ",
+    certSub: "માન્યતા પ્રાપ્ત લાયકાતો અને સતત વ્યાવસાયિક વિકાસ.",
+    certViewBtn: "પ્રમાણપત્ર જુઓ",
+    certVerifiedNote: "ચકાસાયેલ લાયકાતો અને દસ્તાવેજ પ્રીવ્યુ માટે તૈયાર પ્લેસહોલ્ડર્સ.",
+
+    feedbackBadge: "દર્દી વિશ્વાસ અને સંભાળ",
+    feedbackHeading: "અમારા દર્દીઓનો વિશ્વાસ",
+    feedbackDesc: "વ્યક્તિગત આયુર્વેદિક સંભાળ પ્રત્યેની અમારી પ્રતિબદ્ધતા દર્શાવતા વાસ્તવિક અનુભવો.",
+    feedbackEmptyTitle: "દર્દી પ્રતિભાવો માટે આરક્ષિત સ્થાન",
+    feedbackEmptyDesc: "દર્દીઓની સંમતિથી ચકાસાયેલા સાચા પ્રતિભાવો જ અહીં પ્રકાશિત કરવામાં આવશે. નીચેના કાર્ડ્સ સ્પષ્ટ પ્લેસહોલ્ડર લેઆઉટ છે.",
     feedbackPillar1: "બનાવટી સ્ટાર રેટિંગ નથી",
     feedbackPillar2: "સંમતિ-આધારિત પ્રકાશન",
     feedbackPillar3: "પારદર્શક ક્લિનિકલ ધોરણો",
@@ -407,7 +445,7 @@ const I18N = {
     navReviews: "मरीज प्रतिक्रिया",
     navFaq: "प्रश्नोत्तरी",
     navContact: "संपर्क",
-    btnBookNow: "परामर्श बुक करें",
+    btnBookNow: "अपॉइंटमेंट बुक करें",
     btnWhatsApp: "व्हाट्सएप",
     myBookingsLabel: "मेरी बुकिंग",
 
@@ -415,7 +453,7 @@ const I18N = {
     heroHeading: "बेहतर स्वास्थ्य की आपकी यात्रा एक ऐसी डॉक्टर से शुरू होती है जो ध्यान से सुनती हैं।",
     heroDesc: "डॉ. अपेक्षा पटेल के साथ पारंपरिक आयुर्वेदिक सिद्धांतों और करुणामय, रोगी-केंद्रित देखभाल का अनुभव करें।",
     heroGovtTag: "BAMS • ४+ वर्षों का अनुभव • सरकारी PHC आयुष मेडिकल ऑफिसर अनुभव • भारतभर में ऑनलाइन और लूणावाडा में प्रत्यक्ष परामर्श।",
-    heroBtnBook: "परामर्श बुक करें",
+    heroBtnBook: "अपॉइंटमेंट बुक करें",
     heroBtnMeet: "डॉ. अपेक्षा से मिलें",
     heroStat1Val: "४+ वर्ष",
     heroStat1Lbl: "क्लिनिकल अनुभव",
@@ -486,11 +524,29 @@ const I18N = {
     how4Title: "४. परामर्श प्राप्त करें",
     how4Desc: "पुष्टि प्राप्त करें और अपनी पसंदीदा भाषा में डॉ. अपेक्षा से परामर्श लें।",
 
-    feedbackBadge: "नैतिक आयुर्वेद और रोगी विश्वास",
-    feedbackHeading: "रोगियों के सत्यापित अनुभव",
-    feedbackDesc: "चिकित्सा नैतिकता के अनुसार, यहाँ केवल रोगियों की सहमति से सत्यापित वास्तविक अनुभव ही प्रकाशित किए जाएंगे—कोई काल्पनिक समीक्षा या बनावटी स्टार रेटिंग नहीं।",
+    eduBadge: "शैक्षणिक योग्यता",
+    eduHeading: "शिक्षा एवं शैक्षणिक योग्यताएं",
+    eduSub: "व्यक्तिगत आयुर्वेदिक स्वास्थ्य देखभाल के पीछे की शैक्षणिक उत्कृष्टता और व्यावसायिक प्रशिक्षण।",
+    edu1Title: "BAMS — बैचलर ऑफ आयुर्वेदिक मेडिसिन एंड सर्जरी",
+    edu1Role: "प्रमुख चिकित्सा उपाधि",
+    edu1Inst: "मान्यता प्राप्त आयुर्वेदिक चिकित्सा विश्वविद्यालय (गुजरात • संस्थान व वर्ष अपडेट हेतु)",
+    edu1Desc: "अष्टांग हृदय, चरक संहिता, द्रव्यगुण विज्ञान, रोग निदान और नाड़ी परीक्षा का गहन चिकित्सा प्रशिक्षण।",
+    edu2Title: "आयुष मेडिकल ऑफिसर — जन स्वास्थ्य सेवा",
+    edu2Role: "४+ वर्षों का क्लिनिकल अनुभव",
+    edu2Inst: "सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC), गुजरात",
+    edu2Desc: "पाचन, जोड़ों के दर्द, महिला स्वास्थ्य और जीवनशैली से जुड़े रोगियों के प्रत्यक्ष उपचार का अनुभव।",
+
+    certBadge: "प्रमाणपत्र एवं उपलब्धियां",
+    certHeading: "प्रमाणपत्र एवं व्यावसायिक उपलब्धियां",
+    certSub: "मान्यता प्राप्त योग्यताएं और निरंतर व्यावसायिक विकास।",
+    certViewBtn: "प्रमाणपत्र देखें",
+    certVerifiedNote: "सत्यापित योग्यताएं एवं दस्तावेज़ पूर्वावलोकन के लिए प्लेसहोल्डर।",
+
+    feedbackBadge: "रोगी विश्वास एवं देखभाल",
+    feedbackHeading: "हमारे रोगियों का विश्वास",
+    feedbackDesc: "व्यक्तिगत आयुर्वेदिक देखभाल के प्रति हमारी प्रतिबद्धता को दर्शाने वाले वास्तविक अनुभव।",
     feedbackEmptyTitle: "सत्यापित रोगी अनुभवों के लिए आरक्षित स्थान",
-    feedbackEmptyDesc: "रोगियों की सहमति से प्राप्त वास्तविक अनुभव यहाँ प्रकाशित किए जाएंगे।",
+    feedbackEmptyDesc: "चिकित्सा नैतिकता के अनुसार, केवल रोगियों की स्पष्ट सहमति से प्राप्त वास्तविक अनुभव ही प्रकाशित किए जाते हैं। नीचे दिए गए कार्ड स्पष्ट प्लेसहोल्डर हैं।",
     feedbackPillar1: "कोई बनावटी स्टार रेटिंग नहीं",
     feedbackPillar2: "सहमति-आधारित प्रकाशन",
     feedbackPillar3: "पारदर्शी चिकित्सा मानक",
@@ -799,6 +855,135 @@ const FAQS_DATA = [
   }
 ];
 
+const CERTIFICATES_DATA = [
+  {
+    id: "cert-bams",
+    badge: { en: "Primary Degree", gu: "મુખ્ય પદવી", hi: "प्रमुख उपाधि" },
+    title: {
+      en: "BAMS Degree — Bachelor of Ayurvedic Medicine & Surgery",
+      gu: "BAMS પદવી — બેચલર ઓફ આયુર્વેદિક મેડિસિન એન્ડ સર્જરી",
+      hi: "BAMS उपाधि — बैचलर ऑफ आयुर्वेदिक मेडिसिन एंड सर्जरी"
+    },
+    issuer: {
+      en: "Recognised Medical University, Gujarat (Institution & Year Placeholder)",
+      gu: "માન્ય મેડિકલ યુનિવર્સિટી, ગુજરાત (સંસ્થા અને વર્ષ અપડેટ માટે)",
+      hi: "मान्यता प्राप्त चिकित्सा विश्वविद्यालय, गुजरात (संस्थान व वर्ष प्लेसहोल्डर)"
+    },
+    date: { en: "Status: Verified Degree • Document Scan Placeholder", gu: "સ્થિતિ: માન્ય ડિગ્રી • સ્કેન કોપી બાકી", hi: "स्थिति: सत्यापित डिग्री • दस्तावेज़ प्रतीक्षित" },
+    icon: "graduation-cap",
+    note: {
+      en: "Formal 5.5-year medical qualification including clinical internship. Official degree scan can be uploaded here when supplied.",
+      gu: "ક્લિનિકલ ઇન્ટર્નશિપ સહિતની ૫.૫ વર્ષની તબીબી પદવી. સત્તાવાર પ્રમાણપત્રની નકલ અહીં ઉમેરી શકાય છે.",
+      hi: "क्लिनिकल इंटर्नशिप सहित ५.५ वर्ष की चिकित्सा उपाधि। आधिकारिक प्रमाणपत्र की प्रति यहाँ अपलोड की जा सकती है।"
+    }
+  },
+  {
+    id: "cert-phc",
+    badge: { en: "Public Health Service", gu: "જાહેર આરોગ્ય સેવા", hi: "जन स्वास्थ्य सेवा" },
+    title: {
+      en: "AYUSH Medical Officer Experience Record",
+      gu: "આયુષ મેડિકલ ઓફિસર સેવા અનુભવ",
+      hi: "आयुष मेडिकल ऑफिसर सेवा अनुभव"
+    },
+    issuer: {
+      en: "Government Primary Health Centre (PHC), Gujarat",
+      gu: "સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર (PHC), ગુજરાત",
+      hi: "सरकारी प्राथमिक स्वास्थ्य केंद्र (PHC), गुजरात"
+    },
+    date: { en: "4+ Years Healthcare Experience", gu: "૪+ વર્ષનો આરોગ્ય સેવા અનુભવ", hi: "४+ वर्षों का स्वास्थ्य सेवा अनुभव" },
+    icon: "building-2",
+    note: {
+      en: "Clinical public healthcare service managing primary Ayurvedic consultations, community wellness, and chronic care at Govt. PHC, Gujarat.",
+      gu: "ગુજરાતના સરકારી પ્રાથમિક આરોગ્ય કેન્દ્ર ખાતે આયુષ મેડિકલ ઓફિસર તરીકેની તબીબી સેવાનો અનુભવ.",
+      hi: "गुजरात के सरकारी प्राथमिक स्वास्थ्य केंद्र में आयुष मेडिकल ऑफिसर के रूप में क्लिनिकल सेवा का अनुभव।"
+    }
+  },
+  {
+    id: "cert-reg",
+    badge: { en: "Medical Registration", gu: "તબીબી નોંધણી", hi: "चिकित्सा पंजीकरण" },
+    title: {
+      en: "Ayurvedic Medical Council Registration",
+      gu: "ગુજરાત આયુર્વેદિક બોર્ડ નોંધણી",
+      hi: "आयुर्वेदिक मेडिकल काउंसिल पंजीकरण"
+    },
+    issuer: {
+      en: "Gujarat Board of Ayurvedic & Unani Systems of Medicine",
+      gu: "ગુજરાત બોર્ડ ઓફ આયુર્વેદિક એન્ડ યુનાની સિસ્ટમ્સ ઓફ મેડિસિન",
+      hi: "गुजरात बोर्ड ऑफ आयुर्वेदिक एंड यूनानी सिस्टम्स ऑफ मेडिसिन"
+    },
+    date: { en: "Registration Record Available at Clinic Desk", gu: "નોંધણી વિગત ક્લિનિક ડેસ્ક પર ઉપલબ્ધ", hi: "पंजीकरण विवरण क्लिनिक डेस्क पर उपलब्ध" },
+    icon: "shield-check",
+    note: {
+      en: "Registration certificate preview placeholder. Verified registration number and certificate image will appear here once provided by Dr. Apkesha Patel.",
+      gu: "ચકાસાયેલ રજીસ્ટ્રેશન નંબર અને પ્રમાણપત્રની છબી ડૉ. અપેક્ષા પટેલ દ્વારા પ્રાપ્ત થયે અહીં ઉમેરવામાં આવશે.",
+      hi: "सत्यापित पंजीकरण संख्या और प्रमाणपत्र की छवि डॉ. अपेक्षा पटेल द्वारा प्रदान किए जाने पर यहाँ प्रदर्शित की जाएगी।"
+    }
+  }
+];
+
+const TESTIMONIALS_DATA = [
+  {
+    id: "t-placeholder-1",
+    initials: "R. P.",
+    isPlaceholder: true,
+    mode: {
+      en: "Online Video Consultation • Placeholder",
+      gu: "ઓનલાઇન વિડીયો પરામર્શ • પ્લેસહોલ્ડર",
+      hi: "ऑनलाइन वीडियो परामर्श • प्लेसहोल्डर"
+    },
+    concern: {
+      en: "Digestive Wellness & Lifestyle Guidance",
+      gu: "પાચન સ્વાસ્થ્ય અને જીવનશૈલી માર્ગદર્શન",
+      hi: "पाचन स्वास्थ्य एवं जीवनशैली मार्गदर्शन"
+    },
+    quote: {
+      en: "[Editable Patient Review Placeholder] — Genuine patient feedback collected with written consent for online consultations will be displayed in this card.",
+      gu: "[એડિટેબલ દર્દી પ્રતિભાવ પ્લેસહોલ્ડર] — ઓનલાઇન પરામર્શ માટે દર્દીની લેખિત સંમતિ સાથે પ્રાપ્ત થયેલો સાચો અનુભવ અહીં દર્શાવવામાં આવશે.",
+      hi: "[संपादन योग्य रोगी समीक्षा प्लेसहोल्डर] — ऑनलाइन परामर्श के लिए रोगी की लिखित सहमति से प्राप्त वास्तविक अनुभव यहाँ प्रदर्शित किया जाएगा।"
+    }
+  },
+  {
+    id: "t-placeholder-2",
+    initials: "M. S.",
+    isPlaceholder: true,
+    mode: {
+      en: "In-Person Clinic Visit (Lunawada) • Placeholder",
+      gu: "રૂબરૂ ક્લિનિક મુલાકાત (લુણાવાડા) • પ્લેસહોલ્ડર",
+      hi: "प्रत्यक्ष क्लिनिक विजिट (लूणावाडा) • प्लेसहोल्डर"
+    },
+    concern: {
+      en: "Joint & Musculoskeletal Consultation",
+      gu: "સાંધા અને સ્નાયુ પરામર્શ",
+      hi: "जोड़ों एवं मांसपेशियों का परामर्श"
+    },
+    quote: {
+      en: "[Editable Patient Review Placeholder] — Real experiences from Lunawada clinic patients, published only after explicit patient approval, will appear here.",
+      gu: "[એડિટેબલ દર્દી પ્રતિભાવ પ્લેસહોલ્ડર] — લુણાવાડા ક્લિનિકના દર્દીઓની સંમતિથી ચકાસાયેલો સાચો અનુભવ અહીં ઉમેરવામાં આવશે.",
+      hi: "[संपादन योग्य रोगी समीक्षा प्लेसहोल्डर] — लूणावाडा क्लिनिक के रोगियों की स्पष्ट अनुमति से प्राप्त वास्तविक अनुभव यहाँ जोड़ा जाएगा।"
+    }
+  },
+  {
+    id: "t-placeholder-3",
+    initials: "K. D.",
+    isPlaceholder: true,
+    mode: {
+      en: "Online / Clinic Consultation • Placeholder",
+      gu: "ઓનલાઇન / રૂબરૂ પરામર્શ • પ્લેસહોલ્ડર",
+      hi: "ऑनलाइन / क्लिनिक परामर्श • प्लेसहोल्डर"
+    },
+    concern: {
+      en: "Women’s Health & Stress Management",
+      gu: "મહિલા સ્વાસ્થ્ય અને તણાવ વ્યવસ્થાપન",
+      hi: "महिला स्वास्थ्य एवं तनाव प्रबंधन"
+    },
+    quote: {
+      en: "[Editable Patient Review Placeholder] — Verified patient reflections (and optional ratings only where genuinely submitted) can replace this placeholder anytime.",
+      gu: "[એડિટેબલ દર્દી પ્રતિભાવ પ્લેસહોલ્ડર] — દર્દીઓ દ્વારા અપાયેલા વાસ્તવિક પ્રતિભાવો પ્રાપ્ત થયે અહીં અપડેટ કરી શકાશે.",
+      hi: "[संपादन योग्य रोगी समीक्षा प्लेसहोल्डर] — रोगियों द्वारा वास्तविक रूप से साझा किए गए अनुभव प्राप्त होने पर यहाँ अपडेट किए जाएंगे।"
+    }
+  }
+];
+
 let doctorData = { ...DEFAULT_DOCTOR_DATA };
 let currentLang = 'en';
 let appointments = [];
@@ -811,15 +996,19 @@ document.addEventListener('DOMContentLoaded', () => {
   loadAppointments();
   initCurrentPage();
   initSeamlessNavigation();
+  initLangDropdownGlobalClose();
 });
 
 function initCurrentPage() {
   renderDynamicDoctorData();
   renderServices();
+  renderCertifications();
+  renderTestimonials();
   renderFaqs();
   initDateInput();
   initLucideIcons();
   setupEventListeners();
+  applyBookingQueryParams();
   applyLanguage(currentLang);
   initClinicalTools();
   updateNavActiveState();
@@ -1004,11 +1193,47 @@ function setLanguage(lang) {
   localStorage.setItem('ayur_lang', lang);
   applyLanguage(currentLang);
   renderServices();
+  renderCertifications();
+  renderTestimonials();
   renderFaqs();
   initClinicalTools();
   updateBookingFeeLabel();
   updateTimeSlotsUI();
   initLucideIcons();
+  closeLangDropdown();
+}
+
+function toggleLangDropdown(btn) {
+  const wrapper = btn ? btn.closest('.lang-dropdown-wrapper') : null;
+  const menu = wrapper ? wrapper.querySelector('.lang-dropdown-menu') : null;
+  if (!menu) return;
+  const wasHidden = menu.classList.contains('hidden');
+  closeLangDropdown();
+  if (wasHidden) {
+    menu.classList.remove('hidden');
+    btn.setAttribute('aria-expanded', 'true');
+  }
+}
+
+function closeLangDropdown() {
+  document.querySelectorAll('.lang-dropdown-menu').forEach(menu => menu.classList.add('hidden'));
+  document.querySelectorAll('.lang-dropdown-trigger').forEach(tr => tr.setAttribute('aria-expanded', 'false'));
+}
+
+function initLangDropdownGlobalClose() {
+  if (window._langDropdownBound) return;
+  window._langDropdownBound = true;
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.lang-dropdown-wrapper')) {
+      closeLangDropdown();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeLangDropdown();
+      closeCertificateModal();
+    }
+  });
 }
 
 const LOCALIZED_DIGITS = {
@@ -1037,11 +1262,24 @@ function applyLanguage(lang) {
   const dict = I18N[lang] || I18N.en;
   document.documentElement.lang = lang;
 
+  const langLabels = { en: 'English', gu: 'ગુજરાતી', hi: 'हिन्दी' };
+  document.querySelectorAll('.lang-current-label').forEach(el => {
+    el.textContent = langLabels[lang] || 'English';
+  });
+
+  document.querySelectorAll('.lang-option-btn').forEach(btn => {
+    const isActive = btn.getAttribute('data-lang') === lang;
+    btn.classList.toggle('is-active-lang', isActive);
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    const check = btn.querySelector('.lang-check-icon');
+    if (check) check.classList.toggle('opacity-0', !isActive);
+  });
+
   document.querySelectorAll('.lang-btn').forEach(btn => {
     const isActive = btn.getAttribute('data-lang') === lang;
     btn.className = isActive
-      ? 'lang-btn px-2.5 py-0.5 rounded-full transition-all text-xs font-bold bg-white text-[#174C3C] shadow-xs whitespace-nowrap'
-      : 'lang-btn px-2.5 py-0.5 rounded-full transition-all text-xs font-medium text-stone-200 hover:text-white bg-transparent whitespace-nowrap';
+      ? 'lang-btn px-2.5 py-0.5 rounded-full transition-all text-sm font-bold bg-white text-[#164E3B] shadow-xs whitespace-nowrap'
+      : 'lang-btn px-2.5 py-0.5 rounded-full transition-all text-sm font-medium text-stone-100 hover:text-white bg-transparent whitespace-nowrap';
   });
 
   document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -1111,7 +1349,7 @@ function renderServices() {
     const title = s.title[currentLang] || s.title.en;
     const desc = s.desc[currentLang] || s.desc.en;
     const idealFor = s.idealFor[currentLang] || s.idealFor.en;
-    const btnText = t('btnBookNow', 'Book Appointment');
+    const btnText = t('btnBookNow', 'Schedule Appointment');
 
     return `
       <div class="group bg-white rounded-3xl overflow-hidden border border-[#164E3B]/10 shadow-luxury-sm card-hover-lift flex flex-col justify-between h-full">
@@ -1121,29 +1359,29 @@ function renderServices() {
         <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-5">
           <div class="flex-1 flex flex-col space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <div class="w-10 h-10 rounded-xl bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center flex-shrink-0">
+              <div class="w-11 h-11 rounded-xl bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center flex-shrink-0">
                 <i data-lucide="${s.icon}" class="w-5 h-5"></i>
               </div>
-              <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FAF8F2] text-[#164E3B] border border-[#EAE3D3]">
+              <span class="text-sm font-semibold px-3 py-1 rounded-full bg-[#FAF8F2] text-[#164E3B] border border-[#EAE3D3]">
                 ${escapeHtml(s.category)}
               </span>
             </div>
             <div>
-              <h3 class="font-serif text-xl font-bold text-[#26312B] leading-snug sm:min-h-[3.25rem]">${escapeHtml(title)}</h3>
-              <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mt-2">${escapeHtml(desc)}</p>
+              <h3 class="text-[22px] font-semibold text-[#26312B] leading-snug sm:min-h-[3.5rem]">${escapeHtml(title)}</h3>
+              <p class="text-base text-[#36443D] leading-relaxed mt-2">${escapeHtml(desc)}</p>
             </div>
-            <div class="mt-auto p-3.5 rounded-xl bg-[#FAF8F2] border border-[#EAE3D3] text-xs text-[#26312B]">
+            <div class="mt-auto p-4 rounded-xl bg-[#FAF8F2] border border-[#EAE3D3] text-sm text-[#26312B]">
               <strong class="font-semibold text-[#164E3B]">${currentLang === 'gu' ? 'મુખ્ય લક્ષણો:' : (currentLang === 'hi' ? 'प्रमुख लक्षण:' : 'Indications:')}</strong>
-              <span class="text-stone-600 block mt-0.5">${escapeHtml(idealFor)}</span>
+              <span class="text-[#36443D] block mt-1">${escapeHtml(idealFor)}</span>
             </div>
           </div>
-          <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
-            <span class="text-xs font-medium text-stone-500">
+          <div class="pt-4 border-t border-stone-200 flex items-center justify-between gap-3">
+            <span class="text-sm font-medium text-[#3F4D46]">
               ${currentLang === 'gu' ? 'ઓનલાઇન / રૂબરૂ' : (currentLang === 'hi' ? 'ऑनलाइन / प्रत्यक्ष' : 'Online / In-Person')}
             </span>
-            <button onclick="selectServiceForBooking('${s.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-[#FAF8F2] font-semibold text-xs transition-colors">
+            <button onclick="selectServiceForBooking('${s.id}')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C85A0A] hover:bg-[#A94708] text-white font-semibold text-[15px] transition-colors shadow-xs">
               <span>${escapeHtml(btnText)}</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
@@ -1153,15 +1391,132 @@ function renderServices() {
   initLucideIcons();
 }
 
+function renderCertifications() {
+  const container = document.getElementById('certificationsGrid');
+  if (!container) return;
+
+  const btnText = t('certViewBtn', 'View Certificate');
+  container.innerHTML = CERTIFICATES_DATA.map(c => {
+    const badge = c.badge[currentLang] || c.badge.en;
+    const title = c.title[currentLang] || c.title.en;
+    const issuer = c.issuer[currentLang] || c.issuer.en;
+    const date = c.date[currentLang] || c.date.en;
+
+    return `
+      <article class="bg-white rounded-3xl p-6 sm:p-7 border border-[#EAE3D3] shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-[#E7EFE7] text-[#164E3B] border border-[#A5B99A]/50 flex items-center justify-center flex-shrink-0">
+              <i data-lucide="${c.icon}" class="w-6 h-6"></i>
+            </div>
+            <span class="text-[13px] font-semibold px-3 py-1 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B]">
+              ${escapeHtml(badge)}
+            </span>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FAF8F2] border border-dashed border-[#B89B62]/60 text-center space-y-1.5">
+            <i data-lucide="file-badge-2" class="w-7 h-7 text-[#164E3B] mx-auto"></i>
+            <p class="text-[13px] font-medium text-[#3F4D46]">${escapeHtml(date)}</p>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-[22px] font-semibold text-[#26312B] leading-snug">${escapeHtml(title)}</h3>
+            <p class="text-sm font-medium text-[#164E3B]">${escapeHtml(issuer)}</p>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-[#EAE3D3]">
+          <button type="button" onclick="openCertificateModal('${c.id}')"
+            class="w-full py-3 px-4 rounded-xl border border-[#164E3B] text-[#164E3B] hover:bg-[#164E3B] hover:text-white font-semibold text-[15px] transition-colors flex items-center justify-center gap-2">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+            <span>${escapeHtml(btnText)}</span>
+          </button>
+        </div>
+      </article>
+    `;
+  }).join('');
+  initLucideIcons();
+}
+
+function renderTestimonials() {
+  const container = document.getElementById('testimonialsGrid');
+  if (!container) return;
+
+  container.innerHTML = TESTIMONIALS_DATA.map(item => {
+    const modeText = item.mode[currentLang] || item.mode.en;
+    const concernText = item.concern[currentLang] || item.concern.en;
+    const quoteText = item.quote[currentLang] || item.quote.en;
+
+    return `
+      <article class="bg-white rounded-3xl p-6 sm:p-7 border border-[#EAE3D3] shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B] text-[13px] font-semibold">
+              <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
+              <span>${escapeHtml(modeText)}</span>
+            </span>
+          </div>
+          <p class="text-base text-[#26312B] leading-relaxed">${escapeHtml(quoteText)}</p>
+        </div>
+        <div class="pt-4 border-t border-[#EAE3D3] flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-full bg-[#164E3B] text-[#FAF8F2] font-semibold text-sm flex items-center justify-center flex-shrink-0 border border-[#B89B62]/60">
+            ${escapeHtml(item.initials)}
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-[#26312B]">${currentLang === 'gu' ? 'દર્દી પ્રતિભાવ (પ્લેસહોલ્ડર)' : (currentLang === 'hi' ? 'रोगी अनुभव (प्लेसहोल्डर)' : 'Verified Patient Slot (Placeholder)')}</div>
+            <div class="text-[13px] text-[#3F4D46]">${escapeHtml(concernText)}</div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+  initLucideIcons();
+}
+
 function selectServiceForBooking(serviceId) {
   const select = document.getElementById('healthConcern');
-  if (select) select.value = serviceId;
-  const bookSection = document.getElementById('book-appointment') || document.getElementById('appointmentForm');
-  if (bookSection) {
-    bookSection.scrollIntoView({ behavior: 'smooth' });
-  } else {
-    window.location.href = '/book-appointment';
+  const formEl = document.getElementById('appointmentForm');
+  if (select && formEl) {
+    select.value = serviceId;
+    saveBookingDraft();
+    updateLiveBookingPreview();
+    formEl.scrollIntoView({ behavior: 'smooth' });
+    return;
   }
+  const target = `/book-appointment?service=${encodeURIComponent(serviceId)}`;
+  if (window.location.protocol === 'file:') {
+    window.location.href = `book-appointment.html?service=${encodeURIComponent(serviceId)}`;
+  } else {
+    performPageSwap(target, '', true);
+  }
+}
+
+function applyBookingQueryParams() {
+  const formEl = document.getElementById('appointmentForm');
+  if (!formEl) return;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const modeParam = (params.get('mode') || '').toLowerCase();
+    const serviceParam = (params.get('service') || '').toLowerCase();
+    let modeChanged = false;
+    if (modeParam === 'clinic' || modeParam === 'offline') {
+      const r = document.querySelector('input[name="consultationMode"][value="clinic"]');
+      if (r) { r.checked = true; modeChanged = true; }
+    } else if (modeParam === 'online') {
+      const r = document.querySelector('input[name="consultationMode"][value="online"]');
+      if (r) { r.checked = true; modeChanged = true; }
+    }
+    if (serviceParam) {
+      const sel = document.getElementById('healthConcern');
+      if (sel && Array.from(sel.options).some(o => o.value === serviceParam)) {
+        sel.value = serviceParam;
+      }
+    }
+    if (modeChanged) {
+      updateBookingFeeLabel();
+      updateTimeSlotsUI();
+    }
+    if (modeChanged || serviceParam) {
+      updateLiveBookingPreview();
+    }
+  } catch (e) {}
 }
 
 function renderFaqs() {
@@ -1174,10 +1529,10 @@ function renderFaqs() {
     return `
       <div class="border border-[#EDE5D5] rounded-2xl overflow-hidden bg-white shadow-luxury-sm">
         <button onclick="toggleFaqItem(this)" class="w-full p-5 text-left font-semibold text-[#23302A] flex items-center justify-between gap-4 hover:bg-[#FAF8F1] transition-colors" aria-expanded="false">
-          <span class="text-sm sm:text-base leading-snug">${escapeHtml(q)}</span>
+          <span class="text-base leading-snug">${escapeHtml(q)}</span>
           <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-[#174C3C] flex-shrink-0 transition-transform duration-200"></i>
         </button>
-        <div class="faq-content hidden px-5 pb-5 text-xs sm:text-sm text-stone-600 leading-relaxed border-t border-stone-100 pt-4 bg-[#FAF8F1]/40">
+        <div class="faq-content hidden px-5 pb-5 text-base text-[#36443D] leading-relaxed border-t border-stone-100 pt-4 bg-[#FAF8F1]/40">
           ${escapeHtml(a)}
         </div>
       </div>
@@ -2447,6 +2802,45 @@ function closePrivacyPolicyModal() {
   document.getElementById('privacyPolicyModal')?.classList.add('hidden');
 }
 
+function openCertificateModal(certId) {
+  const cert = CERTIFICATES_DATA.find(c => c.id === certId);
+  const modal = document.getElementById('certificatePreviewModal');
+  const body = document.getElementById('certificatePreviewBody');
+  if (!cert || !modal || !body) return;
+
+  const badge = cert.badge[currentLang] || cert.badge.en;
+  const title = cert.title[currentLang] || cert.title.en;
+  const issuer = cert.issuer[currentLang] || cert.issuer.en;
+  const date = cert.date[currentLang] || cert.date.en;
+  const note = cert.note[currentLang] || cert.note.en;
+
+  body.innerHTML = `
+    <div class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center flex-shrink-0">
+          <i data-lucide="${cert.icon}" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <span class="inline-block text-[13px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B]">${escapeHtml(badge)}</span>
+          <h3 class="text-xl font-bold text-[#26312B] mt-1">${escapeHtml(title)}</h3>
+        </div>
+      </div>
+      <div class="p-6 rounded-2xl bg-[#FAF8F2] border-2 border-dashed border-[#B89B62]/60 text-center space-y-3">
+        <i data-lucide="file-check-2" class="w-12 h-12 text-[#164E3B] mx-auto"></i>
+        <p class="text-base font-semibold text-[#26312B]">${escapeHtml(issuer)}</p>
+        <p class="text-sm font-medium text-[#C85A0A]">${escapeHtml(date)}</p>
+        <p class="text-sm text-[#36443D] leading-relaxed max-w-md mx-auto">${escapeHtml(note)}</p>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  initLucideIcons();
+}
+
+function closeCertificateModal() {
+  document.getElementById('certificatePreviewModal')?.classList.add('hidden');
+}
+
 // ============================================================
 // CLINICAL PREPARATION TOOLS (PRAKRITI, SYMPTOMS, DINACHARYA)
 // ============================================================
@@ -2518,7 +2912,7 @@ function renderPrakritiQuiz() {
         <p class="text-xs sm:text-sm text-stone-600 max-w-lg mx-auto">${res.desc}</p>
         <div class="flex flex-wrap justify-center gap-3 pt-2">
           <button onclick="resetPrakritiQuiz()" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-semibold hover:bg-white">Retake Quiz</button>
-          <a href="#book-appointment" class="px-5 py-2 rounded-xl bg-[#174C3C] text-white text-xs font-semibold">Discuss with Dr. Apkesha</a>
+          <a href="/book-appointment" class="px-5 py-2.5 rounded-xl bg-[#164E3B] text-white text-sm font-semibold">Discuss with Dr. Apkesha</a>
         </div>
       </div>
     `;
@@ -2745,7 +3139,7 @@ function updateLiveBookingPreview() {
 }
 
 function initScrollReveals() {
-  const targets = document.querySelectorAll('[data-reveal]');
+  const targets = Array.from(document.querySelectorAll('[data-reveal]'));
   if (!targets.length) return;
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced || typeof IntersectionObserver === 'undefined') {
@@ -2759,11 +3153,33 @@ function initScrollReveals() {
         obs.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+  }, { threshold: 0.01, rootMargin: '120px 0px 120px 0px' });
+
+  const revealAboveOrInView = () => {
+    let remaining = 0;
+    targets.forEach(el => {
+      if (el.classList.contains('is-visible')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 120) {
+        el.classList.add('is-visible');
+        obs.unobserve(el);
+      } else {
+        remaining += 1;
+      }
+    });
+    if (remaining === 0) {
+      window.removeEventListener('scroll', revealAboveOrInView);
+      window.removeEventListener('resize', revealAboveOrInView);
+    }
+  };
+
   targets.forEach(el => {
     el.classList.add('reveal-block');
     obs.observe(el);
   });
+  revealAboveOrInView();
+  window.addEventListener('scroll', revealAboveOrInView, { passive: true });
+  window.addEventListener('resize', revealAboveOrInView, { passive: true });
 }
 
 function initStickyMobileCta() {

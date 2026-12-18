@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
 
 :root {
   --color-primary-forest: #164E3B;
@@ -10,7 +10,21 @@
   --color-warm-beige: #EAE3D3;
   --color-muted-gold: #B89B62;
   --color-text-charcoal: #26312B;
-  --color-border-subtle: rgba(22, 78, 59, 0.12);
+  --color-text-muted: #3F4D46;
+  --color-border-subtle: rgba(22, 78, 59, 0.14);
+
+  /* Brand Orange Accent System */
+  --color-accent-orange: #C85A0A;
+  --color-accent-orange-secondary: #D97732;
+  --color-accent-orange-hover: #A94708;
+  --color-accent-orange-soft: #FFF3E7;
+  --color-accent-orange-border: #E8B58B;
+  --color-accent-orange-highlight: #F4E0CB;
+
+  /* Global Typography Tokens */
+  --font-primary: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-gujarati: 'Noto Sans Gujarati', 'Inter', 'Roboto', sans-serif;
+  --font-hindi: 'Noto Sans Devanagari', 'Inter', 'Roboto', sans-serif;
 }
 
 *, *::before, *::after {
@@ -18,6 +32,7 @@
 }
 
 html {
+  font-size: 16px;
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
   max-width: 100vw;
@@ -26,7 +41,9 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-primary);
+  font-size: 1rem;
+  font-weight: 400;
   background-color: var(--color-bg-ivory);
   color: var(--color-text-charcoal);
   line-height: 1.65;
@@ -39,50 +56,109 @@ body {
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-h1, h2, h3, .font-serif {
-  font-family: 'Playfair Display', Georgia, serif;
-  letter-spacing: -0.015em;
+/* Enforce Inter / Roboto across headings & neutralize legacy serif class */
+h1, h2, h3, h4, h5, h6, .font-serif {
+  font-family: var(--font-primary);
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 4vw, 3rem); /* 36px - 48px */
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem); /* 28px - 36px */
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: clamp(1.375rem, 1.8vw, 1.625rem); /* 22px - 26px */
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 /* Multilingual Script Typography */
-html[lang="gu"] body {
-  font-family: 'Noto Sans Gujarati', 'Inter', sans-serif;
-  line-height: 1.75;
-  letter-spacing: 0;
-}
+html[lang="gu"] body,
 html[lang="gu"] h1,
 html[lang="gu"] h2,
 html[lang="gu"] h3,
 html[lang="gu"] .font-serif {
-  font-family: 'Noto Sans Gujarati', 'Playfair Display', serif;
-  line-height: 1.38;
+  font-family: var(--font-gujarati);
   letter-spacing: 0;
+}
+html[lang="gu"] body {
+  line-height: 1.7;
+}
+html[lang="gu"] h1,
+html[lang="gu"] h2,
+html[lang="gu"] h3 {
+  line-height: 1.3;
 }
 
-html[lang="hi"] body {
-  font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
-  line-height: 1.75;
-  letter-spacing: 0;
-}
+html[lang="hi"] body,
 html[lang="hi"] h1,
 html[lang="hi"] h2,
 html[lang="hi"] h3,
 html[lang="hi"] .font-serif {
-  font-family: 'Noto Sans Devanagari', 'Playfair Display', serif;
-  line-height: 1.38;
+  font-family: var(--font-hindi);
   letter-spacing: 0;
+}
+html[lang="hi"] body {
+  line-height: 1.7;
+}
+html[lang="hi"] h1,
+html[lang="hi"] h2,
+html[lang="hi"] h3 {
+  line-height: 1.3;
+}
+
+/* Global Minimum Readability Guardrails */
+p, li, dd {
+  font-size: clamp(0.9375rem, 1vw, 1.0625rem); /* 15px - 17px readable body & list items */
+  line-height: 1.65;
+}
+
+label {
+  font-size: 0.875rem; /* 14px minimum for form labels */
+  line-height: 1.45;
+}
+
+input, select, textarea {
+  font-family: var(--font-primary);
+  font-size: 1rem; /* 16px readable inputs & zero mobile auto-zoom */
+  color: var(--color-text-charcoal);
+}
+
+/* Enforce readable contrast on light backgrounds (override faint light-grey Tailwind utility classes) */
+.bg-white .text-stone-400,
+.bg-white .text-stone-500,
+.bg-ivory .text-stone-400,
+.bg-ivory .text-stone-500,
+.bg-luxury-mesh .text-stone-400,
+.bg-luxury-mesh .text-stone-500 {
+  color: #46544D;
+}
+.bg-white .text-stone-600,
+.bg-ivory .text-stone-600,
+.bg-luxury-mesh .text-stone-600 {
+  color: #36443D;
+}
+
+/* Enforce minimum 13px supporting text in public pages */
+.text-xs,
+.text-\[11px\],
+.text-\[10px\],
+.text-\[9px\] {
+  font-size: 0.8125rem; /* 13px minimum */
+  line-height: 1.5;
 }
 
 img, svg, video, canvas, audio, iframe {
   max-width: 100%;
   height: auto;
-}
-
-/* Prevent iOS zoom on input focus */
-@media screen and (max-width: 768px) {
-  input, select, textarea {
-    font-size: 16px !important;
-  }
 }
 
 button, a, input, select, textarea {
@@ -91,8 +167,16 @@ button, a, input, select, textarea {
 }
 
 button:focus-visible, a:focus-visible {
-  outline: 2px solid #164E3B;
+  outline: 2px solid var(--color-accent-orange) !important;
   outline-offset: 2px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-accent-orange) !important;
+  box-shadow: 0 0 0 3px rgba(200, 90, 10, 0.16) !important;
+  outline: none !important;
 }
 
 /* Refined Natural Cream Surface */
@@ -105,7 +189,7 @@ button:focus-visible, a:focus-visible {
 
 /* Sticky Navigation */
 .glass-nav {
-  background: rgba(250, 248, 242, 0.96);
+  background: rgba(250, 248, 242, 0.97);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--color-warm-beige);
@@ -115,19 +199,16 @@ button:focus-visible, a:focus-visible {
   white-space: nowrap;
   position: relative;
   padding: 6px 0;
-  font-size: 12.5px;
+  font-size: 0.9375rem; /* 15px (within 14-16px standard) */
   font-weight: 500;
-  color: #37463F;
+  color: #26312B;
   transition: color 0.2s ease;
 }
-@media (min-width: 1440px) {
-  .nav-link {
-    font-size: 13.5px;
-  }
+.nav-link:hover {
+  color: var(--color-accent-orange) !important;
 }
-.nav-link:hover,
 .nav-link.active {
-  color: #164E3B;
+  color: #164E3B !important;
   font-weight: 600;
 }
 .nav-link::after {
@@ -137,13 +218,73 @@ button:focus-visible, a:focus-visible {
   left: 0;
   width: 0;
   height: 2px;
-  background-color: #164E3B;
+  background-color: var(--color-accent-orange) !important;
   border-radius: 9999px;
   transition: width 0.22s ease;
 }
 .nav-link:hover::after,
 .nav-link.active::after {
   width: 100%;
+}
+
+/* Primary Header Action Buttons */
+.btn-book-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 600;
+}
+
+.btn-primary-cta,
+button[type="submit"],
+a.btn-book-nav {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* Language Dropdown Menu */
+.lang-dropdown-wrapper {
+  position: relative;
+}
+.lang-dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  min-width: 168px;
+  background: #FFFFFF;
+  border: 1px solid #EAE3D3;
+  border-radius: 0.875rem;
+  box-shadow: 0 18px 36px -10px rgba(18, 59, 47, 0.22);
+  padding: 0.375rem;
+  z-index: 80;
+}
+.lang-option-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem; /* 14px */
+  font-weight: 500;
+  color: #26312B;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.lang-option-btn:hover {
+  background-color: #FAF8F2;
+  color: #164E3B;
+}
+.lang-option-btn.is-active-lang {
+  background-color: #E7EFE7;
+  color: #164E3B;
+  font-weight: 600;
 }
 
 /* Refined Card Surfaces & Subtle Shadows */
@@ -162,8 +303,8 @@ button:focus-visible, a:focus-visible {
 }
 .card-hover-lift:hover {
   transform: translateY(-3px);
-  box-shadow: 0 18px 34px -10px rgba(22, 78, 59, 0.10);
-  border-color: rgba(22, 78, 59, 0.24);
+  box-shadow: 0 18px 34px -10px rgba(22, 78, 59, 0.12);
+  border-color: rgba(200, 90, 10, 0.35);
 }
 
 /* Refined Editorial Portrait Frame & Botanical Hairlines */
@@ -180,25 +321,6 @@ button:focus-visible, a:focus-visible {
   border: 1px solid rgba(184, 155, 98, 0.24);
   border-radius: 1.15rem;
   pointer-events: none;
-}
-
-/* Primary Header Action Buttons */
-.btn-book-nav {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.5rem 0.9rem;
-  white-space: nowrap;
-  flex-shrink: 0;
-  border-radius: 0.75rem;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-@media (min-width: 1440px) {
-  .btn-book-nav {
-    padding: 0.55rem 1.15rem;
-    font-size: 13px;
-  }
 }
 
 .doc-whatsapp-link {
@@ -232,7 +354,7 @@ button:focus-visible, a:focus-visible {
   border-radius: 12px;
   box-shadow: 0 12px 28px -4px rgba(18, 59, 47, 0.35);
   border: 1px solid rgba(184, 155, 98, 0.45);
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -257,9 +379,9 @@ button:focus-visible, a:focus-visible {
   position: fixed;
   top: 0;
   left: 0;
-  height: 2.5px;
+  height: 3px;
   width: 0%;
-  background: linear-gradient(90deg, #164E3B 0%, #B89B62 100%);
+  background: #164E3B;
   z-index: 99999;
   transition: width 0.25s ease, opacity 0.3s ease;
   pointer-events: none;
@@ -290,13 +412,13 @@ button:focus-visible, a:focus-visible {
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 .booking-step-pill.is-step-done {
-  background-color: #E7EFE7;
-  border-color: rgba(22, 78, 59, 0.35);
-  color: #164E3B;
+  background-color: var(--color-accent-orange-soft);
+  border-color: var(--color-accent-orange-border);
+  color: var(--color-accent-orange);
 }
 
 .journey-connector {
-  background: linear-gradient(90deg, rgba(22, 78, 59, 0.25) 0%, rgba(184, 155, 98, 0.45) 50%, rgba(22, 78, 59, 0.25) 100%);
+  background: linear-gradient(90deg, var(--color-accent-orange-border), var(--color-accent-orange), var(--color-accent-orange-border));
 }
 
 /* Subtle Botanical Photography & Branch Accents */
@@ -317,17 +439,23 @@ button:focus-visible, a:focus-visible {
   transform-origin: center bottom;
 }
 
-.bg-botanical-soft {
-  background-color: #FAF8F2;
-  background-image:
-    radial-gradient(at 15% 15%, rgba(22, 78, 59, 0.04) 0px, transparent 55%),
-    radial-gradient(at 85% 85%, rgba(165, 185, 154, 0.12) 0px, transparent 55%);
-}
-
+/* Mobile Testimonials Horizontal Snap Carousel */
 @media (max-width: 767px) {
   #floatingWhatsApp {
     bottom: 5.25rem;
     right: 1rem;
+  }
+  .testimonials-mobile-carousel {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .testimonials-mobile-carousel > article {
+    flex: 0 0 88%;
+    scroll-snap-align: start;
   }
 }
 
@@ -347,10 +475,67 @@ button:focus-visible, a:focus-visible {
   animation: fadeIn 0.22s ease-out forwards;
 }
 
-@media screen and (max-width: 480px) {
+@media screen and (max-width: 767px) {
   .whatsapp-float-luxury {
-    bottom: 16px;
-    right: 16px;
+    bottom: 84px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+  }
+  #globalToast {
+    bottom: 140px;
+    right: 14px;
+  }
+  #mobileStickyBookBar {
+    padding: 0.625rem 0.75rem !important;
+    gap: 0.5rem !important;
+  }
+  #mobileStickyBookBar > div {
+    min-width: 0;
+  }
+  #mobileStickyBookBar > div > div:last-child {
+    overflow: visible;
+    text-overflow: clip;
+    font-size: 0.8125rem !important;
+    line-height: 1.25;
+  }
+  #mobileStickyBookBar > a {
+    padding: 0.5rem 0.65rem !important;
+    font-size: 0.8125rem !important;
+    gap: 0.35rem !important;
+  }
+}
+
+@media screen and (max-width: 639px) {
+  header > div:first-child {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+    gap: 0.375rem !important;
+    height: 4.5rem !important;
+  }
+  header a[href="/"] {
+    gap: 0.5rem !important;
+    min-width: 0;
+  }
+  header a[href="/"] > div:first-child {
+    width: 2.125rem !important;
+    height: 2.125rem !important;
+    border-radius: 0.7rem !important;
+  }
+  header a[href="/"] > div:last-child > span:first-child {
+    font-size: 1rem !important;
+  }
+  header a[href="/"] > div:last-child > span:last-child {
+    font-size: 0.8125rem !important;
+    gap: 0.25rem !important;
+  }
+  header .lang-dropdown-trigger {
+    padding: 0.375rem 0.5rem !important;
+    gap: 0.25rem !important;
+    font-size: 0.8125rem !important;
+  }
+  header button[aria-label="Toggle Menu"] {
+    padding: 0.375rem !important;
   }
 }
 
@@ -360,54 +545,21 @@ button:focus-visible, a:focus-visible {
 }
 
 /* ==========================================================================
-   AYURVEDA APEKSHA — WEBSITE-WIDE ORANGE ACCENT THEME
-   Brand Balance: 85–90% Forest Green / Sage / Ivory / Charcoal + 5–10% Orange
+   ORANGE CONVERSION & ACCENT SYSTEM (#C85A0A + Forest Green + Ivory)
    ========================================================================== */
-:root {
-  --color-accent-orange: #C85A0A;
-  --color-accent-orange-secondary: #D97732;
-  --color-accent-orange-hover: #A94708;
-  --color-accent-orange-soft: #FFF3E7;
-  --color-accent-orange-border: #E8B58B;
-  --color-accent-orange-highlight: #F4E0CB;
-}
-
-#pageProgressBar {
-  background: #164E3B !important;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--color-accent-orange) !important;
-  box-shadow: 0 0 0 3px rgba(200, 90, 10, 0.16) !important;
-  outline: none !important;
-}
-
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--color-accent-orange) !important;
-  outline-offset: 2px;
-}
-
-.nav-link:hover {
-  color: var(--color-accent-orange) !important;
-}
-
-.nav-link.active {
-  color: #164E3B !important;
-}
-
-/* Primary Conversion CTAs (#C85A0A Orange, White Text, #A94708 Hover) */
 header .btn-book-nav,
+#pageContent > section:first-of-type a[href="/book-appointment"],
 #pageContent > section:first-of-type a[href="#book-appointment"],
+#consultation-modes a[href^="/book-appointment"],
 #consultation-modes a[href="#book-appointment"],
 #btnSubmitBooking,
 #btnPayRazorpay,
+#contact a[href^="/book-appointment"],
 #contact a[href="#book-appointment"],
 #contactForm button[type="submit"],
+#mobileStickyBookBar a[href^="/book-appointment"],
 #mobileStickyBookBar a[href="#book-appointment"],
-a.bg-forest[href="/book-appointment"] {
+a.bg-forest[href^="/book-appointment"] {
   background-color: var(--color-accent-orange) !important;
   border-color: var(--color-accent-orange) !important;
   color: #FFFFFF !important;
@@ -416,14 +568,18 @@ a.bg-forest[href="/book-appointment"] {
 }
 
 header .btn-book-nav:hover,
+#pageContent > section:first-of-type a[href="/book-appointment"]:hover,
 #pageContent > section:first-of-type a[href="#book-appointment"]:hover,
+#consultation-modes a[href^="/book-appointment"]:hover,
 #consultation-modes a[href="#book-appointment"]:hover,
 #btnSubmitBooking:hover,
 #btnPayRazorpay:hover,
+#contact a[href^="/book-appointment"]:hover,
 #contact a[href="#book-appointment"]:hover,
 #contactForm button[type="submit"]:hover,
+#mobileStickyBookBar a[href^="/book-appointment"]:hover,
 #mobileStickyBookBar a[href="#book-appointment"]:hover,
-a.bg-forest[href="/book-appointment"]:hover {
+a.bg-forest[href^="/book-appointment"]:hover {
   background-color: var(--color-accent-orange-hover) !important;
   border-color: var(--color-accent-orange-hover) !important;
   transform: translateY(-1px);
@@ -431,64 +587,29 @@ a.bg-forest[href="/book-appointment"]:hover {
 }
 
 header .btn-book-nav svg,
+#pageContent > section:first-of-type a[href="/book-appointment"] svg,
 #pageContent > section:first-of-type a[href="#book-appointment"] svg,
+#consultation-modes a[href^="/book-appointment"] svg,
 #consultation-modes a[href="#book-appointment"] svg,
 #btnSubmitBooking svg,
 #btnPayRazorpay svg,
 #contactForm button[type="submit"] svg,
+#mobileStickyBookBar a[href^="/book-appointment"] svg,
 #mobileStickyBookBar a[href="#book-appointment"] svg,
-a.bg-forest[href="/book-appointment"] svg {
+a.bg-forest[href^="/book-appointment"] svg {
   color: var(--color-accent-orange-soft) !important;
 }
 
-/* Top Bar Accent Icons & Active Nav Underline */
-div.bg-\[\#123B2F\] svg[data-lucide="phone"],
-div.bg-\[\#123B2F\] svg[data-lucide="calendar"] {
-  color: var(--color-accent-orange-border) !important;
-}
-
-.nav-link::after {
-  background-color: var(--color-accent-orange) !important;
-}
-
-#pageContent > section:first-of-type .bg-sage-soft {
-  background-color: var(--color-accent-orange-soft) !important;
-  border-color: var(--color-accent-orange-border) !important;
-  color: var(--color-accent-orange) !important;
-}
-
-#pageContent > section:first-of-type svg[data-lucide="map-pin"] {
-  color: var(--color-accent-orange) !important;
-}
-
-#pageContent > section:first-of-type .grid.grid-cols-2 > div:nth-child(1) .font-serif,
-#pageContent > section:first-of-type .grid.grid-cols-2 > div:nth-child(2) .font-serif,
-#pageContent > section:first-of-type .grid.grid-cols-2 > div:nth-child(3) .font-serif {
-  color: #164E3B !important;
-}
-
-#pageContent > section:first-of-type .grid.grid-cols-2 > div:nth-child(4) .font-serif {
-  color: var(--color-accent-orange) !important;
-}
-
-.editorial-frame .w-16.h-16,
-.editorial-frame .w-20.h-20 {
-  border-color: var(--color-accent-orange-secondary) !important;
-  box-shadow: 0 0 0 4px rgba(217, 119, 50, 0.2), 0 6px 14px rgba(0, 0, 0, 0.22) !important;
-}
-
-.editorial-frame .inline-flex {
-  border-color: var(--color-accent-orange-border) !important;
-  color: var(--color-accent-orange-highlight) !important;
-}
-
-/* Section Eyebrow Labels Website-Wide */
+/* Section Eyebrow Labels */
+.section-eyebrow,
 #about [data-i18n="introBadge"],
 #services [data-i18n="servicesBadge"],
 #consultation-modes [data-i18n="modesBadge"],
 #why-consult [data-i18n="whyBadge"],
 #how-it-works [data-i18n="howBadge"],
-#patient-feedback span.bg-sage-soft,
+#education [data-i18n="eduBadge"],
+#certifications [data-i18n="certBadge"],
+#patient-feedback [data-i18n="feedbackBadge"],
 #book-appointment [data-i18n="formBadge"],
 #faqs [data-i18n="faqBadge"],
 #contact [data-i18n="contactBadge"],
@@ -498,48 +619,26 @@ main section:first-of-type span.bg-sage-soft {
   color: var(--color-accent-orange) !important;
 }
 
-/* About Doctor Accents */
-#about .grid.sm\:grid-cols-2 > div:nth-child(1),
-#about .grid.sm\:grid-cols-2 > div:nth-child(4) {
-  border-color: var(--color-accent-orange-border) !important;
+/* Top Bar Icons */
+div.bg-\[\#123B2F\] svg[data-lucide="phone"],
+div.bg-\[\#123B2F\] svg[data-lucide="calendar"] {
+  color: var(--color-accent-orange-border) !important;
 }
 
-#about .grid.sm\:grid-cols-2 > div:nth-child(1) svg,
-#about .grid.sm\:grid-cols-2 > div:nth-child(4) svg,
-#about svg[data-lucide="sprout"],
-#about svg[data-lucide="map-pin"] {
-  color: var(--color-accent-orange) !important;
-}
-
-/* Services & Treatment Cards */
+/* Services Cards */
 #servicesGrid > div {
   border-color: rgba(232, 181, 139, 0.42) !important;
   transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
-
 #servicesGrid > div:hover {
   border-color: var(--color-accent-orange) !important;
   box-shadow: 0 14px 30px -12px rgba(200, 90, 10, 0.18), 0 6px 14px -6px rgba(22, 78, 59, 0.08) !important;
 }
-
 #servicesGrid > div span.rounded-full {
   background-color: var(--color-accent-orange-soft) !important;
   border-color: var(--color-accent-orange-border) !important;
   color: var(--color-accent-orange) !important;
 }
-
-#servicesGrid > div:nth-child(odd) .w-10.h-10 {
-  background-color: var(--color-accent-orange-soft) !important;
-  border: 1px solid var(--color-accent-orange-border) !important;
-  color: var(--color-accent-orange) !important;
-}
-
-#servicesGrid > div:nth-child(even) .w-10.h-10 {
-  background-color: #E7EFE7 !important;
-  border: 1px solid rgba(22, 78, 59, 0.18) !important;
-  color: #164E3B !important;
-}
-
 #servicesGrid > div button:hover {
   background-color: var(--color-accent-orange) !important;
 }
@@ -552,155 +651,75 @@ main section:first-of-type span.bg-sage-soft {
   color: #FFFFFF !important;
 }
 
-#consultation-modes .bg-ivory:hover {
-  border-color: var(--color-accent-orange-border) !important;
-}
-
-/* Why Choose, Patient Journey & Ethical Experience Pillars */
-#why-consult span.text-gold {
-  color: var(--color-accent-orange) !important;
-}
-
-#how-it-works .w-12.h-12.bg-forest {
-  background-color: #164E3B !important;
-  border-color: var(--color-accent-orange-secondary) !important;
-}
-
-#how-it-works span.uppercase {
-  background-color: var(--color-accent-orange-soft) !important;
-  border: 1px solid var(--color-accent-orange-border) !important;
-  color: var(--color-accent-orange) !important;
-}
-
-.journey-connector {
-  background: linear-gradient(90deg, var(--color-accent-orange-border), var(--color-accent-orange), var(--color-accent-orange-border)) !important;
-}
-
-#patient-feedback svg[data-lucide="shield-check"],
-#patient-feedback svg[data-lucide="user-check"],
-#patient-feedback svg[data-lucide="stethoscope"] {
-  color: var(--color-accent-orange) !important;
-}
-
-/* Appointment Booking Form */
+/* Appointment Booking Form Interactive States */
 #bookingProgressFill {
   background: #164E3B !important;
 }
-
 .booking-step-pill.is-step-done,
 .booking-step-pill.is-step-active {
   background-color: var(--color-accent-orange-soft) !important;
   border-color: var(--color-accent-orange-border) !important;
   color: var(--color-accent-orange) !important;
 }
-
 #appointmentForm input[name="consultationMode"]:checked + div {
   border-color: var(--color-accent-orange) !important;
   background-color: rgba(255, 243, 231, 0.55) !important;
 }
-
 #appointmentForm input[name="consultationMode"]:checked + div .w-10.h-10 {
   background-color: var(--color-accent-orange-highlight) !important;
   color: var(--color-accent-orange) !important;
 }
-
 #timeSlotsContainer label > input:checked + div {
   background-color: var(--color-accent-orange) !important;
   border-color: var(--color-accent-orange) !important;
   color: #FFFFFF !important;
 }
-
 #timeSlotsContainer label > div:not(.cursor-not-allowed):hover {
   border-color: var(--color-accent-orange) !important;
   background-color: var(--color-accent-orange-soft) !important;
   color: #26312B !important;
 }
-
 #revFee,
 #bookingModeFee {
   color: var(--color-accent-orange) !important;
 }
 
-/* FAQ Accordion & Contact Icons */
-#faqsAccordion > div {
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-#faqsAccordion > div:hover {
-  border-color: var(--color-accent-orange-border) !important;
-}
-
-#faqsAccordion button svg,
-#contact svg[data-lucide="map-pin"],
-#contact svg[data-lucide="clock"],
-#contact svg[data-lucide="phone"],
-#contact svg[data-lucide="mail"],
+/* Contact & Footer Accents */
 main svg[data-lucide="map-pin"],
 main svg[data-lucide="phone"],
+main svg[data-lucide="mail"],
 main svg[data-lucide="clock"] {
   color: var(--color-accent-orange) !important;
 }
-
-#contact .w-11.h-11.bg-forest {
-  background-color: var(--color-accent-orange) !important;
-}
-
-#contact .w-11.h-11.bg-forest svg {
-  color: #FFFFFF !important;
-}
-
-/* Dark-Emerald Footer Accents */
-footer span.border-gold\/40 {
-  border-color: var(--color-accent-orange-border) !important;
-  color: var(--color-accent-orange-highlight) !important;
-}
-
 footer a:hover,
 footer button:hover {
   color: var(--color-accent-orange-border) !important;
 }
 
-footer a.text-emerald-200 {
-  color: var(--color-accent-orange-highlight) !important;
-}
-
-/* Container-Width Burnt Orange Final CTA Section */
+/* Container-Width Burnt Orange Final CTA */
 #finalCtaSection {
   background-color: var(--color-accent-orange) !important;
   color: #FFFFFF !important;
 }
-
 #finalCtaSection p {
   color: var(--color-accent-orange-soft) !important;
 }
-
 #finalCtaSection .final-cta-book-btn {
   background-color: #FAF8F2 !important;
   color: #164E3B !important;
   border: 1px solid var(--color-accent-orange-highlight) !important;
   box-shadow: 0 8px 20px -6px rgba(18, 59, 47, 0.25) !important;
 }
-
 #finalCtaSection .final-cta-book-btn:hover {
   background-color: var(--color-accent-orange-soft) !important;
   color: #123B2F !important;
 }
-
-#finalCtaSection .final-cta-book-btn svg {
-  color: #164E3B !important;
-}
-
 #finalCtaSection .final-cta-wa-btn {
   background-color: transparent !important;
   color: #FFFFFF !important;
   border: 1px solid rgba(255, 255, 255, 0.78) !important;
 }
-
 #finalCtaSection .final-cta-wa-btn:hover {
   background-color: rgba(255, 255, 255, 0.12) !important;
   border-color: #FFFFFF !important;
-}
-
-#finalCtaSection .final-cta-wa-btn svg {
-  color: var(--color-accent-orange-soft) !important;
 }
