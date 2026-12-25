@@ -1129,15 +1129,9 @@ function handleLinkClick(e) {
       targetEl.classList.add('is-visible');
       if (typeof link.blur === 'function') link.blur();
       history.pushState(null, '', targetUrl.hash);
-      const htmlEl = document.documentElement;
-      const prevSnap = htmlEl.style.scrollSnapType;
-      htmlEl.style.scrollSnapType = 'none';
       const headerHeight = document.querySelector('header')?.offsetHeight || 65;
       const targetTop = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - headerHeight);
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: targetTop, behavior: 'smooth' });
-        setTimeout(() => { htmlEl.style.scrollSnapType = prevSnap || ''; }, 850);
-      });
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
     }
     document.getElementById('mobileMenuDrawer')?.classList.add('hidden');
     return;
@@ -3221,24 +3215,17 @@ function initScrollReveals() {
         obs.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.01, rootMargin: '120px 0px 120px 0px' });
+  }, { threshold: 0.01, rootMargin: '220px 0px 220px 0px' });
 
   const revealAboveOrInView = () => {
-    let remaining = 0;
     targets.forEach(el => {
       if (el.classList.contains('is-visible')) return;
       const rect = el.getBoundingClientRect();
-      if (rect.top <= window.innerHeight + 120) {
+      if (rect.top <= window.innerHeight + 220) {
         el.classList.add('is-visible');
         obs.unobserve(el);
-      } else {
-        remaining += 1;
       }
     });
-    if (remaining === 0) {
-      window.removeEventListener('scroll', revealAboveOrInView);
-      window.removeEventListener('resize', revealAboveOrInView);
-    }
   };
 
   targets.forEach(el => {
@@ -3253,7 +3240,6 @@ function initScrollReveals() {
   requestAnimationFrame(revealAboveOrInView);
   window.addEventListener('load', revealAboveOrInView, { once: true });
   window.addEventListener('hashchange', revealAboveOrInView);
-  window.addEventListener('scroll', revealAboveOrInView, { passive: true });
   window.addEventListener('resize', revealAboveOrInView, { passive: true });
 }
 
@@ -3273,13 +3259,20 @@ function initBackToTopButton() {
     document.body.appendChild(btn);
     initLucideIcons();
   }
+  let rafPending = false;
   const update = () => {
+    rafPending = false;
     btn.classList.toggle('is-visible', window.scrollY > 360);
+  };
+  const onScroll = () => {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(update);
   };
   if (!window._backToTopBound) {
     window._backToTopBound = true;
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
   }
   update();
 }
@@ -3287,7 +3280,10 @@ function initBackToTopButton() {
 function initStickyMobileCta() {
   const bar = document.getElementById('mobileStickyBookBar');
   if (!bar) return;
+  let rafPending = false;
   const update = () => {
+    rafPending = false;
+    if (window.innerWidth >= 768) return;
     const bookForm = document.getElementById('book-appointment') || document.getElementById('appointmentForm');
     let nearForm = false;
     if (bookForm) {
@@ -3299,10 +3295,15 @@ function initStickyMobileCta() {
     bar.classList.toggle('pointer-events-none', !show);
     bar.classList.toggle('opacity-0', !show);
   };
+  const onScroll = () => {
+    if (rafPending || window.innerWidth >= 768) return;
+    rafPending = true;
+    requestAnimationFrame(update);
+  };
   if (!window._stickyCtaBound) {
     window._stickyCtaBound = true;
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
   }
   update();
 }

@@ -431,9 +431,8 @@ a.btn-book-nav {
 /* Gentle Scroll Reveals & Booking Progress Indicators */
 .reveal-block {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  transform: translateY(8px);
+  transition: opacity 0.32s ease-out, transform 0.32s ease-out;
 }
 .reveal-block.is-visible {
   opacity: 1;
@@ -829,19 +828,15 @@ footer button:hover {
   color: var(--color-accent-orange-border) !important;
 }
 
-/* Homepage Desktop Full-Viewport Sections & Clean Snap Framing */
+/* Homepage Desktop Scaling & Clean Section Sizing */
 @media screen and (min-width: 1024px) {
   html {
     font-size: 13px;
     scroll-padding-top: 5rem;
   }
 
-  html.home-page {
-    scroll-snap-type: y proximity;
-  }
-
   .home-page main > section {
-    scroll-snap-align: start;
+    scroll-margin-top: 0;
   }
 
   .home-page main > section#heroSection {
@@ -849,7 +844,6 @@ footer button:hover {
     min-height: calc(100svh - 7.8rem);
     display: flex;
     align-items: center;
-    scroll-margin-top: 2.8rem;
   }
 
   .home-page main > section.viewport-section {
@@ -868,15 +862,6 @@ footer button:hover {
 
   .home-page #servicesGrid {
     gap: 1rem;
-  }
-
-  .home-page #servicesGrid > *:nth-child(4) {
-    scroll-snap-align: start;
-    scroll-margin-top: 1rem;
-  }
-
-  .home-page footer {
-    scroll-snap-align: end;
   }
 }
 
