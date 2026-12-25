@@ -1126,8 +1126,18 @@ function handleLinkClick(e) {
     e.preventDefault();
     const targetEl = document.querySelector(targetUrl.hash);
     if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth' });
+      targetEl.classList.add('is-visible');
+      if (typeof link.blur === 'function') link.blur();
       history.pushState(null, '', targetUrl.hash);
+      const htmlEl = document.documentElement;
+      const prevSnap = htmlEl.style.scrollSnapType;
+      htmlEl.style.scrollSnapType = 'none';
+      const headerHeight = document.querySelector('header')?.offsetHeight || 65;
+      const targetTop = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - headerHeight);
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: targetTop, behavior: 'smooth' });
+        setTimeout(() => { htmlEl.style.scrollSnapType = prevSnap || ''; }, 850);
+      });
     }
     document.getElementById('mobileMenuDrawer')?.classList.add('hidden');
     return;
@@ -3233,9 +3243,16 @@ function initScrollReveals() {
 
   targets.forEach(el => {
     el.classList.add('reveal-block');
-    obs.observe(el);
+    if (window.location.hash && `#${el.id}` === window.location.hash) {
+      el.classList.add('is-visible');
+    } else {
+      obs.observe(el);
+    }
   });
   revealAboveOrInView();
+  requestAnimationFrame(revealAboveOrInView);
+  window.addEventListener('load', revealAboveOrInView, { once: true });
+  window.addEventListener('hashchange', revealAboveOrInView);
   window.addEventListener('scroll', revealAboveOrInView, { passive: true });
   window.addEventListener('resize', revealAboveOrInView, { passive: true });
 }
