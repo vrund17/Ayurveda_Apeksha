@@ -1999,18 +1999,32 @@ def record_razorpay_order(appointment_id, order_id, amount, currency="INR"):
     conn.close()
 
 
+def get_payment_owner_appointment(payment_id):
+    if not payment_id:
+        return None
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT appointment_id FROM payments WHERE payment_id = ? AND status = 'SUCCESS' LIMIT 1", (payment_id,))
+    row = cursor.fetchone()
+    conn.close()
+    return row["appointment_id"] if row else None
+
+
 def is_payment_already_recorded(appointment_id, payment_id=None, order_id=None):
     conn = get_db()
     cursor = conn.cursor()
     if payment_id:
-        cursor.execute("SELECT id FROM payments WHERE payment_id = ? AND status = 'SUCCESS'", (payment_id,))
+        cursor.execute(
+            "SELECT id FROM payments WHERE appointment_id = ? AND payment_id = ? AND status = 'SUCCESS'",
+            (appointment_id, payment_id)
+        )
         if cursor.fetchone():
             conn.close()
             return True
     cursor.execute("SELECT status, payment_status, razorpay_payment_id FROM appointments WHERE id = ?", (appointment_id,))
     row = cursor.fetchone()
     conn.close()
-    if row and (row["status"] or "").lower() == "confirmed" and (row["payment_status"] or "").lower() in ("paid", "successful", "success"):
+    if row and (row["status"] or "").lower() in ("confirmed", "completed") and (row["payment_status"] or "").lower() in ("paid", "successful", "success"):
         return True
     return False
 
@@ -2170,6 +2184,24 @@ def log_email(appointment_id, recipient, email_type, subject, status, error_mess
     """, (appointment_id, recipient, email_type, subject, status, error_message))
     conn.commit()
     conn.close()
+
+
+def get_email_logs(appointment_id=None, limit=50):
+    conn = get_db()
+    cursor = conn.cursor()
+    if appointment_id:
+        cursor.execute(
+            "SELECT * FROM email_logs WHERE appointment_id = ? ORDER BY id DESC LIMIT ?",
+            (appointment_id, int(limit))
+        )
+    else:
+        cursor.execute(
+            "SELECT * FROM email_logs ORDER BY id DESC LIMIT ?",
+            (int(limit),)
+        )
+    rows = [dict(r) for r in cursor.fetchall()]
+    conn.close()
+    return rows
 
 
 if __name__ == "__main__":

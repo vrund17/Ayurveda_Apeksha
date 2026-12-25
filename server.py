@@ -21,6 +21,7 @@ hashlib.md5 = _safe_hashlib_md5
 
 import smtplib
 from io import BytesIO
+from email.mime.application import MIMEApplication
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import parseaddr
@@ -38,6 +39,30 @@ from reportlab.lib.units import inch
 import database as db
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def _load_local_dotenv():
+    if os.environ.get("AYURVEDA_SKIP_DOTENV") == "1":
+        return
+    env_path = os.path.join(BASE_DIR, ".env")
+    if not os.path.isfile(env_path):
+        return
+    try:
+        with open(env_path, "r", encoding="utf-8") as fh:
+            for raw_line in fh:
+                line = raw_line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                k = k.strip()
+                v = v.strip().strip('"').strip("'")
+                if k and k not in os.environ:
+                    os.environ[k] = v
+    except Exception:
+        pass
+
+
+_load_local_dotenv()
 
 app = Flask(__name__, static_folder=None)
 app.config["JSON_SORT_KEYS"] = False
@@ -1065,9 +1090,10 @@ def api_appointments():
 
         created = db.create_appointment(appointment_data)
 
+        email_res = {"doctor_sent": False, "patient_sent": False}
         if payment_policy == "request_only":
             db.confirm_slot_booking(appointment_date, canonical_mode, time_slot, app_id)
-            send_confirmation_emails(created, "REQUEST_ONLY")
+            email_res = send_confirmation_emails(created, "REQUEST_ONLY")
 
         payment_required = (
             payment_policy == "required_all"
@@ -1084,6 +1110,7 @@ def api_appointments():
             ),
             "appointment": _redact_intake_for_public(created),
             "reservation": reserve_res,
+            "email_status": email_res,
             "payment_policy": payment_policy,
             "payment_required": payment_required,
             "allow_pay_at_clinic": allow_pay_at_clinic,
@@ -1315,6 +1342,19 @@ def api_admin_payments():
     return jsonify({"success": True, "count": len(payments), "payments": payments})
 
 
+@app.route("/api/admin/email-logs", methods=["GET"])
+def api_admin_email_logs():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+    app_id = request.args.get("appointment_id")
+    try:
+        limit = max(1, min(200, int(request.args.get("limit", 50))))
+    except Exception:
+        limit = 50
+    logs = db.get_email_logs(appointment_id=app_id, limit=limit)
+    return jsonify({"success": True, "count": len(logs), "smtp_configured": is_smtp_configured(), "email_logs": logs})
+
+
 # ============================================================
 # API: PAYMENT GATEWAY (RAZORPAY SECURE INTEGRATION)
 # ============================================================
@@ -1454,26 +1494,35 @@ def api_razorpay_verify():
             "error": "Missing required Razorpay verification parameters (order_id, payment_id, signature)."
         }), 400
 
-    # Idempotent check to prevent duplicate processing
+    # Prevent cross-appointment replay of a payment_id belonging to another consultation
+    owner_app_id = db.get_payment_owner_appointment(razorpay_payment_id)
+    if owner_app_id and owner_app_id != appointment["id"]:
+        return jsonify({
+            "success": False,
+            "error": "This payment ID is already linked to another appointment."
+        }), 409
+
+    # Idempotent check to prevent duplicate processing for the same appointment
     if db.is_payment_already_recorded(appointment["id"], payment_id=razorpay_payment_id):
         return jsonify({
             "success": True,
             "already_verified": True,
             "message": "Payment already verified and appointment confirmed.",
-            "appointment": appointment,
+            "appointment": _redact_intake_for_public(appointment),
             "payment": {
                 "payment_id": appointment.get("razorpay_payment_id") or razorpay_payment_id,
                 "order_id": appointment.get("order_id") or razorpay_order_id,
                 "status": "SUCCESS",
-                "receipt_url": f"/api/payments/{appointment['id']}/receipt.pdf?phone={urllib.parse.quote(appointment['phone'])}"
+                "receipt_url": f"/api/payments/{appointment['id']}/receipt.pdf?phone={urllib.parse.quote(appointment['phone'])}",
+                "invoice_url": f"/api/payments/{appointment['id']}/invoice?phone={urllib.parse.quote(appointment['phone'])}"
             }
         })
 
-    # Verify order_id matches what we created for this appointment
+    # Verify order_id matches an initialized order for this appointment
     stored_order_id = (appointment.get("order_id") or "").strip()
-    if stored_order_id and stored_order_id != razorpay_order_id:
-        db.record_razorpay_failure(appointment_id, razorpay_order_id, "ORDER_MISMATCH", "Order ID does not match appointment record")
-        return jsonify({"success": False, "error": "Order ID mismatch. Payment verification rejected."}), 400
+    if not stored_order_id or stored_order_id != razorpay_order_id:
+        db.record_razorpay_failure(appointment_id, razorpay_order_id, "ORDER_MISMATCH", "Order ID missing or does not match appointment record")
+        return jsonify({"success": False, "error": "Order ID mismatch or missing order initialization. Payment verification rejected."}), 400
 
     _, key_id, key_secret = get_razorpay_credentials()
     client, _, _ = get_razorpay_client()
@@ -1537,18 +1586,20 @@ def api_razorpay_verify():
         }
     )
 
-    send_confirmation_emails(updated_app, razorpay_payment_id)
+    email_res = send_confirmation_emails(updated_app, razorpay_payment_id)
 
     return jsonify({
         "success": True,
         "message": "Payment verified and appointment confirmed successfully!",
         "appointment": _redact_intake_for_public(updated_app),
+        "email_status": email_res,
         "payment": {
             "payment_id": razorpay_payment_id,
             "order_id": razorpay_order_id,
             "payment_method": verified_method,
             "status": "SUCCESS",
-            "receipt_url": f"/api/payments/{appointment_id}/receipt.pdf?phone={urllib.parse.quote(appointment['phone'])}"
+            "receipt_url": f"/api/payments/{appointment_id}/receipt.pdf?phone={urllib.parse.quote(appointment['phone'])}",
+            "invoice_url": f"/api/payments/{appointment_id}/invoice?phone={urllib.parse.quote(appointment['phone'])}"
         }
     })
 
@@ -1566,6 +1617,10 @@ def api_razorpay_failed():
     app_row = db.get_appointment(app_id)
     if not app_row:
         return jsonify({"success": False, "error": "Appointment not found"}), 404
+    cur_status = (app_row.get("status") or "").lower()
+    cur_pay = (app_row.get("payment_status") or "").lower()
+    if cur_status in ("confirmed", "completed", "refunded") or cur_pay in ("successful", "paid", "success"):
+        return jsonify({"success": False, "error": "Cannot modify an already confirmed or settled consultation."}), 409
 
     db.record_razorpay_failure(
         app_id,
@@ -1594,6 +1649,10 @@ def api_razorpay_cancelled():
     app_row = db.get_appointment(app_id)
     if not app_row:
         return jsonify({"success": False, "error": "Appointment not found"}), 404
+    cur_status = (app_row.get("status") or "").lower()
+    cur_pay = (app_row.get("payment_status") or "").lower()
+    if cur_status in ("confirmed", "completed", "refunded") or cur_pay in ("successful", "paid", "success"):
+        return jsonify({"success": False, "error": "Cannot cancel an already confirmed or settled consultation."}), 409
 
     db.record_razorpay_failure(
         app_id,
@@ -1623,6 +1682,10 @@ def api_pay_at_clinic():
     appointment = db.get_appointment(app_id)
     if not appointment:
         return jsonify({"success": False, "error": "Appointment not found"}), 404
+    cur_status = (appointment.get("status") or "").lower()
+    cur_pay = (appointment.get("payment_status") or "").lower()
+    if cur_status in ("confirmed", "completed", "refunded") or cur_pay in ("successful", "paid", "success", "pay_at_clinic"):
+        return jsonify({"success": False, "error": "This consultation is already confirmed or settled."}), 409
 
     settings = db.get_settings()
     policy = settings.get("payment_policy", "required_all")
@@ -1645,10 +1708,11 @@ def api_pay_at_clinic():
         status="PENDING_CLINIC"
     )
     updated_app = db.get_appointment(appointment["id"])
-    send_confirmation_emails(updated_app, transaction_ref)
+    email_res = send_confirmation_emails(updated_app, transaction_ref)
     return jsonify({
         "success": True,
         "message": "In-person appointment booked! Please pay the fee at the Lunawada clinic desk upon arrival.",
+        "email_status": email_res,
         "payment": payment_record,
         "appointment": _redact_intake_for_public(updated_app)
     })
@@ -1768,8 +1832,9 @@ def _format_ist_timestamp(ts_val):
 
 
 def send_confirmation_emails(appointment, payment_id):
+    result = {"doctor_sent": False, "patient_sent": False}
     if not appointment:
-        return
+        return result
 
     app_id = appointment["id"]
     settings = db.get_settings()
@@ -1779,10 +1844,33 @@ def send_confirmation_emails(appointment, payment_id):
     reason = appointment.get("reason_for_consultation") or appointment.get("notes") or "Not specified"
     pay_method = appointment.get("payment_method") or "Razorpay Online"
     pay_status = appointment.get("payment_status") or "Successful"
-    amount_str = f"₹{float(appointment.get('fee') or 0):.2f}"
+    pay_status_l = str(pay_status).lower()
+    app_status_l = str(appointment.get("status") or "").lower()
+    is_paid = pay_status_l in ("successful", "paid", "success") and app_status_l in ("confirmed", "completed")
+    is_pay_at_clinic = (
+        pay_status_l == "pay_at_clinic"
+        or "clinic" in pay_status_l
+        or str(pay_method).lower() == "cash_at_clinic"
+        or str(payment_id or "").startswith("CLINIC-SLIP-")
+    )
+    fee_val = float(appointment.get("fee") or 0)
+    amount_str = f"Rs. {fee_val:.2f}"
     patient_email = (appointment.get("email") or "").strip()
     is_online = "online" in str(appointment["consultation_mode"]).lower()
     clinic_addr = settings.get("clinic_address", "Lunawada, Mahisagar, Gujarat 389230")
+
+    pdf_attachment = None
+    if is_paid:
+        try:
+            payments = db.get_payments_for_appointment(app_id)
+            payment_obj = payments[0] if payments else {
+                "payment_id": payment_id or appointment.get("transaction_id") or f"TXN-{app_id}",
+                "receipt_number": f"RCP-{db.now_ist().strftime('%Y%m')}-{app_id.replace('AP-', '')}"
+            }
+            pdf_bytes = generate_pdf_receipt(appointment, payment_obj, settings)
+            pdf_attachment = (f"Receipt_{app_id}.pdf", pdf_bytes)
+        except Exception as _pdf_err:
+            print(f"[WARN] Could not generate PDF attachment for {app_id}: {_pdf_err}")
 
     safe_app_id = html.escape(str(app_id))
     safe_name = html.escape(str(appointment.get("patient_name") or ""))
@@ -1812,9 +1900,21 @@ def send_confirmation_emails(appointment, payment_id):
     safe_meds = html.escape(str(meds_str)).replace("\n", "<br/>")
     safe_allergies = html.escape(str(allergies_str))
 
+    if is_paid:
+        doc_subject = f"Confirmed Booking & Payment – {app_id} ({appointment['patient_name']})"
+        doc_heading = "New Paid Consultation Confirmed"
+        doc_intro = "Namaste Dr. Apkesha Patel, a patient consultation has been paid and confirmed."
+    elif is_pay_at_clinic:
+        doc_subject = f"In-Person Clinic Booking (Pay at Clinic) – {app_id} ({appointment['patient_name']})"
+        doc_heading = "New In-Person Clinic Booking"
+        doc_intro = "Namaste Dr. Apkesha Patel, a patient booked an in-person clinic visit (fee payable at reception)."
+    else:
+        doc_subject = f"Appointment Request Received – {app_id} ({appointment['patient_name']})"
+        doc_heading = "New Appointment Request Received"
+        doc_intro = "Namaste Dr. Apkesha Patel, a new consultation request was submitted."
+
     if not db.is_email_already_sent(app_id, "DOCTOR_NOTIFICATION"):
-        doctor_subject = f"Confirmed Booking & Payment – {app_id} ({appointment['patient_name']})"
-        doctor_body = f"""DR. APKESHA PATEL | PAID CONSULTATION NOTIFICATION
+        doctor_body = f"""DR. APKESHA PATEL | CONSULTATION NOTIFICATION
 
 Appointment Reference: {app_id}
 Patient Name: {appointment['patient_name']}
@@ -1832,7 +1932,7 @@ Current Medications: {meds_str}
 Known Allergies: {allergies_str}
 Payment Transaction ID: {payment_id}
 Payment Method: {pay_method}
-Amount Paid: {amount_str}
+Amount: {amount_str}
 Payment Status: {pay_status}
 
 Manage in Doctor Portal:
@@ -1844,13 +1944,13 @@ Manage in Doctor Portal:
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E5E7EB;">
     <tr>
       <td style="background:#174C3C;padding:24px 28px;color:#FFFFFF;">
-        <p style="margin:0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#B89A5A;font-weight:bold;">AYURVEDA APEKSHA • DOCTOR NOTIFICATION</p>
-        <h2 style="margin:6px 0 0;font-size:20px;font-weight:bold;color:#FFFFFF;">New Paid Consultation Confirmed</h2>
+        <p style="margin:0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#E5E7EB;font-weight:bold;">AYURVEDA APEKSHA • DOCTOR NOTIFICATION</p>
+        <h2 style="margin:6px 0 0;font-size:20px;font-weight:bold;color:#FFFFFF;">{html.escape(doc_heading)}</h2>
       </td>
     </tr>
     <tr>
       <td style="padding:24px 28px;">
-        <p style="margin:0 0 16px;font-size:14px;color:#374151;">Namaste Dr. Apkesha Patel, a patient consultation has been paid and confirmed.</p>
+        <p style="margin:0 0 16px;font-size:14px;color:#374151;">{html.escape(doc_intro)}</p>
         <table width="100%" cellspacing="0" cellpadding="8" style="border-collapse:collapse;font-size:13px;border:1px solid #E5E7EB;">
           <tr style="background:#F9FAFB;"><td style="width:42%;font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Appointment Reference</td><td style="border-bottom:1px solid #E5E7EB;font-weight:bold;color:#174C3C;">{safe_app_id}</td></tr>
           <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Patient Name</td><td style="border-bottom:1px solid #E5E7EB;">{safe_name}</td></tr>
@@ -1866,7 +1966,7 @@ Manage in Doctor Portal:
           <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Known Allergies</td><td style="border-bottom:1px solid #E5E7EB;">{safe_allergies}</td></tr>
           <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Payment Transaction ID</td><td style="border-bottom:1px solid #E5E7EB;font-family:monospace;">{safe_txn}</td></tr>
           <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Payment Method</td><td style="border-bottom:1px solid #E5E7EB;">{safe_method}</td></tr>
-          <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Amount Paid</td><td style="border-bottom:1px solid #E5E7EB;font-weight:bold;color:#174C3C;">{amount_str}</td></tr>
+          <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Consultation Fee</td><td style="border-bottom:1px solid #E5E7EB;font-weight:bold;color:#174C3C;">{amount_str}</td></tr>
           <tr><td style="font-weight:bold;color:#4B5563;">Payment Status</td><td style="font-weight:bold;color:#047857;">{safe_pay_status}</td></tr>
         </table>
         <p style="margin:22px 0 0;">
@@ -1877,19 +1977,49 @@ Manage in Doctor Portal:
   </table>
 </body>
 </html>"""
-        _dispatch_email(doctor_email, doctor_subject, doctor_body, app_id, "DOCTOR_NOTIFICATION", html_body=doctor_html)
+        result["doctor_sent"] = _dispatch_email(
+            doctor_email, doc_subject, doctor_body, app_id, "DOCTOR_NOTIFICATION",
+            html_body=doctor_html, pdf_attachment=pdf_attachment
+        )
 
     if patient_email and not db.is_email_already_sent(app_id, "PATIENT_CONFIRMATION"):
-        patient_subject = f"Consultation Confirmed & Receipt – Dr. Apkesha Patel [{app_id}]"
+        phone_q = urllib.parse.quote(str(appointment.get("phone") or ""))
+        app_q = urllib.parse.quote(app_id)
+        receipt_url = f"{base_url}/api/payments/{app_q}/receipt.pdf?phone={phone_q}"
+        invoice_url = f"{base_url}/api/payments/{app_q}/invoice?phone={phone_q}"
         instruction_text = (
             "Video call link (Google Meet / WhatsApp Video) will be shared 15 minutes before your scheduled slot."
             if is_online else
             f"Please arrive 10 minutes prior to your scheduled slot at: {clinic_addr}."
         )
-        receipt_url = f"{base_url}/api/payments/{urllib.parse.quote(app_id)}/receipt.pdf?phone={urllib.parse.quote(str(appointment.get('phone') or ''))}"
+        if is_paid:
+            patient_subject = f"Consultation Confirmed & Receipt – Dr. Apkesha Patel [{app_id}]"
+            patient_badge = "DR. APKESHA PATEL (BAMS) &bull; BOOKING CONFIRMED"
+            patient_heading = "Ayurvedic Consultation Confirmation"
+            patient_intro = f"Namaste <strong>{safe_name}</strong>, thank you for completing your booking and payment. Your consultation slot is confirmed and your official PDF receipt is attached."
+            doc_cta_label = "Download PDF Payment Receipt"
+            doc_cta_url = receipt_url
+            fee_row_label = "Amount Paid"
+        elif is_pay_at_clinic:
+            patient_subject = f"Clinic Booking Received (Pay at Clinic) – Dr. Apkesha Patel [{app_id}]"
+            patient_badge = "DR. APKESHA PATEL (BAMS) &bull; CLINIC BOOKING RECEIVED"
+            patient_heading = "In-Person Clinic Booking Slip"
+            patient_intro = f"Namaste <strong>{safe_name}</strong>, your in-person consultation request has been received. Please pay <strong>{html.escape(amount_str)}</strong> at the Lunawada clinic desk upon arrival."
+            doc_cta_label = "View Booking Slip"
+            doc_cta_url = invoice_url
+            fee_row_label = "Fee Payable at Clinic"
+        else:
+            patient_subject = f"Appointment Request Received – Dr. Apkesha Patel [{app_id}]"
+            patient_badge = "DR. APKESHA PATEL (BAMS) &bull; REQUEST RECEIVED"
+            patient_heading = "Appointment Request Summary"
+            patient_intro = f"Namaste <strong>{safe_name}</strong>, your consultation request has been received and is awaiting confirmation from Dr. Apkesha Patel's clinic desk."
+            doc_cta_label = "View Appointment Summary"
+            doc_cta_url = invoice_url
+            fee_row_label = "Consultation Fee"
+
         patient_body = f"""Namaste {appointment['patient_name']},
 
-Your consultation with Dr. Apkesha Patel (BAMS, AYUSH Medical Officer) is confirmed.
+{('Your consultation with Dr. Apkesha Patel (BAMS, AYUSH Medical Officer) is confirmed.' if is_paid else 'Your appointment request with Dr. Apkesha Patel (BAMS) has been recorded.')}
 
 • Appointment Reference: {app_id}
 • Patient Name: {appointment['patient_name']}
@@ -1899,14 +2029,14 @@ Your consultation with Dr. Apkesha Patel (BAMS, AYUSH Medical Officer) is confir
 • Brief Reason: {reason}
 • Payment Transaction ID: {payment_id}
 • Payment Method: {pay_method}
-• Amount Paid: {amount_str}
+• {fee_row_label}: {amount_str}
 • Payment Status: {pay_status}
 
 Next Steps:
 {instruction_text}
 
-Download Official PDF Receipt:
-{receipt_url}
+{doc_cta_label}:
+{doc_cta_url}
 
 Warm regards,
 Dr. Apkesha Patel Clinic Desk
@@ -1918,13 +2048,13 @@ Phone / WhatsApp: +91 83476 75394
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E5E7EB;">
     <tr>
       <td style="background:#174C3C;padding:24px 28px;color:#FFFFFF;">
-        <p style="margin:0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#B89A5A;font-weight:bold;">DR. APKESHA PATEL (BAMS) &bull; BOOKING CONFIRMED</p>
-        <h2 style="margin:6px 0 0;font-size:20px;font-weight:bold;color:#FFFFFF;">Ayurvedic Consultation Confirmation</h2>
+        <p style="margin:0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#E5E7EB;font-weight:bold;">{patient_badge}</p>
+        <h2 style="margin:6px 0 0;font-size:20px;font-weight:bold;color:#FFFFFF;">{html.escape(patient_heading)}</h2>
       </td>
     </tr>
     <tr>
       <td style="padding:24px 28px;">
-        <p style="margin:0 0 14px;font-size:14px;color:#374151;">Namaste <strong>{safe_name}</strong>, thank you for completing your booking and payment. Your consultation slot is confirmed.</p>
+        <p style="margin:0 0 14px;font-size:14px;color:#374151;">{patient_intro}</p>
         <table width="100%" cellspacing="0" cellpadding="8" style="border-collapse:collapse;font-size:13px;border:1px solid #E5E7EB;">
           <tr style="background:#F9FAFB;"><td style="width:42%;font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Appointment Reference</td><td style="border-bottom:1px solid #E5E7EB;font-weight:bold;color:#174C3C;">{safe_app_id}</td></tr>
           <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Consultation Type</td><td style="border-bottom:1px solid #E5E7EB;">{safe_mode}</td></tr>
@@ -1932,14 +2062,14 @@ Phone / WhatsApp: +91 83476 75394
           <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Brief Reason</td><td style="border-bottom:1px solid #E5E7EB;">{safe_reason}</td></tr>
           <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Payment Transaction ID</td><td style="border-bottom:1px solid #E5E7EB;font-family:monospace;">{safe_txn}</td></tr>
           <tr><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Payment Method</td><td style="border-bottom:1px solid #E5E7EB;">{safe_method}</td></tr>
-          <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">Amount Paid</td><td style="border-bottom:1px solid #E5E7EB;font-weight:bold;color:#174C3C;">{amount_str}</td></tr>
+          <tr style="background:#F9FAFB;"><td style="font-weight:bold;color:#4B5563;border-bottom:1px solid #E5E7EB;">{fee_row_label}</td><td style="border-bottom:1px solid #E5E7EB;font-weight:bold;color:#174C3C;">{amount_str}</td></tr>
           <tr><td style="font-weight:bold;color:#4B5563;">Payment Status</td><td style="font-weight:bold;color:#047857;">{safe_pay_status}</td></tr>
         </table>
-        <div style="margin:18px 0;padding:14px 16px;background:#FAF8F1;border-left:4px solid #B89A5A;border-radius:8px;font-size:13px;color:#374151;">
+        <div style="margin:18px 0;padding:14px 16px;background:#FAF8F1;border-left:4px solid #174C3C;border-radius:8px;font-size:13px;color:#374151;">
           <strong>Important Instructions:</strong><br/>{html.escape(instruction_text) if is_online else f"Please arrive 10 minutes prior at <strong>{safe_addr}</strong>."}
         </div>
         <p style="margin:18px 0 0;">
-          <a href="{html.escape(receipt_url)}" style="display:inline-block;background:#174C3C;color:#FFFFFF;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold;font-size:13px;">Download PDF Payment Receipt</a>
+          <a href="{html.escape(doc_cta_url)}" style="display:inline-block;background:#174C3C;color:#FFFFFF;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold;font-size:13px;">{html.escape(doc_cta_label)}</a>
         </p>
         <p style="margin:20px 0 0;font-size:12px;color:#6B7280;">Dr. Apkesha Patel Clinic Desk &bull; +91 83476 75394 &bull; Lunawada, Mahisagar, Gujarat</p>
       </td>
@@ -1947,10 +2077,17 @@ Phone / WhatsApp: +91 83476 75394
   </table>
 </body>
 </html>"""
-        _dispatch_email(patient_email, patient_subject, patient_body, app_id, "PATIENT_CONFIRMATION", html_body=patient_html)
+        result["patient_sent"] = _dispatch_email(
+            patient_email, patient_subject, patient_body, app_id, "PATIENT_CONFIRMATION",
+            html_body=patient_html, pdf_attachment=pdf_attachment
+        )
+    elif patient_email:
+        result["patient_sent"] = True
+
+    return result
 
 
-def _dispatch_email(recipient, subject, body, app_id, email_type, html_body=None):
+def _dispatch_email(recipient, subject, body, app_id, email_type, html_body=None, pdf_attachment=None):
     smtp_host = (os.environ.get("SMTP_HOST") or "").strip()
     smtp_port = int(os.environ.get("SMTP_PORT", 587))
     smtp_user = (os.environ.get("SMTP_USER") or "").strip()
@@ -1962,17 +2099,31 @@ def _dispatch_email(recipient, subject, body, app_id, email_type, html_body=None
         return False
 
     try:
-        msg = MIMEMultipart("alternative")
+        alt_part = MIMEMultipart("alternative")
+        alt_part.attach(MIMEText(body, "plain", "utf-8"))
+        if html_body:
+            alt_part.attach(MIMEText(html_body, "html", "utf-8"))
+
+        if pdf_attachment:
+            fname, pdf_bytes = pdf_attachment
+            msg = MIMEMultipart("mixed")
+            msg.attach(alt_part)
+            att = MIMEApplication(pdf_bytes, _subtype="pdf")
+            att.add_header("Content-Disposition", "attachment", filename=fname)
+            msg.attach(att)
+        else:
+            msg = alt_part
+
         msg["From"] = smtp_from
         msg["To"] = recipient
         msg["Subject"] = subject
-        msg.attach(MIMEText(body, "plain", "utf-8"))
-        if html_body:
-            msg.attach(MIMEText(html_body, "html", "utf-8"))
 
         envelope_from = parseaddr(smtp_from)[1] or smtp_user
-        server = smtplib.SMTP(smtp_host, smtp_port, timeout=10)
-        server.starttls()
+        if smtp_port == 465:
+            server = smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=10)
+        else:
+            server = smtplib.SMTP(smtp_host, smtp_port, timeout=10)
+            server.starttls()
         server.login(smtp_user, smtp_password)
         server.sendmail(envelope_from, [recipient], msg.as_string())
         server.quit()
@@ -2074,8 +2225,8 @@ def generate_pdf_receipt(appointment, payment, settings):
     fee = float(appointment.get('fee', 600.0 if 'online' in str(appointment['consultation_mode']).lower() else 500.0))
     items_data = [
         [Paragraph("<b>SERVICE DESCRIPTION</b>", cell_label), Paragraph("<b>TYPE</b>", cell_label), Paragraph("<b>FEE (INR)</b>", cell_label), Paragraph("<b>AMOUNT PAID</b>", cell_label)],
-        [Paragraph(f"Ayurvedic Doctor Consultation<br/><font size='7' color='#6B7280'>Physician: {html.escape(str(doctor_name))} (BAMS)</font>", cell_val), Paragraph(f"{html.escape(str(appointment['consultation_mode']))}", cell_val), Paragraph(f"₹{fee:.2f}", cell_val), Paragraph(f"<b>₹{fee:.2f}</b>", cell_val)],
-        [Paragraph("<b>TOTAL AMOUNT PAID:</b>", ParagraphStyle('TotL', parent=cell_label, alignment=2)), Paragraph("", cell_label), Paragraph("", cell_label), Paragraph(f"<b>₹{fee:.2f}</b>", ParagraphStyle('TotV', parent=cell_val, fontName='Helvetica-Bold', fontSize=10, textColor=colors.HexColor('#174C3C')))]
+        [Paragraph(f"Ayurvedic Doctor Consultation<br/><font size='7' color='#6B7280'>Physician: {html.escape(str(doctor_name))} (BAMS)</font>", cell_val), Paragraph(f"{html.escape(str(appointment['consultation_mode']))}", cell_val), Paragraph(f"Rs. {fee:.2f}", cell_val), Paragraph(f"<b>Rs. {fee:.2f}</b>", cell_val)],
+        [Paragraph("<b>TOTAL AMOUNT PAID:</b>", ParagraphStyle('TotL', parent=cell_label, alignment=2)), Paragraph("", cell_label), Paragraph("", cell_label), Paragraph(f"<b>Rs. {fee:.2f}</b>", ParagraphStyle('TotV', parent=cell_val, fontName='Helvetica-Bold', fontSize=10, textColor=colors.HexColor('#174C3C')))]
     ]
 
     items_table = Table(items_data, colWidths=[3.0 * inch, 2.0 * inch, 1.1 * inch, 1.1 * inch])
@@ -2192,7 +2343,7 @@ def api_payment_invoice_html(app_id):
         badge_text, badge_color = "CANCELLED & 100% REFUNDED", "#DC2626"
     elif psl in ("paid", "successful", "success"):
         badge_text, badge_color = "PAID & CONFIRMED", "#174C3C"
-    elif psl == "pay_at_clinic":
+    elif psl == "pay_at_clinic" or "clinic" in psl:
         badge_text, badge_color = "IN-PERSON (PAY AT CLINIC)", "#174C3C"
     elif "fail" in stl or psl == "failed":
         badge_text, badge_color = "PAYMENT FAILED", "#DC2626"
@@ -2293,6 +2444,20 @@ def api_contact():
             return jsonify({"success": False, "error": "Too many inquiry submissions. Please wait a minute before sending another message."}), 429
 
         cid = db.create_contact(name, f"+91 {valid_phone}", email, subject, message)
+        doc_email = db.get_settings().get("email", "apexapatel316@gmail.com")
+        c_subj = f"Website Enquiry ({cid}): {subject}"
+        c_body = f"""New Website Contact Enquiry
+
+Reference: {cid}
+Name: {name}
+Phone: +91 {valid_phone}
+Email: {email or 'Not provided'}
+Subject: {subject}
+
+Message:
+{message}
+"""
+        _dispatch_email(doc_email, c_subj, c_body, str(cid), "CONTACT_ENQUIRY")
         return jsonify({"success": True, "message": "Thank you! Your message has been received.", "contact_id": cid}), 201
 
     if not is_doctor_authenticated():

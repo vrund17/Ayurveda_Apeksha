@@ -17,6 +17,7 @@ from unittest.mock import patch, MagicMock
 _tmp_db_fd, _tmp_db_path = tempfile.mkstemp(prefix="ayurveda_test_", suffix=".db")
 os.close(_tmp_db_fd)
 os.environ["AYURVEDA_DB_PATH"] = _tmp_db_path
+os.environ["AYURVEDA_SKIP_DOTENV"] = "1"
 os.environ["DOCTOR_ADMIN_USERNAME"] = "test_doctor"
 os.environ["DOCTOR_ADMIN_PASSWORD"] = "SecureTestPass!2026"
 os.environ.pop("DATABASE_URL", None)
@@ -710,6 +711,240 @@ class AyurvedaSystemTests(unittest.TestCase):
         self.assertEqual(matched[0]["patient_sex"], "Female")
         self.assertIn("Sulfa drugs", matched[0]["known_allergies"])
         srv.security_limiter.endpoint_counts.clear()
+
+    def test_18_email_pdf_attachment_smtp465_and_pay_at_clinic(self):
+        import email as py_email
+        import server as srv
+        srv.security_limiter.endpoint_counts.clear()
+        orig_env = {k: os.environ.get(k) for k in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD")}
+        orig_policy = db.get_settings().get("payment_policy", "required_all")
+        try:
+            os.environ["RAZORPAY_KEY_ID"] = "rzp_test_e2e123"
+            os.environ["RAZORPAY_KEY_SECRET"] = "e2e_secret_987"
+            os.environ["SMTP_HOST"] = "smtp.gmail.com"
+            os.environ["SMTP_PORT"] = "465"
+            os.environ["SMTP_USER"] = "sender@example.com"
+            os.environ["SMTP_PASSWORD"] = "app-pass-465"
+
+            # 1. Online Paid Booking -> attaches PDF receipt, uses SMTP_SSL on port 465, logs SENT
+            r_on = self._create_helper_appointment(mode="online", date_val=self.future_date_3, time_slot="04:30 PM – 05:00 PM")
+            self.assertEqual(r_on.status_code, 201)
+            app_on = r_on.get_json()["appointment"]["id"]
+            db.record_razorpay_order(app_on, "order_e2e_465", 600.0)
+            sig = hmac.new(b"e2e_secret_987", b"order_e2e_465|pay_e2e_465", hashlib.sha256).hexdigest()
+
+            mock_ssl_smtp = MagicMock()
+            with patch("server.smtplib.SMTP_SSL", return_value=mock_ssl_smtp):
+                res_ver = self.client.post("/api/payments/razorpay/verify", json={
+                    "appointment_id": app_on,
+                    "razorpay_order_id": "order_e2e_465",
+                    "razorpay_payment_id": "pay_e2e_465",
+                    "razorpay_signature": sig
+                })
+            self.assertEqual(res_ver.status_code, 200)
+            vdata = res_ver.get_json()
+            self.assertTrue(vdata["email_status"]["doctor_sent"])
+            self.assertTrue(vdata["email_status"]["patient_sent"])
+            self.assertEqual(mock_ssl_smtp.sendmail.call_count, 2)
+
+            patient_msg = py_email.message_from_string(mock_ssl_smtp.sendmail.call_args_list[1][0][2])
+            att_parts = [p for p in patient_msg.walk() if p.get_content_type() == "application/pdf"]
+            self.assertEqual(len(att_parts), 1, "Patient confirmation email must attach official PDF receipt")
+            self.assertTrue(att_parts[0].get_payload(decode=True).startswith(b"%PDF-"))
+            self.assertEqual(att_parts[0].get_filename(), f"Receipt_{app_on}.pdf")
+
+            # Email logs endpoint returns SENT entries for doctor
+            logs_res = self.client.get(f"/api/admin/email-logs?appointment_id={app_on}", headers=self.auth_headers)
+            self.assertEqual(logs_res.status_code, 200)
+            logs_data = logs_res.get_json()
+            self.assertEqual(logs_data["count"], 2)
+            self.assertTrue(all(x["status"] == "SENT" for x in logs_data["email_logs"]))
+
+            # HTML invoice endpoint succeeds with phone check
+            inv_ok = self.client.get(f"/api/payments/{app_on}/invoice?phone=9824011223")
+            self.assertEqual(inv_ok.status_code, 200)
+            self.assertIn(b"PAID &amp; CONFIRMED", inv_ok.data)
+
+            # 2. Pay-at-clinic policy -> clinic slip email links to /invoice (not broken 400 receipt.pdf)
+            db.update_settings({"payment_policy": "online_required_clinic_optional"})
+            r_cl = self._create_helper_appointment(mode="clinic", date_val=self.future_date_3, time_slot="05:00 PM – 05:30 PM")
+            self.assertEqual(r_cl.status_code, 201)
+            self.assertTrue(r_cl.get_json()["allow_pay_at_clinic"])
+            app_cl = r_cl.get_json()["appointment"]["id"]
+
+            mock_ssl_clinic = MagicMock()
+            with patch("server.smtplib.SMTP_SSL", return_value=mock_ssl_clinic):
+                res_cl = self.client.post("/api/payments/pay-at-clinic", json={"appointment_id": app_cl})
+            self.assertEqual(res_cl.status_code, 200)
+            self.assertTrue(res_cl.get_json()["email_status"]["patient_sent"])
+            cl_msg = py_email.message_from_string(mock_ssl_clinic.sendmail.call_args_list[1][0][2])
+            self.assertEqual([p for p in cl_msg.walk() if p.get_content_type() == "application/pdf"], [])
+            cl_html = [p.get_payload(decode=True).decode("utf-8") for p in cl_msg.walk() if p.get_content_type() == "text/html"][0]
+            self.assertIn(f"/api/payments/{app_cl}/invoice", cl_html)
+            self.assertNotIn("/receipt.pdf", cl_html)
+
+            inv_cl = self.client.get(f"/api/payments/{app_cl}/invoice?phone=9824011223")
+            self.assertEqual(inv_cl.status_code, 200)
+            self.assertIn(b"IN-PERSON (PAY AT CLINIC)", inv_cl.data)
+
+            # 3. Contact enquiry dispatches doctor email
+            mock_ssl_contact = MagicMock()
+            with patch("server.smtplib.SMTP_SSL", return_value=mock_ssl_contact):
+                r_c = self.client.post("/api/contact", json={
+                    "name": "Contact E2E",
+                    "phone": "9876543210",
+                    "email": "ce2e@example.com",
+                    "message": "Testing contact email delivery end to end."
+                })
+            self.assertEqual(r_c.status_code, 201)
+            self.assertEqual(mock_ssl_contact.sendmail.call_count, 1)
+        finally:
+            db.update_settings({"payment_policy": orig_policy})
+            for k, v in orig_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+            srv.security_limiter.endpoint_counts.clear()
+
+    def test_19_payment_replay_and_state_transition_hardening(self):
+        """Verify cross-appointment replay, missing order_id, PII redaction, and 409 guards."""
+        import hashlib
+        import hmac
+        from datetime import datetime, timedelta
+        import server as srv
+
+        orig_env = {
+            k: os.environ.get(k)
+            for k in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET")
+        }
+        orig_policy = db.get_settings().get("payment_policy", "required_all")
+        try:
+            srv.security_limiter.endpoint_counts.clear()
+            os.environ["RAZORPAY_KEY_ID"] = "rzp_test_sec19"
+            os.environ["RAZORPAY_KEY_SECRET"] = "sec19_secret_key"
+            db.update_settings({"payment_policy": "required_all"})
+
+            date_sec19 = (datetime.strptime(self.future_date_3, "%Y-%m-%d") + timedelta(days=7)).strftime("%Y-%m-%d")
+
+            r_a = self._create_helper_appointment(
+                mode="online",
+                date_val=date_sec19,
+                time_slot="07:30 PM – 08:00 PM",
+            )
+            self.assertEqual(r_a.status_code, 201, r_a.get_data(as_text=True))
+            apt_a = r_a.get_json()["appointment"]["id"]
+
+            r_b = self._create_helper_appointment(
+                mode="online",
+                date_val=date_sec19,
+                time_slot="08:00 PM – 08:30 PM",
+            )
+            self.assertEqual(r_b.status_code, 201, r_b.get_data(as_text=True))
+            apt_b = r_b.get_json()["appointment"]["id"]
+
+            # 1. Verify before create-order (empty stored_order_id) must reject with 400
+            sig_missing_order = hmac.new(
+                b"sec19_secret_key",
+                b"order_forged_19|pay_test_forged_19",
+                hashlib.sha256,
+            ).hexdigest()
+            r_no_order = self.client.post("/api/payments/razorpay/verify", json={
+                "appointment_id": apt_b,
+                "razorpay_order_id": "order_forged_19",
+                "razorpay_payment_id": "pay_test_forged_19",
+                "razorpay_signature": sig_missing_order,
+            })
+            self.assertEqual(r_no_order.status_code, 400)
+
+            # 2. Create order and verify Appointment A cleanly
+            mock_rzp = MagicMock()
+            mock_rzp.order.create.return_value = {
+                "id": "order_sec19_a",
+                "amount": 60000,
+                "currency": "INR",
+            }
+            with patch("razorpay.Client", return_value=mock_rzp):
+                r_ord_a = self.client.post("/api/payments/razorpay/create-order", json={
+                    "appointment_id": apt_a,
+                })
+            self.assertEqual(r_ord_a.status_code, 200)
+
+            sig_a = hmac.new(
+                b"sec19_secret_key",
+                b"order_sec19_a|pay_test_sec19_a",
+                hashlib.sha256,
+            ).hexdigest()
+            r_ver_a = self.client.post("/api/payments/razorpay/verify", json={
+                "appointment_id": apt_a,
+                "razorpay_order_id": "order_sec19_a",
+                "razorpay_payment_id": "pay_test_sec19_a",
+                "razorpay_signature": sig_a,
+            })
+            self.assertEqual(r_ver_a.status_code, 200)
+            self.assertEqual(r_ver_a.get_json()["appointment"]["status"], "Confirmed")
+
+            # 3. Duplicate verify retry must redact sensitive medical intake fields
+            r_dup_a = self.client.post("/api/payments/razorpay/verify", json={
+                "appointment_id": apt_a,
+                "razorpay_order_id": "order_sec19_a",
+                "razorpay_payment_id": "pay_test_sec19_a",
+                "razorpay_signature": sig_a,
+            })
+            self.assertEqual(r_dup_a.status_code, 200)
+            dup_json = r_dup_a.get_json()
+            self.assertTrue(dup_json.get("already_verified"))
+            self.assertNotIn("patient_address", dup_json["appointment"])
+            self.assertNotIn("known_allergies", dup_json["appointment"])
+
+            # 4. Cross-appointment payment replay using A's payment_id on B must fail with 409
+            mock_rzp.order.create.return_value = {
+                "id": "order_sec19_b",
+                "amount": 60000,
+                "currency": "INR",
+            }
+            with patch("razorpay.Client", return_value=mock_rzp):
+                r_ord_b = self.client.post("/api/payments/razorpay/create-order", json={
+                    "appointment_id": apt_b,
+                })
+            self.assertEqual(r_ord_b.status_code, 200)
+
+            sig_replay = hmac.new(
+                b"sec19_secret_key",
+                b"order_sec19_b|pay_test_sec19_a",
+                hashlib.sha256,
+            ).hexdigest()
+            r_replay = self.client.post("/api/payments/razorpay/verify", json={
+                "appointment_id": apt_b,
+                "razorpay_order_id": "order_sec19_b",
+                "razorpay_payment_id": "pay_test_sec19_a",
+                "razorpay_signature": sig_replay,
+            })
+            self.assertEqual(r_replay.status_code, 409)
+            self.assertNotEqual(db.get_appointment(apt_b)["status"], "Confirmed")
+
+            # 5. Cancel / fail / pay-at-clinic against confirmed Appointment A must return 409
+            r_can = self.client.post("/api/payments/razorpay/cancelled", json={"appointment_id": apt_a})
+            self.assertEqual(r_can.status_code, 409)
+            r_fail = self.client.post("/api/payments/razorpay/failed", json={
+                "appointment_id": apt_a,
+                "error_description": "Spoofed fail",
+            })
+            self.assertEqual(r_fail.status_code, 409)
+            r_clinic = self.client.post("/api/payments/pay-at-clinic", json={
+                "appointment_id": apt_a,
+                "phone": "9824011223",
+            })
+            self.assertEqual(r_clinic.status_code, 409)
+            self.assertEqual(db.get_appointment(apt_a)["status"], "Confirmed")
+        finally:
+            db.update_settings({"payment_policy": orig_policy})
+            for k, v in orig_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+            srv.security_limiter.endpoint_counts.clear()
 
 
 if __name__ == "__main__":

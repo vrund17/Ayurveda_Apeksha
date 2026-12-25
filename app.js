@@ -2359,9 +2359,27 @@ function retryCheckoutById(appId) {
   if (rec) openPaymentCheckoutModal(rec);
 }
 
+function ensureBookingSuccessModal() {
+  let modal = document.getElementById('bookingSuccessModal');
+  let details = document.getElementById('bookingSuccessDetails');
+  if (modal && details) return { modal, details };
+  if (modal) modal.remove();
+  modal = document.createElement('div');
+  modal.id = 'bookingSuccessModal';
+  modal.className = 'hidden fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 backdrop-blur-xs flex items-start sm:items-center justify-center p-4 py-6';
+  modal.innerHTML = `
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-beige relative my-auto">
+      <div class="text-center pb-2"></div>
+      <div id="bookingSuccessDetails" class="pt-2"></div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  details = document.getElementById('bookingSuccessDetails');
+  return { modal, details };
+}
+
 function openPaymentCheckoutModal(appData, bookingMeta = {}) {
-  const modal = document.getElementById('bookingSuccessModal');
-  const details = document.getElementById('bookingSuccessDetails');
+  const { modal, details } = ensureBookingSuccessModal();
   if (!modal || !details) return;
 
   if (appData && appData.id) {
@@ -2513,7 +2531,7 @@ async function launchRazorpayForAppointment(appData) {
             initDateInput();
             updateBookingFeeLabel();
             updateTimeSlotsUI();
-            renderPaymentSuccessScreen(verifyData.appointment, verifyData.payment);
+            renderPaymentSuccessScreen(verifyData.appointment, verifyData.payment, verifyData.email_status);
           } else {
             setPaymentActionStatus(`<strong>Verification Failed:</strong> ${escapeHtml(verifyData.error || 'Could not verify payment.')}`, 'error');
             if (btn) btn.disabled = false;
@@ -2607,8 +2625,7 @@ async function cancelPendingCheckout(appId) {
 }
 
 function renderRequestSubmittedScreen(app, payAtClinic = false) {
-  const modal = document.getElementById('bookingSuccessModal');
-  const details = document.getElementById('bookingSuccessDetails');
+  const { modal, details } = ensureBookingSuccessModal();
   if (!modal || !details) return;
 
   const header = modal.querySelector('.text-center.pb-2');
@@ -2625,6 +2642,7 @@ function renderRequestSubmittedScreen(app, payAtClinic = false) {
   }
 
   const waMsg = encodeURIComponent(`Namaste Dr. Apkesha Patel, I have booked an appointment (Ref: ${app.id}) for ${app.appointment_date} (${app.time_slot}) - ${app.consultation_mode}.`);
+  const invoiceUrl = `/api/payments/${encodeURIComponent(app.id)}/invoice?phone=${encodeURIComponent(app.phone || '')}`;
   details.innerHTML = `
     <div class="space-y-4 text-xs">
       <div class="p-4 rounded-2xl bg-[#FAF8F1] border border-[#EDE5D5] space-y-2">
@@ -2634,21 +2652,27 @@ function renderRequestSubmittedScreen(app, payAtClinic = false) {
         <div class="flex justify-between"><span class="text-stone-500">Consultation Type:</span><span>${escapeHtml(app.consultation_mode)}</span></div>
         <div class="flex justify-between"><span class="text-stone-500">Payment Status:</span><strong>${payAtClinic ? `Pay ₹${app.fee} at Clinic` : escapeHtml(app.payment_status)}</strong></div>
       </div>
-      <a href="https://wa.me/${doctorData.whatsapp}?text=${waMsg}" target="_blank" rel="noopener noreferrer"
-        class="w-full py-3 px-4 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-[#FAF8F2] font-semibold flex items-center justify-center gap-2 transition-colors">
-        <svg class="w-4 h-4 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/></svg>
-        <span>Send Reference on WhatsApp</span>
-      </a>
-      <button onclick="closeBookingModal()" class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">Close</button>
+      <div class="space-y-2">
+        <a href="${invoiceUrl}" target="_blank"
+          class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#FAF8F2] text-[#174C3C] border border-[#174C3C]/25 font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="file-text" class="w-4 h-4 text-[#C85A0A]"></i>
+          <span>View / Print Booking Slip</span>
+        </a>
+        <a href="https://wa.me/${doctorData.whatsapp}?text=${waMsg}" target="_blank" rel="noopener noreferrer"
+          class="w-full py-3 px-4 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-[#FAF8F2] font-semibold flex items-center justify-center gap-2 transition-colors">
+          <svg class="w-4 h-4 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/></svg>
+          <span>Send Reference on WhatsApp</span>
+        </a>
+        <button onclick="closeBookingModal()" class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">Close</button>
+      </div>
     </div>
   `;
   modal.classList.remove('hidden');
   initLucideIcons();
 }
 
-function renderPaymentSuccessScreen(app, payment) {
-  const modal = document.getElementById('bookingSuccessModal');
-  const details = document.getElementById('bookingSuccessDetails');
+function renderPaymentSuccessScreen(app, payment, emailStatus = null) {
+  const { modal, details } = ensureBookingSuccessModal();
   if (!modal || !details) return;
 
   const header = modal.querySelector('.text-center.pb-2');
@@ -2667,7 +2691,11 @@ function renderPaymentSuccessScreen(app, payment) {
   const isOnline = (app.consultation_mode || '').toLowerCase().includes('online');
   const txnId = (payment && (payment.payment_id || payment.transaction_ref)) || app.transaction_id || '';
   const pdfUrl = `/api/payments/${encodeURIComponent(app.id)}/receipt.pdf?phone=${encodeURIComponent(app.phone || '')}`;
+  const invoiceUrl = `/api/payments/${encodeURIComponent(app.id)}/invoice?phone=${encodeURIComponent(app.phone || '')}`;
   const waMsg = encodeURIComponent(`Namaste Dr. Apkesha Patel, my consultation is confirmed (Ref: ${app.id}) for ${app.appointment_date} (${app.time_slot}).`);
+  const emailBanner = (app.email && emailStatus && emailStatus.patient_sent)
+    ? `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium">Confirmation &amp; PDF receipt sent to <strong>${escapeHtml(app.email)}</strong>.</div>`
+    : '';
 
   details.innerHTML = `
     <div class="space-y-4 text-xs">
@@ -2679,6 +2707,7 @@ function renderPaymentSuccessScreen(app, payment) {
         <div class="flex justify-between"><span class="text-stone-500">Date &amp; Slot:</span><strong>${escapeHtml(app.appointment_date)} (${escapeHtml(app.time_slot)})</strong></div>
         <div class="flex justify-between"><span class="text-stone-500">Amount Paid:</span><strong class="text-[#174C3C]">₹${parseFloat(app.fee).toFixed(2)}</strong></div>
       </div>
+      ${emailBanner}
 
       <div class="p-3 rounded-xl bg-white border border-stone-200 text-stone-600 leading-relaxed">
         ${isOnline
@@ -2691,6 +2720,11 @@ function renderPaymentSuccessScreen(app, payment) {
           class="w-full py-3 px-4 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-semibold flex items-center justify-center gap-2">
           <i data-lucide="download" class="w-4 h-4 text-white"></i>
           <span>Download Official PDF Receipt</span>
+        </a>
+        <a href="${invoiceUrl}" target="_blank"
+          class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#FAF8F2] text-[#174C3C] border border-[#174C3C]/25 font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="file-text" class="w-4 h-4 text-[#C85A0A]"></i>
+          <span>View Printable Receipt</span>
         </a>
         <a href="https://wa.me/${doctorData.whatsapp}?text=${waMsg}" target="_blank" rel="noopener noreferrer"
           class="w-full py-2.5 px-4 rounded-xl bg-[#FAF8F2] hover:bg-[#E7EFE7] text-[#164E3B] border border-[#164E3B]/20 font-semibold flex items-center justify-center gap-2 transition-colors">
@@ -2779,10 +2813,11 @@ function renderMyBookingsList() {
       const psl = (a.payment_status || '').toLowerCase();
       const stl = (a.status || '').toLowerCase();
       const isPaid = ['successful', 'paid', 'success'].includes(psl) && ['confirmed', 'completed'].includes(stl);
-      const isClinic = psl === 'pay_at_clinic';
+      const isClinic = psl === 'pay_at_clinic' || psl.includes('clinic');
       const isRefunded = stl.includes('refund') || psl.includes('refund');
       const isFailed = stl.includes('fail') || stl.includes('cancel') || psl === 'failed';
       const pdfUrl = `/api/payments/${encodeURIComponent(a.id)}/receipt.pdf?phone=${encodeURIComponent(a.phone || '')}`;
+      const invoiceUrl = `/api/payments/${encodeURIComponent(a.id)}/invoice?phone=${encodeURIComponent(a.phone || '')}`;
 
       let badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending Payment</span>';
       if (isPaid) badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Confirmed • Paid</span>';
@@ -2802,10 +2837,12 @@ function renderMyBookingsList() {
           </div>
           <div class="pt-2 border-t border-[#EDE5D5] flex flex-wrap items-center justify-between gap-2">
             ${isPaid
-              ? `<a href="${pdfUrl}" target="_blank" download="Receipt_${escapeHtml(a.id)}.pdf" class="px-3 py-1.5 rounded-lg bg-[#174C3C] text-white font-semibold text-[11px] inline-flex items-center gap-1"><i data-lucide="download" class="w-3 h-3"></i> Receipt PDF</a>`
-              : (!isClinic && !isRefunded
-                ? `<button onclick="retryCheckoutById('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-lg bg-[#164E3B] hover:bg-[#123B2F] text-white font-semibold text-[11px] transition-colors">Complete / Retry Payment</button>`
-                : '<span></span>')}
+              ? `<div class="flex flex-wrap items-center gap-1.5"><a href="${pdfUrl}" target="_blank" download="Receipt_${escapeHtml(a.id)}.pdf" class="px-3 py-1.5 rounded-lg bg-[#174C3C] text-white font-semibold text-[11px] inline-flex items-center gap-1"><i data-lucide="download" class="w-3 h-3"></i> Receipt PDF</a><a href="${invoiceUrl}" target="_blank" class="px-2.5 py-1.5 rounded-lg border border-[#174C3C]/30 bg-white text-[#174C3C] font-semibold text-[11px]">Invoice</a></div>`
+              : (isClinic
+                ? `<a href="${invoiceUrl}" target="_blank" class="px-3 py-1.5 rounded-lg border border-[#174C3C]/30 bg-white text-[#174C3C] font-semibold text-[11px] inline-flex items-center gap-1"><i data-lucide="file-text" class="w-3 h-3"></i> Booking Slip</a>`
+                : (!isRefunded
+                  ? `<button onclick="retryCheckoutById('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-lg bg-[#164E3B] hover:bg-[#123B2F] text-white font-semibold text-[11px] transition-colors">Complete / Retry Payment</button>`
+                  : '<span></span>'))}
             <a href="https://wa.me/${doctorData.whatsapp}?text=${encodeURIComponent('Hello Dr. Apkesha, checking appointment ' + a.id)}" target="_blank" rel="noopener noreferrer" class="text-[#174C3C] font-semibold hover:underline inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-[#16A34A] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/></svg><span>WhatsApp Desk</span></a>
           </div>
         </div>
