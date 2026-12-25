@@ -63,6 +63,24 @@ const I18N = {
     heroStat4Val: "Hybrid OPD",
     heroStat4Lbl: "Lunawada",
 
+    // Clinical Quick-Info Bar (Medicare-inspired single-physician utility strip)
+    qiHoursTitle: "OPD & Video Hours",
+    qiHoursLine1: "Mon – Sat: 5:00 PM – 8:30 PM",
+    qiHoursLine2: "Sunday: 9:30 AM – 1:00 PM",
+    qiHoursNote: "Daily online video consultation slots available.",
+    qiHoursLink: "Clinic Timings & Directions",
+    qiFeesTitle: "Consultation Fees",
+    qiOnlineLbl: "Online Video Call",
+    qiClinicLbl: "Lunawada Clinic Visit",
+    qiLangsNote: "Consult in Gujarati, Hindi & English",
+    qiFeesLink: "How Online Consult Works",
+    qiDeskTitle: "Direct Clinic Desk",
+    qiDeskSub: "Call or message for appointment queries. For medical emergencies, dial 108.",
+    qiDeskLink: "Schedule Appointment",
+    prakritiBadge: "Interactive Self-Assessment",
+    prakritiHeading: "Understand Your Prakriti (Ayurvedic Constitution)",
+    prakritiSub: "Answer 4 quick clinical questions to identify your dominant Dosha tendency before booking.",
+
     // Doctor Intro
     introBadge: "Doctor Profile & Credentials",
     introHeading: "Grounded in Classical Ayurveda. Dedicated to Listening.",
@@ -271,6 +289,23 @@ const I18N = {
     heroStat4Val: "હાઇબ્રિડ OPD",
     heroStat4Lbl: "લુણાવાડા",
 
+    qiHoursTitle: "OPD અને વિડીયો સમય",
+    qiHoursLine1: "સોમ – શનિ: સાંજે ૫:૦૦ – ૮:૩૦",
+    qiHoursLine2: "રવિવાર: સવારે ૯:૩૦ – ૧:૦૦",
+    qiHoursNote: "દરરોજ ઓનલાઇન વિડીયો પરામર્શ સ્લોટ ઉપલબ્ધ.",
+    qiHoursLink: "ક્લિનિક સમય અને સરનામું",
+    qiFeesTitle: "પરામર્શ ફી",
+    qiOnlineLbl: "ઓનલાઇન વિડીયો કોલ",
+    qiClinicLbl: "લુણાવાડા ક્લિનિક મુલાકાત",
+    qiLangsNote: "ગુજરાતી, હિન્દી અને અંગ્રેજીમાં પરામર્શ",
+    qiFeesLink: "ઓનલાઇન પરામર્શ પ્રક્રિયા",
+    qiDeskTitle: "ડાયરેક્ટ ક્લિનિક ડેસ્ક",
+    qiDeskSub: "એપોઇન્ટમેન્ટ પૂછપરછ માટે કૉલ/વોટ્સએપ કરો. ઇમરજન્સીમાં 108 પર કૉલ કરો.",
+    qiDeskLink: "એપોઇન્ટમેન્ટ બુક કરો",
+    prakritiBadge: "આયુર્વેદિક સ્વ-મૂલ્યાંકન",
+    prakritiHeading: "તમારી પ્રકૃતિ (દોષ પ્રકાર) જાણો",
+    prakritiSub: "પરામર્શ પહેલાં તમારી મુખ્ય દોષ પ્રકૃતિ જાણવા ૪ સરળ પ્રશ્નોના જવાબ આપો.",
+
     introBadge: "ડૉક્ટર પરિચય અને લાયકાત",
     introHeading: "શાસ્ત્રીય આયુર્વેદ પર આધારિત સહાનુભૂતિપૂર્ણ અને મૂળ-કારણ સારવાર",
     introDegree: "BAMS – બેચલર ઓફ આયુર્વેદિક મેડિસિન એન્ડ સર્જરી",
@@ -466,6 +501,23 @@ const I18N = {
     heroStat3Lbl: "आयुर्वेदिक चिकित्सक",
     heroStat4Val: "हाइब्रिड OPD",
     heroStat4Lbl: "लूणावाडा",
+
+    qiHoursTitle: "OPD और वीडियो समय",
+    qiHoursLine1: "सोम – शनि: शाम 5:00 – 8:30",
+    qiHoursLine2: "रविवार: सुबह 9:30 – 1:00",
+    qiHoursNote: "प्रतिदिन ऑनलाइन वीडियो परामर्श स्लॉट उपलब्ध।",
+    qiHoursLink: "क्लिनिक समय और पता",
+    qiFeesTitle: "परामर्श शुल्क",
+    qiOnlineLbl: "ऑनलाइन वीडियो कॉल",
+    qiClinicLbl: "लूणावाडा क्लिनिक विजिट",
+    qiLangsNote: "गुजराती, हिंदी और अंग्रेज़ी में परामर्श",
+    qiFeesLink: "ऑनलाइन परामर्श प्रक्रिया",
+    qiDeskTitle: "डायरेक्ट क्लिनिक डेस्क",
+    qiDeskSub: "अपॉइंटमेंट पूछताछ के लिए कॉल या व्हाट्सएप करें। आपातकाल में 108 डायल करें।",
+    qiDeskLink: "अपॉइंटमेंट बुक करें",
+    prakritiBadge: "आयुर्वेदिक स्व-मूल्यांकन",
+    prakritiHeading: "अपनी प्रकृति (दोष प्रवृत्ति) जानें",
+    prakritiSub: "परामर्श से पहले अपनी प्रमुख दोष प्रवृत्ति समझने के लिए ४ आसान प्रश्नों के उत्तर दें।",
 
     introBadge: "डॉक्टर परिचय और योग्यता",
     introHeading: "शास्त्रीय आयुर्वेद पर आधारित सहानुभूतिपूर्ण और मूल-कारण उपचार",
@@ -1356,30 +1408,32 @@ function renderServices() {
     const btnText = t('btnCardBook', 'Book Now');
 
     return `
-      <div class="group bg-white rounded-3xl overflow-hidden border border-[#164E3B]/10 shadow-luxury-sm card-hover-lift flex flex-col justify-between h-full">
-        <div class="aspect-[16/9] w-full overflow-hidden bg-[#E7EFE7] border-b border-[#EAE3D3]">
+      <div class="group bg-white rounded-2xl overflow-hidden border border-[#164E3B]/10 shadow-luxury-sm card-hover-lift flex flex-col justify-between h-full">
+        <div class="h-36 w-full overflow-hidden bg-[#E7EFE7] border-b border-[#EAE3D3]">
           <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.alt)}" width="720" height="405" loading="lazy" class="botanical-card-img w-full h-full object-cover">
         </div>
-        <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-5">
-          <div class="flex-1 flex flex-col space-y-4">
+        <div class="p-4 flex-1 flex flex-col justify-between space-y-2.5">
+          <div class="flex-1 flex flex-col space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <div class="w-11 h-11 rounded-xl bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center flex-shrink-0">
-                <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+              <div class="w-8 h-8 rounded-lg bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center flex-shrink-0">
+                <i data-lucide="${s.icon}" class="w-4 h-4"></i>
               </div>
-              <span class="text-sm font-semibold px-3 py-1 rounded-full bg-[#FAF8F2] text-[#164E3B] border border-[#EAE3D3]">
+              <span class="text-[13px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FAF8F2] text-[#164E3B] border border-[#EAE3D3]">
                 ${escapeHtml(s.category)}
               </span>
             </div>
             <div>
-              <h3 class="text-[22px] font-semibold text-[#26312B] leading-snug sm:min-h-[3.5rem]">${escapeHtml(title)}</h3>
-              <p class="text-base text-[#36443D] leading-relaxed mt-2">${escapeHtml(desc)}</p>
+              <h3 class="text-lg font-semibold text-[#26312B] leading-snug">${escapeHtml(title)}</h3>
+              <p class="text-sm text-[#36443D] leading-[1.5] mt-1 line-clamp-3">${escapeHtml(desc)}</p>
             </div>
-            <div class="mt-auto p-4 rounded-xl bg-[#FAF8F2] border border-[#EAE3D3] text-sm text-[#26312B]">
-              <strong class="font-semibold text-[#164E3B]">${currentLang === 'gu' ? 'મુખ્ય લક્ષણો:' : (currentLang === 'hi' ? 'प्रमुख लक्षण:' : 'Indications:')}</strong>
-              <span class="text-[#36443D] block mt-1">${escapeHtml(idealFor)}</span>
+            <div class="mt-auto px-3 py-1.5 rounded-xl bg-[#FAF8F2] border border-[#EAE3D3] text-[13px] leading-snug text-[#26312B]">
+              <div class="line-clamp-2">
+                <strong class="font-semibold text-[#164E3B]">${currentLang === 'gu' ? 'મુખ્ય લક્ષણો:' : (currentLang === 'hi' ? 'प्रमुख लक्षण:' : 'Indications:')}</strong>
+                <span class="text-[#36443D]"> ${escapeHtml(idealFor)}</span>
+              </div>
             </div>
           </div>
-          <div class="pt-4 border-t border-stone-200 flex items-center justify-between gap-2">
+          <div class="pt-2.5 border-t border-stone-200 flex items-center justify-between gap-2">
             <span class="text-[13px] font-medium text-[#3F4D46] whitespace-nowrap">
               ${currentLang === 'gu' ? 'ઓનલાઇન / રૂબરૂ' : (currentLang === 'hi' ? 'ऑनलाइन / प्रत्यक्ष' : 'Online / In-Person')}
             </span>
@@ -1407,28 +1461,28 @@ function renderCertifications() {
     const date = c.date[currentLang] || c.date.en;
 
     return `
-      <article class="bg-white rounded-3xl p-6 sm:p-7 border border-[#EAE3D3] shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-5">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-[#E7EFE7] text-[#164E3B] border border-[#A5B99A]/50 flex items-center justify-center flex-shrink-0">
-              <i data-lucide="${c.icon}" class="w-6 h-6"></i>
+      <article class="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAE3D3] shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-3">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="w-10 h-10 rounded-xl bg-[#E7EFE7] text-[#164E3B] border border-[#A5B99A]/50 flex items-center justify-center flex-shrink-0">
+              <i data-lucide="${c.icon}" class="w-5 h-5"></i>
             </div>
-            <span class="text-[13px] font-semibold px-3 py-1 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B]">
+            <span class="text-[13px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B]">
               ${escapeHtml(badge)}
             </span>
           </div>
-          <div class="p-4 rounded-2xl bg-[#FAF8F2] border border-dashed border-[#B89B62]/60 text-center space-y-1.5">
-            <i data-lucide="file-badge-2" class="w-7 h-7 text-[#164E3B] mx-auto"></i>
-            <p class="text-[13px] font-medium text-[#3F4D46]">${escapeHtml(date)}</p>
+          <div class="px-3 py-2.5 rounded-xl bg-[#FAF8F2] border border-dashed border-[#B89B62]/60 flex items-center gap-2.5">
+            <i data-lucide="file-badge-2" class="w-5 h-5 text-[#164E3B] flex-shrink-0"></i>
+            <p class="text-[13px] font-medium text-[#3F4D46] leading-snug">${escapeHtml(date)}</p>
           </div>
-          <div class="space-y-2">
-            <h3 class="text-[22px] font-semibold text-[#26312B] leading-snug">${escapeHtml(title)}</h3>
+          <div class="space-y-1">
+            <h3 class="text-lg font-semibold text-[#26312B] leading-snug">${escapeHtml(title)}</h3>
             <p class="text-sm font-medium text-[#164E3B]">${escapeHtml(issuer)}</p>
           </div>
         </div>
-        <div class="pt-4 border-t border-[#EAE3D3]">
+        <div class="pt-3 border-t border-[#EAE3D3]">
           <button type="button" onclick="openCertificateModal('${c.id}')"
-            class="w-full py-3 px-4 rounded-xl border border-[#164E3B] text-[#164E3B] hover:bg-[#164E3B] hover:text-white font-semibold text-[15px] transition-colors flex items-center justify-center gap-2">
+            class="w-full py-2 px-4 rounded-xl border border-[#164E3B] text-[#164E3B] hover:bg-[#164E3B] hover:text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2">
             <i data-lucide="eye" class="w-4 h-4"></i>
             <span>${escapeHtml(btnText)}</span>
           </button>
@@ -1449,23 +1503,23 @@ function renderTestimonials() {
     const quoteText = item.quote[currentLang] || item.quote.en;
 
     return `
-      <article class="bg-white rounded-3xl p-6 sm:p-7 border border-[#EAE3D3] shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-5">
-        <div class="space-y-4">
+      <article class="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAE3D3] shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-3">
+        <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B] text-[13px] font-semibold">
+            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B] text-[13px] font-semibold">
               <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
               <span>${escapeHtml(modeText)}</span>
             </span>
           </div>
-          <p class="text-base text-[#26312B] leading-relaxed">${escapeHtml(quoteText)}</p>
+          <p class="text-[15px] text-[#26312B] leading-snug">${escapeHtml(quoteText)}</p>
         </div>
-        <div class="pt-4 border-t border-[#EAE3D3] flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-full bg-[#164E3B] text-[#FAF8F2] font-semibold text-sm flex items-center justify-center flex-shrink-0 border border-[#B89B62]/60">
+        <div class="pt-3 border-t border-[#EAE3D3] flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-[#164E3B] text-white font-semibold text-xs flex items-center justify-center flex-shrink-0 border border-white/40">
             ${escapeHtml(item.initials)}
           </div>
           <div class="min-w-0">
             <div class="text-sm font-semibold text-[#26312B]">${currentLang === 'gu' ? 'દર્દી પ્રતિભાવ (પ્લેસહોલ્ડર)' : (currentLang === 'hi' ? 'रोगी अनुभव (प्लेसहोल्डर)' : 'Verified Patient Slot (Placeholder)')}</div>
-            <div class="text-[13px] text-[#3F4D46]">${escapeHtml(concernText)}</div>
+            <div class="text-[13px] text-[#3F4D46] truncate">${escapeHtml(concernText)}</div>
           </div>
         </div>
       </article>
@@ -1532,11 +1586,11 @@ function renderFaqs() {
     const a = f.a[currentLang] || f.a.en;
     return `
       <div class="border border-[#EDE5D5] rounded-2xl overflow-hidden bg-white shadow-luxury-sm">
-        <button onclick="toggleFaqItem(this)" class="w-full p-5 text-left font-semibold text-[#23302A] flex items-center justify-between gap-4 hover:bg-[#FAF8F1] transition-colors" aria-expanded="false">
-          <span class="text-base leading-snug">${escapeHtml(q)}</span>
-          <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-[#174C3C] flex-shrink-0 transition-transform duration-200"></i>
+        <button onclick="toggleFaqItem(this)" class="w-full px-5 py-3.5 text-left font-semibold text-[#23302A] flex items-center justify-between gap-4 hover:bg-[#FAF8F1] transition-colors" aria-expanded="false">
+          <span class="text-[15.5px] leading-snug">${escapeHtml(q)}</span>
+          <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-[#174C3C] flex-shrink-0 transition-transform duration-200"></i>
         </button>
-        <div class="faq-content hidden px-5 pb-5 text-base text-[#36443D] leading-relaxed border-t border-stone-100 pt-4 bg-[#FAF8F1]/40">
+        <div class="faq-content hidden px-5 pb-4 text-[15px] text-[#36443D] leading-relaxed border-t border-stone-100 pt-3 bg-[#FAF8F1]/40">
           ${escapeHtml(a)}
         </div>
       </div>
@@ -2343,7 +2397,7 @@ function openPaymentCheckoutModal(appData, bookingMeta = {}) {
       <div class="space-y-2">
         <button id="btnPayRazorpay" onclick="launchRazorpayById('${escapeHtml(appData.id)}')"
           class="w-full py-3 px-4 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors">
-          <i data-lucide="lock" class="w-4 h-4 text-[#B89B62]"></i>
+          <i data-lucide="lock" class="w-4 h-4 text-white"></i>
           <span>Pay ₹${parseFloat(appData.fee).toFixed(0)} Securely via Razorpay</span>
         </button>
 
@@ -2578,7 +2632,7 @@ function renderRequestSubmittedScreen(app, payAtClinic = false) {
       </div>
       <a href="https://wa.me/${doctorData.whatsapp}?text=${waMsg}" target="_blank" rel="noopener noreferrer"
         class="w-full py-3 px-4 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-[#FAF8F2] font-semibold flex items-center justify-center gap-2 transition-colors">
-        <i data-lucide="message-circle" class="w-4 h-4 text-[#B89B62]"></i>
+        <svg class="w-4 h-4 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/></svg>
         <span>Send Reference on WhatsApp</span>
       </a>
       <button onclick="closeBookingModal()" class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">Close</button>
@@ -2631,12 +2685,12 @@ function renderPaymentSuccessScreen(app, payment) {
       <div class="space-y-2">
         <a href="${pdfUrl}" target="_blank" download="Receipt_${escapeHtml(app.id)}.pdf"
           class="w-full py-3 px-4 rounded-xl bg-[#174C3C] hover:bg-[#0f3529] text-white font-semibold flex items-center justify-center gap-2">
-          <i data-lucide="download" class="w-4 h-4 text-[#B89A5A]"></i>
+          <i data-lucide="download" class="w-4 h-4 text-white"></i>
           <span>Download Official PDF Receipt</span>
         </a>
         <a href="https://wa.me/${doctorData.whatsapp}?text=${waMsg}" target="_blank" rel="noopener noreferrer"
           class="w-full py-2.5 px-4 rounded-xl bg-[#FAF8F2] hover:bg-[#E7EFE7] text-[#164E3B] border border-[#164E3B]/20 font-semibold flex items-center justify-center gap-2 transition-colors">
-          <i data-lucide="message-circle" class="w-4 h-4 text-[#164E3B]"></i>
+          <svg class="w-4 h-4 text-[#16A34A] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/></svg>
           <span>Message Clinic on WhatsApp</span>
         </a>
         <button onclick="closeBookingModal()" class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">Close</button>
@@ -2748,7 +2802,7 @@ function renderMyBookingsList() {
               : (!isClinic && !isRefunded
                 ? `<button onclick="retryCheckoutById('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-lg bg-[#164E3B] hover:bg-[#123B2F] text-white font-semibold text-[11px] transition-colors">Complete / Retry Payment</button>`
                 : '<span></span>')}
-            <a href="https://wa.me/${doctorData.whatsapp}?text=${encodeURIComponent('Hello Dr. Apkesha, checking appointment ' + a.id)}" target="_blank" rel="noopener noreferrer" class="text-[#174C3C] font-semibold hover:underline">WhatsApp Desk</a>
+            <a href="https://wa.me/${doctorData.whatsapp}?text=${encodeURIComponent('Hello Dr. Apkesha, checking appointment ' + a.id)}" target="_blank" rel="noopener noreferrer" class="text-[#174C3C] font-semibold hover:underline inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-[#16A34A] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/></svg><span>WhatsApp Desk</span></a>
           </div>
         </div>
       `;
@@ -2915,8 +2969,8 @@ function renderPrakritiQuiz() {
         <h4 class="font-sans text-2xl font-bold text-[#23302A]">${res.name}</h4>
         <p class="text-xs sm:text-sm text-stone-600 max-w-lg mx-auto">${res.desc}</p>
         <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <button onclick="resetPrakritiQuiz()" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-semibold hover:bg-white">Retake Quiz</button>
-          <a href="/book-appointment" class="px-5 py-2.5 rounded-xl bg-[#164E3B] text-white text-sm font-semibold">Discuss with Dr. Apkesha</a>
+          <button onclick="resetPrakritiQuiz()" class="px-4 py-2 rounded-xl border border-stone-300 text-sm font-semibold text-[#26312B] hover:bg-white">Retake Quiz</button>
+          <a href="/book-appointment" class="px-5 py-2.5 rounded-xl bg-[#C85A0A] hover:bg-[#A94708] text-white text-sm font-semibold transition-colors">Discuss with Dr. Apkesha</a>
         </div>
       </div>
     `;
@@ -2935,7 +2989,7 @@ function renderPrakritiQuiz() {
         ${qObj.options.map(opt => `
           <button onclick="answerPrakriti('${opt.dosha}')" class="w-full p-3.5 rounded-xl border border-stone-200 bg-white hover:border-[#174C3C] text-left text-xs sm:text-sm font-medium text-[#23302A] flex items-center justify-between">
             <span>${escapeHtml(opt.text[currentLang] || opt.text.en)}</span>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400"></i>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#46544D] flex-shrink-0"></i>
           </button>
         `).join('')}
       </div>
@@ -3055,7 +3109,7 @@ function showToast(msg, isError = false) {
   if (!toast) return;
   toast.style.background = isError ? '#991B1B' : '#174C3C';
   toast.innerHTML = `
-    <i data-lucide="${isError ? 'alert-circle' : 'info'}" class="w-4 h-4 text-[#B89A5A] flex-shrink-0"></i>
+    <i data-lucide="${isError ? 'alert-circle' : 'info'}" class="w-4 h-4 text-white flex-shrink-0"></i>
     <span>${escapeHtml(msg)}</span>
   `;
   toast.classList.remove('hidden', 'opacity-0');

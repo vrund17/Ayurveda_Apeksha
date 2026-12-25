@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth home-page">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -95,22 +95,22 @@
 
       <div class="flex items-center gap-3 sm:gap-4 text-stone-100 text-[13px] flex-shrink-0">
         <a href="tel:+918347675394" class="doc-phone-link hover:text-white flex items-center gap-1.5 transition-colors font-semibold whitespace-nowrap">
-          <i data-lucide="phone" class="w-4 h-4 text-[#E8B58B] flex-shrink-0"></i>
+          <i data-lucide="phone" class="w-4 h-4 text-white flex-shrink-0"></i>
           <span class="doc-phone hidden sm:inline">+91 83476 75394</span>
           <span class="sm:hidden">Call</span>
         </a>
 
         <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" title="WhatsApp Clinic" aria-label="WhatsApp Clinic"
-          class="doc-whatsapp-link inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/15 hover:bg-[#C85A0A] text-[#E8B58B] hover:text-white transition-colors flex-shrink-0">
+          class="doc-whatsapp-link inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/35 transition-colors flex-shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
           </svg>
         </a>
 
-        <button onclick="openMyBookingsModal()" class="hidden sm:flex hover:text-amber-200 items-center gap-1.5 transition-colors text-[13px] whitespace-nowrap font-medium">
-          <i data-lucide="calendar" class="w-4 h-4 text-[#E8B58B] flex-shrink-0"></i>
+        <button onclick="openMyBookingsModal()" class="hidden sm:flex hover:text-white/80 items-center gap-1.5 transition-colors text-[13px] whitespace-nowrap font-medium">
+          <i data-lucide="calendar" class="w-4 h-4 text-white flex-shrink-0"></i>
           <span data-i18n="myBookingsLabel">My Bookings</span>
-          <span class="font-bold text-amber-200 my-bookings-count"></span>
+          <span class="font-bold text-white my-bookings-count"></span>
         </button>
       </div>
     </div>
@@ -121,8 +121,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-3">
       <!-- Brand Logo & Text (Ayurveda Apeksha / Dr. Apkesha Patel · BAMS) -->
       <a href="/" class="flex items-center gap-3 group flex-shrink-0">
-        <div class="w-10 h-10 rounded-2xl bg-forest flex items-center justify-center shadow-sm border border-gold/40 flex-shrink-0">
-          <i data-lucide="leaf" class="w-5 h-5 text-gold"></i>
+        <div class="w-10 h-10 rounded-2xl bg-forest flex items-center justify-center shadow-sm border border-white/40 flex-shrink-0">
+          <i data-lucide="leaf" class="w-5 h-5 text-white"></i>
         </div>
         <div class="flex flex-col leading-tight">
           <span class="text-lg sm:text-xl font-bold text-charcoal whitespace-nowrap tracking-tight">Ayurveda Apeksha</span>
@@ -173,7 +173,7 @@
 
         <a href="/book-appointment"
           class="btn-book-nav bg-forest hover:bg-forest-dark text-ivory shadow-sm transition-colors flex items-center gap-2 whitespace-nowrap">
-          <i data-lucide="calendar" class="w-4 h-4 text-gold"></i>
+          <i data-lucide="calendar" class="w-4 h-4 text-white"></i>
           <span data-i18n="btnBookNow">Schedule Appointment</span>
         </a>
       </div>
@@ -236,15 +236,15 @@
   <main id="pageContent" class="page-transition-content min-h-[60vh]">
 
     <!-- ================= 1. HERO SECTION ================= -->
-    <section class="relative py-8 sm:py-12 lg:py-14 bg-luxury-mesh border-b border-beige overflow-hidden">
+    <section id="heroSection" class="relative py-6 sm:py-8 lg:py-8 bg-luxury-mesh border-b border-beige overflow-hidden">
       <svg class="hidden md:block absolute -left-16 bottom-4 w-72 h-72 text-forest/[0.045] pointer-events-none botanical-sway" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
         <path d="M25 180C45 120 85 75 160 35"/>
         <path d="M55 140C35 110 42 75 72 62C78 96 68 122 55 140Z" fill="currentColor" fill-opacity="0.35"/>
         <path d="M95 102C82 72 95 40 128 32C128 65 112 88 95 102Z" fill="currentColor" fill-opacity="0.35"/>
         <path d="M122 72C145 78 170 65 178 40C148 38 130 52 122 72Z" fill="currentColor" fill-opacity="0.25"/>
       </svg>
-      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
           <div class="lg:col-span-7 space-y-5">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sage-soft border border-sage/70 text-forest text-[13px] font-bold uppercase tracking-[0.12em]">
@@ -259,33 +259,20 @@
               Experience personalised Ayurvedic healthcare guidance with Dr. Apkesha Patel, combining traditional Ayurvedic principles with a compassionate, patient-focused approach.
             </p>
 
-            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-beige shadow-luxury-sm">
-              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5 text-sm text-charcoal font-medium">
-                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-forest flex-shrink-0"></i><span>BAMS – Bachelor of Ayurvedic Medicine &amp; Surgery</span></li>
-                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-forest flex-shrink-0"></i><span>4+ Years Healthcare Experience</span></li>
-                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-forest flex-shrink-0"></i><span>AYUSH Medical Officer Experience</span></li>
-                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-forest flex-shrink-0"></i><span>Online Consultations Across India</span></li>
-                <li class="flex items-center gap-2 sm:col-span-2">
-                  <i data-lucide="map-pin" class="w-4 h-4 text-[#C85A0A] flex-shrink-0"></i>
-                  <a href="https://www.google.com/maps/search/?api=1&query=Lunawada%2C+Mahisagar%2C+Gujarat%2C+India" target="_blank" rel="noopener noreferrer" class="hover:text-[#C85A0A] hover:underline transition-colors">
-                    In-Person Consultations in Lunawada, Mahisagar, Gujarat
-                  </a>
-                </li>
-              </ul>
-            </div>
-
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
               <a href="/book-appointment" class="py-3.5 px-7 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-semibold text-base shadow-sm transition-colors flex items-center justify-center gap-2">
-                <i data-lucide="calendar-check" class="w-5 h-5 text-gold"></i>
+                <i data-lucide="calendar-check" class="w-5 h-5 text-white"></i>
                 <span data-i18n="heroBtnBook">Schedule Appointment</span>
               </a>
               <a href="#about" class="py-3.5 px-6 rounded-xl border border-stone-300 bg-white hover:bg-sage-soft text-charcoal font-semibold text-base transition-colors flex items-center justify-center gap-2">
                 <i data-lucide="user" class="w-5 h-5 text-forest"></i>
                 <span data-i18n="heroBtnMeet">Meet Dr. Apkesha</span>
               </a>
-              <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="doc-whatsapp-link py-3.5 px-5 rounded-xl bg-white hover:bg-sage-soft text-forest border border-sage font-semibold text-base transition-colors flex items-center justify-center gap-2">
-                <i data-lucide="message-circle" class="w-5 h-5 text-forest"></i>
-                <span data-i18n="btnWhatsApp">WhatsApp</span>
+              <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat on WhatsApp"
+                class="doc-whatsapp-link py-3.5 px-4 rounded-xl bg-white hover:bg-sage-soft border border-sage transition-colors flex items-center justify-center shadow-2xs">
+                <svg class="w-6 h-6 text-[#16A34A] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
+                </svg>
               </a>
             </div>
 
@@ -315,53 +302,35 @@
 
           <!-- Right Column: Physician Credential Card & Botanical Visual -->
           <div class="lg:col-span-5">
-            <div id="heroRightCard" class="bg-white rounded-3xl p-4 sm:p-5 shadow-luxury-lg border border-beige space-y-3.5 max-w-md mx-auto">
-              <div class="editorial-frame rounded-2xl p-5 text-ivory overflow-hidden">
-                <svg class="absolute -right-8 -top-8 w-36 h-36 text-gold/10 pointer-events-none" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <div id="heroRightCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-luxury-lg border border-beige space-y-4 w-full max-w-[510px] mx-auto lg:ml-auto">
+              <div class="editorial-frame rounded-2xl p-5 sm:p-6 text-ivory overflow-hidden">
+                <svg class="absolute -right-8 -top-8 w-36 h-36 text-white/10 pointer-events-none" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
                   <path d="M95 18C65 20 35 45 25 85c28-5 58-30 70-67z"/>
                   <path d="M25 85C45 62 72 40 95 18"/>
                 </svg>
                 <div class="relative z-10 flex items-center gap-4">
-                  <div class="w-16 h-16 rounded-full bg-ivory text-forest flex items-center justify-center text-xl font-bold flex-shrink-0 border-2 border-[#D97732] shadow-md">
+                  <div class="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-ivory text-forest flex items-center justify-center text-xl font-bold flex-shrink-0 border-2 border-white shadow-md">
                     <span>AP</span>
                   </div>
                   <div class="min-w-0 text-left space-y-1">
-                    <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 border border-[#E8B58B]/60 text-[13px] font-semibold text-[#FFF3E7]">
+                    <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 border border-white/40 text-[13px] font-semibold text-white">
                       Verified BAMS Physician
                     </div>
-                    <h2 class="text-[22px] font-bold text-white doc-name leading-tight">Dr. Apkesha Patel</h2>
-                    <p class="text-[13px] font-semibold text-amber-200 doc-degree leading-snug">BAMS – Bachelor of Ayurvedic Medicine &amp; Surgery</p>
+                    <h2 class="text-[22px] sm:text-2xl font-bold text-white doc-name leading-tight">Dr. Apkesha Patel</h2>
+                    <p class="text-[13px] font-semibold text-white/95 doc-degree leading-snug">BAMS – Bachelor of Ayurvedic Medicine &amp; Surgery</p>
                     <p class="text-[13px] text-stone-100 leading-snug">AYUSH Medical Officer • Govt. PHC, Gujarat</p>
                   </div>
                 </div>
               </div>
 
-              <div class="space-y-2 text-sm text-charcoal bg-ivory p-3.5 rounded-2xl border border-beige">
-                <div class="flex items-start gap-2.5">
-                  <i data-lucide="video" class="w-4 h-4 text-forest flex-shrink-0 mt-1"></i>
-                  <div><strong>Online OPD (<span class="doc-online-fee">₹600</span>):</strong> Pan-India &amp; Global Video Call</div>
-                </div>
-                <div class="flex items-start gap-2.5">
-                  <i data-lucide="map-pin" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-1"></i>
-                  <div>
-                    <strong>Clinic Visit (<span class="doc-inclinic-fee">₹500</span>):</strong>
-                    <a href="https://www.google.com/maps/search/?api=1&query=Lunawada%2C+Mahisagar%2C+Gujarat%2C+India" target="_blank" rel="noopener noreferrer" class="doc-address hover:text-[#C85A0A] hover:underline">Lunawada, Mahisagar, Gujarat 389230</a>
-                  </div>
-                </div>
-                <div class="flex items-start gap-2.5">
-                  <i data-lucide="languages" class="w-4 h-4 text-forest flex-shrink-0 mt-1"></i>
-                  <div><strong>Languages:</strong> Gujarati (ગુજરાતી), Hindi (हिन्दी), English</div>
-                </div>
-              </div>
-
-              <div class="aspect-[2/1] w-full rounded-2xl overflow-hidden bg-sage-soft border border-beige shadow-xs">
+              <div class="h-52 sm:h-60 w-full rounded-2xl overflow-hidden bg-sage-soft border border-beige shadow-xs">
                 <img src="assets/botanical/hero-tulsi-botanicals.webp"
                   alt="Fresh Tulsi Holy Basil branches, Neem leaves, golden turmeric roots, and handcrafted wooden mortar on warm travertine stone"
                   width="960" height="540" fetchpriority="high"
                   class="w-full h-full object-cover object-center">
               </div>
 
-              <div class="flex items-center justify-between text-sm bg-white px-4 py-2.5 rounded-xl border border-beige">
+              <div class="flex items-center justify-between text-sm bg-white px-4 py-3 rounded-xl border border-beige">
                 <span class="font-semibold text-[#36443D] flex items-center gap-2">
                   <i data-lucide="phone-call" class="w-4 h-4 text-[#C85A0A]"></i> Direct Clinic Line
                 </span>
@@ -374,20 +343,97 @@
       </div>
     </section>
 
-    <!-- ================= 2. ABOUT DR. APKESHA PATEL ================= -->
-    <section id="about" data-reveal class="py-16 sm:py-20 bg-white border-b border-beige">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+    <!-- ================= 1B. CLINICAL QUICK-INFO STRIP ================= -->
+    <section id="clinic-highlights" class="relative z-20 py-10 sm:py-12 bg-white border-b border-beige">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid grid-cols-1 md:grid-cols-3 rounded-3xl overflow-hidden shadow-luxury-md border border-beige">
 
-          <div class="lg:col-span-7 space-y-6">
-            <div class="space-y-3">
-              <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage/70" data-i18n="introBadge">Doctor Profile &amp; Credentials</span>
-              <h2 data-i18n="introHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal leading-[1.2]">
+          <!-- Card 1: OPD Hours -->
+          <div class="bg-forest text-ivory p-7 sm:p-8 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="clock" class="w-5 h-5 text-white"></i>
+                </span>
+                <h3 class="font-sans text-lg font-bold text-white" data-i18n="qiHoursTitle">OPD &amp; Video Hours</h3>
+              </div>
+              <div class="space-y-1.5 text-sm text-stone-100 tabular-nums pt-1">
+                <div class="font-semibold text-white" data-i18n="qiHoursLine1">Mon – Sat: 5:00 PM – 8:30 PM</div>
+                <div class="font-semibold text-white" data-i18n="qiHoursLine2">Sunday: 9:30 AM – 1:00 PM</div>
+                <p class="text-[13px] text-emerald-100/90 pt-0.5" data-i18n="qiHoursNote">Daily online video consultation slots available.</p>
+              </div>
+            </div>
+            <a href="/offline-consultation" class="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-white/85 transition-colors w-fit">
+              <span data-i18n="qiHoursLink">Clinic Timings &amp; Directions</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+
+          <!-- Card 2: Fees & Languages -->
+          <div class="bg-ivory text-charcoal p-7 sm:p-8 border-y md:border-y-0 md:border-x border-beige flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-sage-soft border border-sage flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="stethoscope" class="w-5 h-5 text-forest"></i>
+                </span>
+                <h3 class="font-sans text-lg font-bold text-charcoal" data-i18n="qiFeesTitle">Consultation Fees</h3>
+              </div>
+              <div class="space-y-2 pt-1 text-sm">
+                <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-beige">
+                  <span class="font-medium text-[#36443D]" data-i18n="qiOnlineLbl">Online Video Call</span>
+                  <span class="font-bold text-forest tabular-nums doc-online-fee">₹600</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-beige">
+                  <span class="font-medium text-[#36443D]" data-i18n="qiClinicLbl">Lunawada Clinic Visit</span>
+                  <span class="font-bold text-forest tabular-nums doc-offline-fee">₹500</span>
+                </div>
+                <p class="text-[13px] font-medium text-forest" data-i18n="qiLangsNote">Consult in Gujarati, Hindi &amp; English</p>
+              </div>
+            </div>
+            <a href="/online-consultation" class="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-[#C85A0A] transition-colors w-fit">
+              <span data-i18n="qiFeesLink">How Online Consult Works</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+
+          <!-- Card 3: Direct Desk & Booking -->
+          <div class="bg-[#C85A0A] text-white p-7 sm:p-8 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="phone" class="w-5 h-5 text-white"></i>
+                </span>
+                <h3 class="font-sans text-lg font-bold text-white" data-i18n="qiDeskTitle">Direct Clinic Desk</h3>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                <a href="tel:+918347675394" class="block text-xl font-bold text-white hover:underline tabular-nums doc-phone-link doc-phone">+91 83476 75394</a>
+                <p class="text-[13px] text-amber-50 leading-relaxed" data-i18n="qiDeskSub">Call or message for appointment queries. For medical emergencies, dial 108.</p>
+              </div>
+            </div>
+            <a href="/book-appointment" class="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-ivory text-[#C85A0A] font-semibold text-sm shadow-xs transition-colors w-fit">
+              <i data-lucide="calendar" class="w-4 h-4 text-[#C85A0A]"></i>
+              <span data-i18n="qiDeskLink">Schedule Appointment</span>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. ABOUT DR. APKESHA PATEL ================= -->
+    <section id="about" data-reveal class="viewport-section py-5 sm:py-6 bg-white border-b border-beige">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+
+          <div class="lg:col-span-7 space-y-3.5">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1 rounded-full border border-sage/70" data-i18n="introBadge">Doctor Profile &amp; Credentials</span>
+              <h2 data-i18n="introHeading" class="text-[26px] sm:text-[32px] font-bold text-charcoal leading-[1.18]">
                 Grounded in Classical Ayurveda. Dedicated to Listening.
               </h2>
             </div>
 
-            <div class="text-[#36443D] text-base sm:text-lg leading-[1.65] space-y-4">
+            <div class="text-[#36443D] text-[15px] sm:text-base leading-[1.58] space-y-2">
               <p data-i18n="introBio1">
                 Dr. Apkesha Patel is an experienced Ayurvedic physician dedicated to patient-centered, root-cause healing. Having served as an AYUSH Medical Officer at a Government Primary Health Centre in Gujarat, she brings 4+ years of grounded frontline healthcare experience.
               </p>
@@ -396,40 +442,40 @@
               </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="p-4 sm:p-5 rounded-2xl border border-beige bg-ivory space-y-1.5">
-                <div class="flex items-center gap-2 text-forest font-semibold text-base"><i data-lucide="activity" class="w-4 h-4 text-[#C85A0A]"></i><span>Classical Nadi Pariksha</span></div>
-                <p class="text-sm text-[#36443D]">Traditional assessment of Tridosha balance, Prakriti, and digestive Agni.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl border border-beige bg-ivory space-y-0.5">
+                <div class="flex items-center gap-2 text-forest font-semibold text-sm sm:text-[15px]"><i data-lucide="activity" class="w-4 h-4 text-[#C85A0A]"></i><span>Classical Nadi Pariksha</span></div>
+                <p class="text-[13px] text-[#36443D] leading-snug">Traditional assessment of Tridosha balance, Prakriti, and digestive Agni.</p>
               </div>
-              <div class="p-4 sm:p-5 rounded-2xl border border-beige bg-ivory space-y-1.5">
-                <div class="flex items-center gap-2 text-forest font-semibold text-base"><i data-lucide="utensils" class="w-4 h-4"></i><span>Pathya-Apathya Nutrition</span></div>
-                <p class="text-sm text-[#36443D]">Practical dietary guidance suited to your constitution and household kitchen.</p>
+              <div class="p-3 rounded-xl border border-beige bg-ivory space-y-0.5">
+                <div class="flex items-center gap-2 text-forest font-semibold text-sm sm:text-[15px]"><i data-lucide="utensils" class="w-4 h-4"></i><span>Pathya-Apathya Nutrition</span></div>
+                <p class="text-[13px] text-[#36443D] leading-snug">Practical dietary guidance suited to your constitution and household kitchen.</p>
               </div>
-              <div class="p-4 sm:p-5 rounded-2xl border border-beige bg-ivory space-y-1.5">
-                <div class="flex items-center gap-2 text-forest font-semibold text-base"><i data-lucide="shield" class="w-4 h-4"></i><span>Ethical Shastriya Care</span></div>
-                <p class="text-sm text-[#36443D]">Authentic classical Ayurvedic preparations prescribed safely and transparently.</p>
+              <div class="p-3 rounded-xl border border-beige bg-ivory space-y-0.5">
+                <div class="flex items-center gap-2 text-forest font-semibold text-sm sm:text-[15px]"><i data-lucide="shield" class="w-4 h-4"></i><span>Ethical Shastriya Care</span></div>
+                <p class="text-[13px] text-[#36443D] leading-snug">Authentic classical Ayurvedic preparations prescribed safely and transparently.</p>
               </div>
-              <div class="p-4 sm:p-5 rounded-2xl border border-beige bg-ivory space-y-1.5">
-                <div class="flex items-center gap-2 text-forest font-semibold text-base"><i data-lucide="message-square" class="w-4 h-4 text-[#C85A0A]"></i><span>Trilingual Consultations</span></div>
-                <p class="text-sm text-[#36443D]">Comfortable communication in Gujarati (ગુજરાતી), Hindi (हिन्दी), and English.</p>
+              <div class="p-3 rounded-xl border border-beige bg-ivory space-y-0.5">
+                <div class="flex items-center gap-2 text-forest font-semibold text-sm sm:text-[15px]"><i data-lucide="message-square" class="w-4 h-4 text-[#C85A0A]"></i><span>Trilingual Consultations</span></div>
+                <p class="text-[13px] text-[#36443D] leading-snug">Comfortable communication in Gujarati (ગુજરાતી), Hindi (हिन्दी), and English.</p>
               </div>
             </div>
 
-            <div class="p-4 sm:p-5 rounded-2xl bg-ivory border border-beige grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="p-3 rounded-xl bg-ivory border border-beige grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
               <div class="flex items-center justify-between text-charcoal font-semibold">
                 <span class="flex items-center gap-1.5 text-forest"><i data-lucide="map-pin" class="w-4 h-4 text-[#C85A0A]"></i> In-Person Practice</span>
                 <a href="https://www.google.com/maps/search/?api=1&query=Lunawada%2C+Mahisagar%2C+Gujarat%2C+India" target="_blank" rel="noopener noreferrer" class="hover:text-[#C85A0A] hover:underline">Lunawada, Mahisagar</a>
               </div>
-              <div class="flex items-center justify-between text-charcoal font-semibold sm:border-l sm:border-beige/80 sm:pl-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-beige/70">
+              <div class="flex items-center justify-between text-charcoal font-semibold sm:border-l sm:border-beige/80 sm:pl-4 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-beige/70">
                 <span class="flex items-center gap-1.5 text-forest"><i data-lucide="globe" class="w-4 h-4 text-gold"></i> Online Video OPD</span>
                 <span>Across India &amp; Abroad</span>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-4 pt-1">
-              <button onclick="openDoctorStoryModal()" class="py-3 px-6 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-semibold text-[15px] transition-colors flex items-center gap-2 shadow-sm">
+            <div class="flex flex-wrap items-center gap-4 pt-0.5">
+              <button onclick="openDoctorStoryModal()" class="py-2.5 px-5 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-semibold text-[15px] transition-colors flex items-center gap-2 shadow-sm">
                 <span data-i18n="introBtnStory">Know Your Doctor</span>
-                <i data-lucide="book-open" class="w-4 h-4 text-gold"></i>
+                <i data-lucide="book-open" class="w-4 h-4 text-white"></i>
               </button>
               <a href="/about" class="text-[15px] font-semibold text-forest hover:text-[#C85A0A] hover:underline flex items-center gap-1.5 transition-colors">
                 <span>View Full Credentials Page</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -437,33 +483,33 @@
             </div>
           </div>
 
-          <div class="lg:col-span-5 space-y-5">
-            <div class="editorial-frame rounded-3xl p-6 sm:p-7 text-ivory space-y-4 overflow-hidden">
-              <div class="relative z-10 space-y-4">
-                <div class="flex items-center justify-between text-[13px] uppercase tracking-[0.12em] text-amber-200 font-semibold border-b border-white/15 pb-3">
+          <div class="lg:col-span-5 space-y-3.5">
+            <div class="editorial-frame rounded-2xl p-5 text-ivory space-y-3 overflow-hidden">
+              <div class="relative z-10 space-y-3">
+                <div class="flex items-center justify-between text-[13px] uppercase tracking-[0.12em] text-white/90 font-semibold border-b border-white/15 pb-2">
                   <span>Clinical Profile</span>
                   <span>BAMS • 4+ Yrs</span>
                 </div>
-                <blockquote class="text-lg sm:text-xl font-medium leading-relaxed text-white">
+                <blockquote class="text-base sm:text-[17px] font-medium leading-relaxed text-white">
                   “True healing begins by listening calmly, identifying the root cause, and restoring the body's natural equilibrium.”
                 </blockquote>
-                <div class="pt-3.5 border-t border-white/15 space-y-1">
-                  <p class="text-xl font-bold text-white doc-name">Dr. Apkesha Patel</p>
-                  <p class="text-sm text-amber-200 font-semibold doc-degree" data-i18n="introDegree">BAMS – Bachelor of Ayurvedic Medicine and Surgery</p>
-                  <p class="text-sm text-stone-100">Former AYUSH Medical Officer • Govt. PHC, Gujarat</p>
-                  <p class="text-[13px] text-stone-200 pt-0.5">Medical Registration No.: Verified Record Available at Clinic Desk</p>
+                <div class="pt-2.5 border-t border-white/15 space-y-0.5">
+                  <p class="text-lg font-bold text-white doc-name">Dr. Apkesha Patel</p>
+                  <p class="text-sm text-white/95 font-semibold doc-degree" data-i18n="introDegree">BAMS – Bachelor of Ayurvedic Medicine and Surgery</p>
+                  <p class="text-[13px] text-stone-100">Former AYUSH Medical Officer • Govt. PHC, Gujarat</p>
+                  <p class="text-[13px] text-stone-200">Medical Registration No.: Verified Record at Clinic Desk</p>
                 </div>
               </div>
             </div>
 
-            <div class="bg-ivory rounded-3xl p-3.5 border border-beige shadow-luxury-sm overflow-hidden">
-              <div class="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-sage-soft">
+            <div class="bg-ivory rounded-2xl p-3 border border-beige shadow-luxury-sm overflow-hidden">
+              <div class="h-44 sm:h-48 w-full rounded-xl overflow-hidden bg-sage-soft">
                 <img src="assets/botanical/doctor-mortar-roots.webp"
                   alt="Stone mortar and pestle with dried Ashwagandha roots, Neem sprig, whole Amla fruits, and amber herbal oil apothecary bottles"
                   width="840" height="630" loading="lazy"
                   class="w-full h-full object-cover">
               </div>
-              <p class="text-sm text-[#36443D] font-medium px-2 pt-3 pb-1 flex items-center gap-2">
+              <p class="text-[13px] text-[#36443D] font-medium px-1.5 pt-2.5 flex items-center gap-2">
                 <i data-lucide="sprout" class="w-4 h-4 text-[#C85A0A] flex-shrink-0"></i>
                 <span>Classical Shastriya preparations, roots &amp; botanicals</span>
               </p>
@@ -475,87 +521,87 @@
     </section>
 
     <!-- ================= 3. SERVICES & CONSULTATION OPTIONS ================= -->
-    <section id="services" data-reveal class="py-16 sm:py-22 bg-luxury-mesh border-b border-beige">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="text-center max-w-3xl mx-auto space-y-3">
-          <span class="inline-block text-[13px] font-bold uppercase tracking-widest text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage" data-i18n="servicesBadge">Consultation Services</span>
-          <h2 data-i18n="servicesHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal">Personalised Ayurvedic Consultations</h2>
-          <p data-i18n="servicesSub" class="text-[#36443D] text-base sm:text-lg">Ethical, individualised healthcare guidance tailored to your unique Prakriti (constitution) and health history.</p>
+    <section id="services" data-reveal class="py-6 sm:py-8 bg-luxury-mesh border-b border-beige">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3.5">
+        <div class="text-center max-w-3xl mx-auto space-y-2">
+          <span class="inline-block text-[13px] font-bold uppercase tracking-widest text-forest bg-sage-soft px-4 py-1 rounded-full border border-sage" data-i18n="servicesBadge">Consultation Services</span>
+          <h2 data-i18n="servicesHeading" class="text-[28px] sm:text-[32px] font-bold text-charcoal">Personalised Ayurvedic Consultations</h2>
+          <p data-i18n="servicesSub" class="text-[#36443D] text-base">Ethical, individualised healthcare guidance tailored to your unique Prakriti (constitution) and health history.</p>
         </div>
 
-        <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </div>
     </section>
 
     <!-- Online & In-Person Consultation Modes -->
-    <section id="consultation-modes" data-reveal class="py-16 sm:py-22 bg-white border-b border-beige">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="text-center max-w-3xl mx-auto space-y-3">
-          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage/70" data-i18n="modesBadge">Consultation Options</span>
-          <h2 data-i18n="modesHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal">Online &amp; In-Person Consultations</h2>
-          <p data-i18n="modesSub" class="text-[#36443D] text-base sm:text-lg">Choose remote video consultation from home or visit our clinic in Lunawada, Mahisagar.</p>
+    <section id="consultation-modes" data-reveal class="viewport-section py-5 sm:py-6 bg-white border-b border-beige">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-5">
+        <div class="text-center max-w-3xl mx-auto space-y-2">
+          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1 rounded-full border border-sage/70" data-i18n="modesBadge">Consultation Options</span>
+          <h2 data-i18n="modesHeading" class="text-[28px] sm:text-[32px] font-bold text-charcoal">Online &amp; In-Person Consultations</h2>
+          <p data-i18n="modesSub" class="text-[#36443D] text-base">Choose remote video consultation from home or visit our clinic in Lunawada, Mahisagar.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Online Consultation Card -->
-          <div class="bg-ivory rounded-3xl overflow-hidden border border-beige shadow-luxury-sm flex flex-col justify-between card-hover-lift">
+          <div class="bg-ivory rounded-2xl overflow-hidden border border-beige shadow-luxury-sm flex flex-col justify-between card-hover-lift">
             <div>
-              <div class="relative aspect-[16/9] w-full overflow-hidden bg-sage-soft border-b border-beige">
+              <div class="relative h-40 sm:h-44 w-full overflow-hidden bg-sage-soft border-b border-beige">
                 <img src="assets/online-consultation.jpg" alt="Calm Ayurvedic online consultation workspace with fresh herbs and herbal tea" width="1200" height="675" loading="lazy" class="botanical-card-img w-full h-full object-cover">
-                <div class="absolute top-4 right-4 px-4 py-1.5 rounded-full bg-forest text-ivory text-base font-bold shadow-md border border-gold/40 doc-online-fee">₹600</div>
+                <div class="absolute top-3 right-3 px-3.5 py-1 rounded-full bg-forest text-ivory text-sm font-bold shadow-md border border-white/40 doc-online-fee tabular-nums">₹600</div>
               </div>
-              <div class="p-7 sm:p-8 space-y-5">
+              <div class="p-5 space-y-3">
                 <div>
-                  <span class="text-[13px] font-bold uppercase tracking-[0.12em] text-forest">Across India &amp; Worldwide</span>
-                  <h3 data-i18n="onlineTitle" class="text-[24px] font-semibold text-charcoal mt-1">Online Video Consultation</h3>
-                  <p data-i18n="onlineSub" class="text-sm sm:text-base text-[#36443D] mt-1">Remote 1-on-1 video or audio consultation from the comfort of home</p>
+                  <span class="text-[13px] font-bold uppercase tracking-[0.1em] text-forest">Across India &amp; Worldwide</span>
+                  <h3 data-i18n="onlineTitle" class="text-xl font-semibold text-charcoal mt-0.5">Online Video Consultation</h3>
+                  <p data-i18n="onlineSub" class="text-sm text-[#36443D] mt-0.5">Remote 1-on-1 video or audio consultation from the comfort of home</p>
                 </div>
-                <ul class="space-y-3 text-sm sm:text-base text-charcoal">
-                  <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-1"></i><span data-i18n="onlineStep1">Select Online Consultation, preferred date, and available time slot</span></li>
-                  <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-1"></i><span data-i18n="onlineStep2">Complete consultation fee (₹600) securely online</span></li>
-                  <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-1"></i><span data-i18n="onlineStep3">Join 1-on-1 video consultation via Google Meet or WhatsApp</span></li>
-                  <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-1"></i><span data-i18n="onlineStep4">Receive digital prescription &amp; personalised diet guidance</span></li>
+                <ul class="space-y-1.5 text-sm text-charcoal">
+                  <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-0.5"></i><span data-i18n="onlineStep1">Select Online Consultation, preferred date, and available time slot</span></li>
+                  <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-0.5"></i><span data-i18n="onlineStep2">Complete consultation fee (₹600) securely online</span></li>
+                  <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-0.5"></i><span data-i18n="onlineStep3">Join 1-on-1 video consultation via Google Meet or WhatsApp</span></li>
+                  <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-0.5"></i><span data-i18n="onlineStep4">Receive digital prescription &amp; personalised diet guidance</span></li>
                 </ul>
               </div>
             </div>
-            <div class="px-7 sm:px-8 pb-7 sm:pb-8">
+            <div class="px-5 pb-5">
               <a href="/book-appointment?mode=online"
-                class="w-full py-3.5 px-5 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-semibold text-base text-center transition-colors flex items-center justify-center gap-2 shadow-sm">
+                class="w-full py-2.5 px-5 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-semibold text-[15px] text-center transition-colors flex items-center justify-center gap-2 shadow-sm">
                 <span data-i18n="onlineBtn">Book Online Consultation</span>
-                <i data-lucide="arrow-right" class="w-4 h-4 text-gold"></i>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-white"></i>
               </a>
             </div>
           </div>
 
           <!-- In-Person Clinic Card -->
-          <div class="bg-ivory rounded-3xl overflow-hidden border border-beige shadow-luxury-sm flex flex-col justify-between card-hover-lift">
+          <div class="bg-ivory rounded-2xl overflow-hidden border border-beige shadow-luxury-sm flex flex-col justify-between card-hover-lift">
             <div>
-              <div class="relative aspect-[16/9] w-full overflow-hidden bg-sage-soft border-b border-beige">
+              <div class="relative h-40 sm:h-44 w-full overflow-hidden bg-sage-soft border-b border-beige">
                 <img src="assets/clinic-consultation.jpg" alt="Ayurvedic clinic consultation desk in Lunawada with brass apothecary vessels and herbal botanicals" width="1200" height="675" loading="lazy" class="botanical-card-img w-full h-full object-cover">
-                <div class="absolute top-4 right-4 px-4 py-1.5 rounded-full bg-forest text-ivory text-base font-bold shadow-md border border-gold/40 doc-inclinic-fee">₹500</div>
+                <div class="absolute top-3 right-3 px-3.5 py-1 rounded-full bg-forest text-ivory text-sm font-bold shadow-md border border-white/40 doc-inclinic-fee tabular-nums">₹500</div>
               </div>
-              <div class="p-7 sm:p-8 space-y-5">
+              <div class="p-5 space-y-3">
                 <div>
-                  <span class="text-[13px] font-bold uppercase tracking-[0.12em] text-forest">Lunawada, Mahisagar, Gujarat</span>
-                  <h3 data-i18n="offlineTitle" class="text-[24px] font-semibold text-charcoal mt-1">In-Person Clinic Consultation</h3>
-                  <p data-i18n="offlineSub" class="text-sm sm:text-base text-[#36443D] mt-1">Personal physical assessment &amp; Nadi Pariksha by appointment</p>
+                  <span class="text-[13px] font-bold uppercase tracking-[0.1em] text-forest">Lunawada, Mahisagar, Gujarat</span>
+                  <h3 data-i18n="offlineTitle" class="text-xl font-semibold text-charcoal mt-0.5">In-Person Clinic Consultation</h3>
+                  <p data-i18n="offlineSub" class="text-sm text-[#36443D] mt-0.5">Personal physical assessment &amp; Nadi Pariksha by appointment</p>
                 </div>
-                <ul class="space-y-3 text-sm sm:text-base text-charcoal">
-                  <li class="flex items-start gap-2.5">
-                    <i data-lucide="map-pin" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-1"></i>
+                <ul class="space-y-1.5 text-sm text-charcoal">
+                  <li class="flex items-start gap-2">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-0.5"></i>
                     <a href="https://www.google.com/maps/search/?api=1&query=Lunawada%2C+Mahisagar%2C+Gujarat%2C+India" target="_blank" rel="noopener noreferrer" data-i18n="offlineLoc" class="hover:text-[#C85A0A] hover:underline doc-address">Lunawada, Mahisagar, Gujarat 389230</a>
                   </li>
-                  <li class="flex items-start gap-2.5"><i data-lucide="clock" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-1"></i><span data-i18n="offlineTiming">Mon – Sat: 5:00 PM – 8:30 PM &amp; Sun: 9:30 AM – 1:00 PM</span></li>
-                  <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-1"></i><span>Clinic visit by scheduled appointment — zero waiting uncertainty</span></li>
-                  <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-1"></i><span data-i18n="offlineNote">Includes physical examination and classical pulse assessment (Nadi Pariksha) • ₹500</span></li>
+                  <li class="flex items-start gap-2"><i data-lucide="clock" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-0.5"></i><span data-i18n="offlineTiming">Mon – Sat: 5:00 PM – 8:30 PM &amp; Sun: 9:30 AM – 1:00 PM</span></li>
+                  <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-0.5"></i><span>Clinic visit by scheduled appointment — zero waiting uncertainty</span></li>
+                  <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-forest flex-shrink-0 mt-0.5"></i><span data-i18n="offlineNote">Includes physical examination and classical pulse assessment (Nadi Pariksha) • ₹500</span></li>
                 </ul>
               </div>
             </div>
-            <div class="px-7 sm:px-8 pb-7 sm:pb-8">
+            <div class="px-5 pb-5">
               <a href="/book-appointment?mode=clinic"
-                class="w-full py-3.5 px-5 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-semibold text-base text-center transition-colors flex items-center justify-center gap-2 shadow-sm">
+                class="w-full py-2.5 px-5 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-semibold text-[15px] text-center transition-colors flex items-center justify-center gap-2 shadow-sm">
                 <span data-i18n="offlineBtn">Book Clinic Visit</span>
-                <i data-lucide="arrow-right" class="w-4 h-4 text-gold"></i>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-white"></i>
               </a>
             </div>
           </div>
@@ -563,74 +609,151 @@
       </div>
     </section>
 
-    <!-- ================= 4. WHY CHOOSE US ================= -->
-    <section id="why-consult" data-reveal class="py-16 sm:py-22 bg-luxury-mesh border-b border-beige">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div class="text-center max-w-3xl mx-auto space-y-3">
-          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage/70" data-i18n="whyBadge">Trusted Ayurvedic Care</span>
-          <h2 data-i18n="whyHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal">Why Patients Choose Ayurveda Apeksha</h2>
-          <p data-i18n="whySub" class="text-[#36443D] text-base sm:text-lg">Unhurried clinical listening, classical Ayurvedic diagnosis, and transparent care across Gujarati, Hindi, and English.</p>
+    <!-- ================= 3B. HOW CONSULTATION WORKS (4-STEP CARE JOURNEY) ================= -->
+    <section id="how-it-works" data-reveal class="viewport-section py-5 sm:py-6 bg-ivory border-b border-beige">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-8">
+        <div class="text-center max-w-2xl mx-auto space-y-2.5">
+          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage/70" data-i18n="howBadge">Simple Booking Process</span>
+          <h2 data-i18n="howHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal">How Appointment Booking Works</h2>
+          <p data-i18n="howSub" class="text-[#36443D] text-base sm:text-lg">Four clear steps from scheduling to consultation.</p>
         </div>
 
-        <div class="bg-white rounded-3xl border border-beige shadow-luxury-sm overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-beige">
+        <div class="relative">
+          <div class="hidden lg:block absolute top-11 left-[12%] right-[12%] h-0.5 bg-beige"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 relative z-10">
+            <div class="bg-white rounded-2xl p-6 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center"><i data-lucide="stethoscope" class="w-5 h-5"></i></span>
+                  <span class="text-base font-bold text-[#C85A0A] tabular-nums">01</span>
+                </div>
+                <h3 data-i18n="how1Title" class="text-lg font-semibold text-charcoal">1. Choose Consultation Type</h3>
+                <p data-i18n="how1Desc" class="text-sm text-[#36443D] leading-relaxed">Select Online Video Call (₹600) or In-Person Clinic Visit in Lunawada (₹500).</p>
+              </div>
+              <div class="pt-3 border-t border-beige text-[13px] font-medium text-forest">Online Video · Clinic OPD</div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></span>
+                  <span class="text-base font-bold text-[#C85A0A] tabular-nums">02</span>
+                </div>
+                <h3 data-i18n="how2Title" class="text-lg font-semibold text-charcoal">2. Pick Date &amp; Time Slot</h3>
+                <p data-i18n="how2Desc" class="text-sm text-[#36443D] leading-relaxed">Choose an available date and open time slot matching your schedule.</p>
+              </div>
+              <div class="pt-3 border-t border-beige text-[13px] font-medium text-forest">Live 14-Day Slot Calendar</div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></span>
+                  <span class="text-base font-bold text-[#C85A0A] tabular-nums">03</span>
+                </div>
+                <h3 data-i18n="how3Title" class="text-lg font-semibold text-charcoal">3. Enter Details &amp; Confirm</h3>
+                <p data-i18n="how3Desc" class="text-sm text-[#36443D] leading-relaxed">Provide your contact details and complete secure payment or clinic booking.</p>
+              </div>
+              <div class="pt-3 border-t border-beige text-[13px] font-medium text-forest">Protected Health Intake</div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="w-11 h-11 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center"><i data-lucide="heart-handshake" class="w-5 h-5"></i></span>
+                  <span class="text-base font-bold text-[#C85A0A] tabular-nums">04</span>
+                </div>
+                <h3 data-i18n="how4Title" class="text-lg font-semibold text-charcoal">4. Attend Consultation</h3>
+                <p data-i18n="how4Desc" class="text-sm text-[#36443D] leading-relaxed">Receive your booking confirmation and consult Dr. Apkesha in your chosen language.</p>
+              </div>
+              <div class="pt-3 border-t border-beige text-[13px] font-medium text-forest">Gujarati · Hindi · English</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl px-6 py-4 border border-beige shadow-luxury-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3 text-sm text-[#36443D]">
+            <span class="w-9 h-9 rounded-full bg-sage-soft text-forest flex items-center justify-center flex-shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5 text-forest"></i>
+            </span>
+            <span>Ready in under 2 minutes • Instant booking confirmation &amp; official PDF receipt</span>
+          </div>
+          <a href="/book-appointment" class="px-6 py-2.5 rounded-xl bg-[#C85A0A] hover:bg-[#A94708] text-white font-semibold text-[15px] inline-flex items-center gap-2 transition-colors whitespace-nowrap shadow-xs">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+            <span data-i18n="btnBookNow">Schedule Appointment</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. WHY CHOOSE US ================= -->
+    <section id="why-consult" data-reveal class="viewport-section py-5 sm:py-6 bg-luxury-mesh border-b border-beige">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-5">
+        <div class="text-center max-w-3xl mx-auto space-y-1.5">
+          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1 rounded-full border border-sage/70" data-i18n="whyBadge">Trusted Ayurvedic Care</span>
+          <h2 data-i18n="whyHeading" class="text-[28px] sm:text-[32px] font-bold text-charcoal">Why Patients Choose Ayurveda Apeksha</h2>
+          <p data-i18n="whySub" class="text-[#36443D] text-base">Unhurried clinical listening, classical Ayurvedic diagnosis, and transparent care across Gujarati, Hindi, and English.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-beige shadow-luxury-sm overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-beige">
           <div class="divide-y divide-beige">
-            <div class="p-6 sm:p-8 flex items-start gap-4">
-              <span class="text-2xl font-bold text-[#C85A0A] leading-none pt-0.5">01</span>
-              <div class="space-y-1.5">
-                <h3 data-i18n="why5Title" class="text-[22px] font-semibold text-charcoal">Patient-Focused Listening</h3>
-                <p data-i18n="why5Desc" class="text-base text-[#36443D] leading-relaxed">Unhurried consultations with clear explanations of root causes and practical recovery steps.</p>
+            <div class="p-3.5 sm:p-4 flex items-start gap-3.5">
+              <span class="text-xl font-bold text-[#C85A0A] leading-none pt-0.5 tabular-nums">01</span>
+              <div class="space-y-0.5">
+                <h3 data-i18n="why5Title" class="text-base sm:text-[17px] font-semibold text-charcoal">Patient-Focused Listening</h3>
+                <p data-i18n="why5Desc" class="text-sm text-[#36443D] leading-snug">Unhurried consultations with clear explanations of root causes and practical recovery steps.</p>
               </div>
             </div>
-            <div class="p-6 sm:p-8 flex items-start gap-4">
-              <span class="text-2xl font-bold text-[#C85A0A] leading-none pt-0.5">02</span>
-              <div class="space-y-1.5">
-                <h3 data-i18n="why4Title" class="text-[22px] font-semibold text-charcoal">Personalised Care Protocols</h3>
-                <p data-i18n="why4Desc" class="text-base text-[#36443D] leading-relaxed">No generic pre-packaged kits. Every patient receives a tailored diet, lifestyle, and herbal plan.</p>
+            <div class="p-3.5 sm:p-4 flex items-start gap-3.5">
+              <span class="text-xl font-bold text-[#C85A0A] leading-none pt-0.5 tabular-nums">02</span>
+              <div class="space-y-0.5">
+                <h3 data-i18n="why4Title" class="text-base sm:text-[17px] font-semibold text-charcoal">Personalised Care Protocols</h3>
+                <p data-i18n="why4Desc" class="text-sm text-[#36443D] leading-snug">No generic pre-packaged kits. Every patient receives a tailored diet, lifestyle, and herbal plan.</p>
               </div>
             </div>
-            <div class="p-6 sm:p-8 flex items-start gap-4">
-              <span class="text-2xl font-bold text-[#C85A0A] leading-none pt-0.5">03</span>
-              <div class="space-y-1.5">
-                <h3 data-i18n="why3Title" class="text-[22px] font-semibold text-charcoal">Recognised BAMS Degree</h3>
-                <p data-i18n="why3Desc" class="text-base text-[#36443D] leading-relaxed">Formal Bachelor of Ayurvedic Medicine &amp; Surgery training in classical pharmacology and Nadi Pariksha.</p>
+            <div class="p-3.5 sm:p-4 flex items-start gap-3.5">
+              <span class="text-xl font-bold text-[#C85A0A] leading-none pt-0.5 tabular-nums">03</span>
+              <div class="space-y-0.5">
+                <h3 data-i18n="why3Title" class="text-base sm:text-[17px] font-semibold text-charcoal">Recognised BAMS Degree</h3>
+                <p data-i18n="why3Desc" class="text-sm text-[#36443D] leading-snug">Formal Bachelor of Ayurvedic Medicine &amp; Surgery training in classical pharmacology and Nadi Pariksha.</p>
               </div>
             </div>
-            <div class="p-6 sm:p-8 flex items-start gap-4">
-              <span class="text-2xl font-bold text-[#C85A0A] leading-none pt-0.5">04</span>
-              <div class="space-y-1.5">
-                <h3 data-i18n="why2Title" class="text-[22px] font-semibold text-charcoal">Government PHC Background</h3>
-                <p data-i18n="why2Desc" class="text-base text-[#36443D] leading-relaxed">Public health service as an AYUSH Medical Officer in Gujarat, cultivating sharp diagnostic judgement.</p>
+            <div class="p-3.5 sm:p-4 flex items-start gap-3.5">
+              <span class="text-xl font-bold text-[#C85A0A] leading-none pt-0.5 tabular-nums">04</span>
+              <div class="space-y-0.5">
+                <h3 data-i18n="why2Title" class="text-base sm:text-[17px] font-semibold text-charcoal">Government PHC Background</h3>
+                <p data-i18n="why2Desc" class="text-sm text-[#36443D] leading-snug">Public health service as an AYUSH Medical Officer in Gujarat, cultivating sharp diagnostic judgement.</p>
               </div>
             </div>
           </div>
 
           <div class="divide-y divide-beige">
-            <div class="p-6 sm:p-8 flex items-start gap-4">
-              <span class="text-2xl font-bold text-[#C85A0A] leading-none pt-0.5">05</span>
-              <div class="space-y-1.5">
-                <h3 data-i18n="why1Title" class="text-[22px] font-semibold text-charcoal">4+ Years Clinical Experience</h3>
-                <p data-i18n="why1Desc" class="text-base text-[#36443D] leading-relaxed">Hands-on clinical experience supporting acute and chronic healthcare needs across public health and private clinic settings.</p>
+            <div class="p-3.5 sm:p-4 flex items-start gap-3.5">
+              <span class="text-xl font-bold text-[#C85A0A] leading-none pt-0.5 tabular-nums">05</span>
+              <div class="space-y-0.5">
+                <h3 data-i18n="why1Title" class="text-base sm:text-[17px] font-semibold text-charcoal">4+ Years Clinical Experience</h3>
+                <p data-i18n="why1Desc" class="text-sm text-[#36443D] leading-snug">Hands-on clinical experience supporting acute and chronic care across public and private clinic settings.</p>
               </div>
             </div>
-            <div class="p-6 sm:p-8 flex items-start gap-4">
-              <span class="text-2xl font-bold text-[#C85A0A] leading-none pt-0.5">06</span>
-              <div class="space-y-1.5">
-                <h3 data-i18n="why6Title" class="text-[22px] font-semibold text-charcoal">Gujarati, Hindi &amp; English</h3>
-                <p data-i18n="why6Desc" class="text-base text-[#36443D] leading-relaxed">Consult fluently in your preferred language so you and your family feel completely understood.</p>
+            <div class="p-3.5 sm:p-4 flex items-start gap-3.5">
+              <span class="text-xl font-bold text-[#C85A0A] leading-none pt-0.5 tabular-nums">06</span>
+              <div class="space-y-0.5">
+                <h3 data-i18n="why6Title" class="text-base sm:text-[17px] font-semibold text-charcoal">Gujarati, Hindi &amp; English</h3>
+                <p data-i18n="why6Desc" class="text-sm text-[#36443D] leading-snug">Consult fluently in your preferred language so you and your family feel completely understood.</p>
               </div>
             </div>
-            <div class="p-6 sm:p-8 flex items-start gap-4">
-              <span class="text-2xl font-bold text-[#C85A0A] leading-none pt-0.5">07</span>
-              <div class="space-y-1.5">
-                <h3 data-i18n="why7Title" class="text-[22px] font-semibold text-charcoal">Transparent Consultation Fees</h3>
-                <p data-i18n="why7Desc" class="text-base text-[#36443D] leading-relaxed">Clear pricing (₹600 Online • ₹500 In-Person Clinic) with zero hidden charges or compulsory kits.</p>
+            <div class="p-3.5 sm:p-4 flex items-start gap-3.5">
+              <span class="text-xl font-bold text-[#C85A0A] leading-none pt-0.5 tabular-nums">07</span>
+              <div class="space-y-0.5">
+                <h3 data-i18n="why7Title" class="text-base sm:text-[17px] font-semibold text-charcoal">Transparent Consultation Fees</h3>
+                <p data-i18n="why7Desc" class="text-sm text-[#36443D] leading-snug">Clear pricing (₹600 Online • ₹500 In-Person Clinic) with zero hidden charges or compulsory kits.</p>
               </div>
             </div>
-            <div class="p-6 sm:p-8 flex items-start gap-4">
-              <span class="text-2xl font-bold text-[#C85A0A] leading-none pt-0.5">08</span>
-              <div class="space-y-1.5">
-                <h3 data-i18n="why8Title" class="text-[22px] font-semibold text-charcoal">Secure Booking &amp; Confidentiality</h3>
-                <p data-i18n="why8Desc" class="text-base text-[#36443D] leading-relaxed">Protected Razorpay checkout, official PDF receipts, and strictly confidential patient health records.</p>
+            <div class="p-3.5 sm:p-4 flex items-start gap-3.5">
+              <span class="text-xl font-bold text-[#C85A0A] leading-none pt-0.5 tabular-nums">08</span>
+              <div class="space-y-0.5">
+                <h3 data-i18n="why8Title" class="text-base sm:text-[17px] font-semibold text-charcoal">Secure Booking &amp; Confidentiality</h3>
+                <p data-i18n="why8Desc" class="text-sm text-[#36443D] leading-snug">Protected Razorpay checkout, official PDF receipts, and strictly confidential patient health records.</p>
               </div>
             </div>
           </div>
@@ -639,63 +762,63 @@
     </section>
 
     <!-- ================= 5. EDUCATION & ACADEMIC QUALIFICATIONS ================= -->
-    <section id="education" data-reveal class="py-16 sm:py-22 bg-white border-b border-beige">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="text-center max-w-3xl mx-auto space-y-3">
-          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage/70" data-i18n="eduBadge">Academic Credentials</span>
-          <h2 data-i18n="eduHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal">Education &amp; Academic Qualifications</h2>
-          <p data-i18n="eduSub" class="text-[#36443D] text-base sm:text-lg">Academic excellence and professional training behind personalised Ayurvedic healthcare.</p>
+    <section id="education" data-reveal class="viewport-section py-5 sm:py-6 bg-white border-b border-beige">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-6">
+        <div class="text-center max-w-3xl mx-auto space-y-2">
+          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1 rounded-full border border-sage/70" data-i18n="eduBadge">Academic Credentials</span>
+          <h2 data-i18n="eduHeading" class="text-[28px] sm:text-[32px] font-bold text-charcoal">Education &amp; Academic Qualifications</h2>
+          <p data-i18n="eduSub" class="text-[#36443D] text-base">Academic excellence and professional training behind personalised Ayurvedic healthcare.</p>
         </div>
 
-        <!-- Clean Vertical Timeline / Academic Qualification Cards -->
-        <div class="relative space-y-6 before:hidden md:before:block before:absolute before:left-8 before:top-6 before:bottom-6 before:w-0.5 before:bg-beige">
+        <!-- 2-Column Structured Academic & Service Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Primary Qualification: BAMS -->
-          <div class="relative md:pl-20">
-            <div class="hidden md:flex absolute left-3 top-6 w-10 h-10 rounded-full bg-forest text-ivory items-center justify-center shadow-sm border-2 border-[#FFF3E7]">
-              <i data-lucide="graduation-cap" class="w-5 h-5 text-gold"></i>
-            </div>
-            <div class="bg-ivory rounded-3xl p-6 sm:p-8 border-2 border-forest/20 shadow-luxury-sm card-hover-lift space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B] text-[13px] font-semibold" data-i18n="edu1Role">
+          <div class="bg-ivory rounded-2xl p-6 border-2 border-forest/20 shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="w-11 h-11 rounded-xl bg-forest text-ivory flex items-center justify-center shadow-sm">
+                  <i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i>
+                </span>
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B] text-[13px] font-semibold" data-i18n="edu1Role">
                   Primary Medical Qualification
                 </span>
-                <span class="text-sm font-semibold text-forest bg-white px-3 py-1 rounded-xl border border-beige">
-                  BAMS Degree
-                </span>
               </div>
-              <h3 class="text-[22px] sm:text-[24px] font-semibold text-charcoal" data-i18n="edu1Title">BAMS — Bachelor of Ayurvedic Medicine &amp; Surgery</h3>
-              <p class="text-base font-medium text-forest flex items-center gap-2">
-                <i data-lucide="landmark" class="w-4 h-4 text-[#C85A0A] flex-shrink-0"></i>
+              <h3 class="text-xl font-semibold text-charcoal leading-snug" data-i18n="edu1Title">BAMS — Bachelor of Ayurvedic Medicine &amp; Surgery</h3>
+              <p class="text-sm font-medium text-forest flex items-start gap-2">
+                <i data-lucide="landmark" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-0.5"></i>
                 <span data-i18n="edu1Inst">Recognised Ayurvedic Medical University (Gujarat • Institution &amp; Year Editable)</span>
               </p>
-              <p class="text-base text-[#36443D] leading-relaxed" data-i18n="edu1Desc">
+              <p class="text-sm sm:text-[15px] text-[#36443D] leading-relaxed" data-i18n="edu1Desc">
                 Comprehensive medical education covering Ashtanga Hridaya, Charaka Samhita, Dravyaguna (Ayurvedic pharmacology), Rog Nidan (clinical diagnosis), and Nadi Pariksha.
               </p>
+            </div>
+            <div class="pt-3 border-t border-beige text-[13px] font-semibold text-forest">
+              BAMS Degree
             </div>
           </div>
 
           <!-- Public Health Training & Service -->
-          <div class="relative md:pl-20">
-            <div class="hidden md:flex absolute left-3 top-6 w-10 h-10 rounded-full bg-[#C85A0A] text-white items-center justify-center shadow-sm border-2 border-[#FFF3E7]">
-              <i data-lucide="building-2" class="w-5 h-5"></i>
-            </div>
-            <div class="bg-ivory rounded-3xl p-6 sm:p-8 border border-beige shadow-luxury-sm card-hover-lift space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-soft text-forest border border-sage text-[13px] font-semibold" data-i18n="edu2Role">
+          <div class="bg-ivory rounded-2xl p-6 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="w-11 h-11 rounded-xl bg-[#C85A0A] text-white flex items-center justify-center shadow-sm">
+                  <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+                </span>
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-sage-soft text-forest border border-sage text-[13px] font-semibold" data-i18n="edu2Role">
                   4+ Years Clinical Experience
                 </span>
-                <span class="text-sm font-semibold text-[#36443D] bg-white px-3 py-1 rounded-xl border border-beige">
-                  Gujarat State Service
-                </span>
               </div>
-              <h3 class="text-[22px] sm:text-[24px] font-semibold text-charcoal" data-i18n="edu2Title">AYUSH Medical Officer — Public Health Service</h3>
-              <p class="text-base font-medium text-forest flex items-center gap-2">
-                <i data-lucide="map-pin" class="w-4 h-4 text-[#C85A0A] flex-shrink-0"></i>
+              <h3 class="text-xl font-semibold text-charcoal leading-snug" data-i18n="edu2Title">AYUSH Medical Officer — Public Health Service</h3>
+              <p class="text-sm font-medium text-forest flex items-start gap-2">
+                <i data-lucide="map-pin" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-0.5"></i>
                 <span data-i18n="edu2Inst">Government Primary Health Centre (PHC), Gujarat</span>
               </p>
-              <p class="text-base text-[#36443D] leading-relaxed" data-i18n="edu2Desc">
+              <p class="text-sm sm:text-[15px] text-[#36443D] leading-relaxed" data-i18n="edu2Desc">
                 Frontline clinical management of chronic digestive, musculoskeletal, respiratory, women’s health, and preventive care cases across community primary health settings.
               </p>
+            </div>
+            <div class="pt-3 border-t border-beige text-[13px] font-semibold text-[#36443D]">
+              Gujarat State Service
             </div>
           </div>
         </div>
@@ -703,15 +826,15 @@
     </section>
 
     <!-- ================= 6. CERTIFICATIONS & PROFESSIONAL ACHIEVEMENTS ================= -->
-    <section id="certifications" data-reveal class="py-16 sm:py-22 bg-luxury-mesh border-b border-beige">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="text-center max-w-3xl mx-auto space-y-3">
-          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage/70" data-i18n="certBadge">Credentials &amp; Records</span>
-          <h2 data-i18n="certHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal">Certifications &amp; Professional Achievements</h2>
-          <p data-i18n="certSub" class="text-[#36443D] text-base sm:text-lg">Recognised qualifications and continuous professional development.</p>
+    <section id="certifications" data-reveal class="viewport-section py-5 sm:py-6 bg-luxury-mesh border-b border-beige">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-6">
+        <div class="text-center max-w-3xl mx-auto space-y-2">
+          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1 rounded-full border border-sage/70" data-i18n="certBadge">Credentials &amp; Records</span>
+          <h2 data-i18n="certHeading" class="text-[28px] sm:text-[32px] font-bold text-charcoal">Certifications &amp; Professional Achievements</h2>
+          <p data-i18n="certSub" class="text-[#36443D] text-base">Recognised qualifications and continuous professional development.</p>
         </div>
 
-        <div id="certificationsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="certificationsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
         <p class="text-center text-sm text-[#3F4D46]" data-i18n="certVerifiedNote">
           Verified professional credentials &amp; official document placeholders ready for upload.
@@ -720,44 +843,46 @@
     </section>
 
     <!-- ================= 7. CLIENT TESTIMONIALS ("TRUSTED BY OUR PATIENTS") ================= -->
-    <section id="patient-feedback" data-reveal class="py-16 sm:py-22 bg-white border-b border-beige">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="text-center max-w-3xl mx-auto space-y-3">
-          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage/70" data-i18n="feedbackBadge">Patient Care &amp; Trust</span>
-          <h2 data-i18n="feedbackHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal">Trusted by Our Patients</h2>
-          <p data-i18n="feedbackDesc" class="text-[#36443D] text-base sm:text-lg">Real experiences that reflect our commitment to personalised Ayurvedic healthcare.</p>
+    <section id="patient-feedback" data-reveal class="viewport-section py-5 sm:py-6 bg-white border-b border-beige">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-5">
+        <div class="text-center max-w-3xl mx-auto space-y-1.5">
+          <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1 rounded-full border border-sage/70" data-i18n="feedbackBadge">Patient Care &amp; Trust</span>
+          <h2 data-i18n="feedbackHeading" class="text-[28px] sm:text-[32px] font-bold text-charcoal">Trusted by Our Patients</h2>
+          <p data-i18n="feedbackDesc" class="text-[#36443D] text-base">Real experiences that reflect our commitment to personalised Ayurvedic healthcare.</p>
         </div>
 
         <!-- 3-col desktop, 2-col tablet, swipeable carousel on mobile -->
-        <div id="testimonialsGrid" class="testimonials-mobile-carousel md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6"></div>
+        <div id="testimonialsGrid" class="testimonials-mobile-carousel md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5"></div>
 
         <!-- Ethical Verification & Patient Feedback Invitation -->
-        <div class="bg-ivory rounded-3xl p-6 sm:p-8 border border-beige shadow-luxury-sm space-y-5">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-beige">
-            <div class="space-y-1 max-w-2xl">
-              <h3 data-i18n="feedbackEmptyTitle" class="text-[22px] font-semibold text-charcoal">Editable Patient Testimonial Showcase (Awaiting Verified Feedback)</h3>
-              <p data-i18n="feedbackEmptyDesc" class="text-sm sm:text-base text-[#36443D] leading-relaxed">
-                In accordance with medical ethics, genuine patient experiences are published here only with explicit written permission. The cards above are clearly marked editable placeholders ready for verified patient feedback.
+        <div class="bg-ivory rounded-2xl p-4 sm:p-5 border border-beige shadow-luxury-sm space-y-3.5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-beige">
+            <div class="space-y-0.5 max-w-2xl">
+              <h3 data-i18n="feedbackEmptyTitle" class="text-lg sm:text-xl font-semibold text-charcoal">Editable Patient Testimonial Showcase (Awaiting Verified Feedback)</h3>
+              <p data-i18n="feedbackEmptyDesc" class="text-sm text-[#36443D] leading-snug">
+                Genuine patient experiences are published here only with explicit written consent. The cards above are editable placeholders ready for verified feedback.
               </p>
             </div>
             <a href="https://wa.me/918347675394?text=Namaste%20Dr.%20Apkesha%20Patel%2C%20I%20would%20like%20to%20share%20my%20consultation%20feedback%3A%20" target="_blank" rel="noopener noreferrer"
-              class="doc-whatsapp-link inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-forest hover:bg-forest-dark text-ivory text-[15px] font-semibold transition-colors whitespace-nowrap flex-shrink-0">
-              <i data-lucide="message-square-plus" class="w-4 h-4 text-gold"></i>
+              class="doc-whatsapp-link inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-dark text-ivory text-[15px] font-semibold transition-colors whitespace-nowrap flex-shrink-0">
+              <svg class="w-4 h-4 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
+              </svg>
               <span>Share Your Feedback</span>
             </a>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
-            <div class="p-4 rounded-2xl bg-white border border-beige space-y-1">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+            <div class="p-3 rounded-xl bg-white border border-beige space-y-0.5">
               <div class="flex items-center gap-2 text-sm font-semibold text-forest"><i data-lucide="shield-check" class="w-4 h-4 text-[#C85A0A]"></i><span data-i18n="feedbackPillar1">No Fabricated Star Ratings</span></div>
-              <p class="text-sm text-[#36443D]">Ratings appear only when genuinely submitted by patients.</p>
+              <p class="text-[13px] text-[#36443D]">Ratings appear only when genuinely submitted by patients.</p>
             </div>
-            <div class="p-4 rounded-2xl bg-white border border-beige space-y-1">
+            <div class="p-3 rounded-xl bg-white border border-beige space-y-0.5">
               <div class="flex items-center gap-2 text-sm font-semibold text-forest"><i data-lucide="user-check" class="w-4 h-4 text-[#C85A0A]"></i><span data-i18n="feedbackPillar2">Consent-Only Publication</span></div>
-              <p class="text-sm text-[#36443D]">Shared strictly with explicit written patient permission.</p>
+              <p class="text-[13px] text-[#36443D]">Shared strictly with explicit written patient permission.</p>
             </div>
-            <div class="p-4 rounded-2xl bg-white border border-beige space-y-1">
+            <div class="p-3 rounded-xl bg-white border border-beige space-y-0.5">
               <div class="flex items-center gap-2 text-sm font-semibold text-forest"><i data-lucide="stethoscope" class="w-4 h-4 text-[#C85A0A]"></i><span data-i18n="feedbackPillar3">Transparent Clinical Standards</span></div>
-              <p class="text-sm text-[#36443D]">Guided by classical BAMS diagnosis without false cure claims.</p>
+              <p class="text-[13px] text-[#36443D]">Guided by classical BAMS diagnosis without false cure claims.</p>
             </div>
           </div>
         </div>
@@ -765,77 +890,82 @@
     </section>
 
     <!-- ================= 8. CONTACT & CLINIC LOCATION ================= -->
-    <section id="contact" data-reveal class="py-16 sm:py-22 bg-luxury-mesh border-b border-beige">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="text-center max-w-3xl mx-auto space-y-3">
-          <span class="inline-block text-[13px] font-bold uppercase tracking-widest text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage" data-i18n="contactBadge">Contact &amp; Clinic Location</span>
-          <h2 data-i18n="contactHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal">Visit or Reach Our Consultation Desk</h2>
-          <p data-i18n="contactSub" class="text-[#36443D] text-base sm:text-lg">For appointment queries, clinic directions, or report sharing prior to consultation.</p>
+    <section id="contact" data-reveal class="viewport-section py-5 sm:py-6 bg-luxury-mesh border-b border-beige">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-5">
+        <div class="text-center max-w-3xl mx-auto space-y-2">
+          <span class="inline-block text-[13px] font-bold uppercase tracking-widest text-forest bg-sage-soft px-4 py-1 rounded-full border border-sage" data-i18n="contactBadge">Contact &amp; Clinic Location</span>
+          <h2 data-i18n="contactHeading" class="text-[28px] sm:text-[32px] font-bold text-charcoal">Visit or Reach Our Consultation Desk</h2>
+          <p data-i18n="contactSub" class="text-[#36443D] text-base">For appointment queries, clinic directions, or report sharing prior to consultation.</p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-beige shadow-luxury-sm space-y-5">
-            <div class="pb-4 border-b border-beige">
-              <h3 class="text-[24px] font-semibold text-charcoal doc-name">Dr. Apkesha Patel</h3>
-              <p class="text-sm font-semibold text-forest doc-degree mt-0.5">BAMS – Bachelor of Ayurvedic Medicine and Surgery</p>
-            </div>
-            <div class="space-y-4 text-base text-charcoal">
-              <div class="flex items-start gap-3">
-                <i data-lucide="map-pin" class="w-5 h-5 text-[#C85A0A] flex-shrink-0 mt-1"></i>
-                <div>
-                  <strong>In-Person Clinic:</strong>
-                  <a href="https://www.google.com/maps/search/?api=1&query=Lunawada%2C+Mahisagar%2C+Gujarat%2C+India" target="_blank" rel="noopener noreferrer" class="doc-address hover:text-[#C85A0A] hover:underline font-medium">Lunawada, Mahisagar, Gujarat 389230</a>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-beige shadow-luxury-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <div class="pb-3 border-b border-beige">
+                <h3 class="text-xl font-semibold text-charcoal doc-name">Dr. Apkesha Patel</h3>
+                <p class="text-sm font-semibold text-forest doc-degree mt-0.5">BAMS – Bachelor of Ayurvedic Medicine and Surgery</p>
+              </div>
+              <div class="space-y-2.5 text-[15px] text-charcoal">
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-1"></i>
+                  <div>
+                    <strong>In-Person Clinic:</strong>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Lunawada%2C+Mahisagar%2C+Gujarat%2C+India" target="_blank" rel="noopener noreferrer" class="doc-address hover:text-[#C85A0A] hover:underline font-medium">Lunawada, Mahisagar, Gujarat 389230</a>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="clock" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-1"></i>
+                  <div><strong>Timings:</strong> Mon–Sat 5:00 PM – 8:30 PM &amp; Sun 9:30 AM – 1:00 PM • Online Daily</div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="phone" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-1"></i>
+                  <div><strong>Phone:</strong> <a href="tel:+918347675394" class="doc-phone-link font-bold text-forest hover:underline doc-phone">+91 83476 75394</a></div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
+                  </svg>
+                  <div><strong>WhatsApp:</strong> <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="doc-whatsapp-link font-bold text-forest hover:underline doc-phone">+91 83476 75394</a></div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="mail" class="w-4 h-4 text-[#C85A0A] flex-shrink-0 mt-1"></i>
+                  <div><strong>Email:</strong> <a href="mailto:apexapatel316@gmail.com" class="doc-email-link font-semibold text-charcoal hover:underline doc-email">apexapatel316@gmail.com</a></div>
                 </div>
               </div>
-              <div class="flex items-start gap-3">
-                <i data-lucide="clock" class="w-5 h-5 text-[#C85A0A] flex-shrink-0 mt-1"></i>
-                <div><strong>Timings:</strong> Mon–Sat 5:00 PM – 8:30 PM &amp; Sun 9:30 AM – 1:00 PM • Online Daily 2:00 PM – 4:30 PM &amp; 8:30 PM – 9:30 PM</div>
-              </div>
-              <div class="flex items-start gap-3">
-                <i data-lucide="phone" class="w-5 h-5 text-[#C85A0A] flex-shrink-0 mt-1"></i>
-                <div><strong>Phone:</strong> <a href="tel:+918347675394" class="doc-phone-link font-bold text-forest hover:underline doc-phone">+91 83476 75394</a></div>
-              </div>
-              <div class="flex items-start gap-3">
-                <svg class="w-5 h-5 text-[#C85A0A] flex-shrink-0 mt-1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
-                </svg>
-                <div><strong>WhatsApp:</strong> <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="doc-whatsapp-link font-bold text-forest hover:underline doc-phone">+91 83476 75394</a></div>
-              </div>
-              <div class="flex items-start gap-3">
-                <i data-lucide="mail" class="w-5 h-5 text-[#C85A0A] flex-shrink-0 mt-1"></i>
-                <div><strong>Email:</strong> <a href="mailto:apexapatel316@gmail.com" class="doc-email-link font-semibold text-charcoal hover:underline doc-email">apexapatel316@gmail.com</a></div>
-              </div>
             </div>
-            <div class="pt-4 border-t border-beige flex flex-col sm:flex-row gap-3">
-              <a href="/book-appointment" class="flex-1 py-3.5 px-5 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-semibold text-[15px] text-center flex items-center justify-center gap-2">
-                <i data-lucide="calendar" class="w-4 h-4 text-gold"></i>
+            <div class="pt-3 border-t border-beige flex flex-col sm:flex-row gap-2.5">
+              <a href="/book-appointment" class="flex-1 py-2.5 px-4 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-semibold text-[15px] text-center flex items-center justify-center gap-2">
+                <i data-lucide="calendar" class="w-4 h-4 text-white"></i>
                 <span data-i18n="btnBookNow">Schedule Appointment</span>
               </a>
-              <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="doc-whatsapp-link py-3.5 px-5 rounded-xl border border-stone-300 bg-ivory hover:bg-sage-soft text-forest font-semibold text-[15px] flex items-center justify-center gap-2 transition-colors">
-                <i data-lucide="message-circle" class="w-4 h-4 text-forest"></i><span>WhatsApp</span>
+              <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat on WhatsApp"
+                class="doc-whatsapp-link py-2.5 px-4 rounded-xl border border-stone-300 bg-ivory hover:bg-sage-soft flex items-center justify-center transition-colors">
+                <svg class="w-6 h-6 text-[#16A34A] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
+                </svg>
               </a>
             </div>
           </div>
 
-          <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-beige shadow-luxury-sm space-y-5">
+          <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-beige shadow-luxury-sm flex flex-col justify-between space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-[22px] font-semibold text-charcoal">Lunawada Clinic Directions</h3>
-              <span class="text-[13px] font-semibold text-forest bg-sage-soft px-3 py-1 rounded-full border border-sage">Mahisagar, Gujarat</span>
+              <h3 class="text-xl font-semibold text-charcoal">Lunawada Clinic Directions</h3>
+              <span class="text-[13px] font-semibold text-forest bg-sage-soft px-3 py-0.5 rounded-full border border-sage">Mahisagar, Gujarat</span>
             </div>
-            <div class="p-6 rounded-2xl bg-ivory border border-beige text-center space-y-3">
-              <div class="w-14 h-14 rounded-2xl bg-forest flex items-center justify-center shadow-sm border border-gold/40 mx-auto">
-                <i data-lucide="leaf" class="w-7 h-7 text-gold"></i>
+            <div class="p-4 rounded-2xl bg-ivory border border-beige text-center space-y-2">
+              <div class="w-11 h-11 rounded-xl bg-forest flex items-center justify-center shadow-sm border border-white/40 mx-auto">
+                <i data-lucide="leaf" class="w-5 h-5 text-white"></i>
               </div>
               <p class="font-semibold text-base text-charcoal">Dr. Apkesha Patel Consultation Clinic</p>
               <a href="https://www.google.com/maps/search/?api=1&query=Lunawada%2C+Mahisagar%2C+Gujarat%2C+India" target="_blank" rel="noopener noreferrer" class="block text-sm text-[#36443D] hover:text-[#C85A0A] hover:underline doc-address">
                 Lunawada, Mahisagar, Gujarat 389230
               </a>
               <a href="https://www.google.com/maps/search/?api=1&query=Lunawada%2C+Mahisagar%2C+Gujarat%2C+India" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-stone-300 text-sm font-semibold text-charcoal hover:bg-sage-soft transition-colors">
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-stone-300 text-sm font-semibold text-charcoal hover:bg-sage-soft transition-colors">
                 <i data-lucide="external-link" class="w-4 h-4 text-[#C85A0A]"></i> Open in Google Maps
               </a>
             </div>
-            <div class="p-4 bg-amber-50 rounded-2xl border border-amber-200 text-sm text-amber-950">
+            <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-[13px] text-amber-950 leading-snug">
               <strong>Emergency Notice:</strong> Ayurvedic consultations focus on chronic &amp; lifestyle care. For acute medical emergencies, dial 108 or visit the nearest emergency hospital.
             </div>
           </div>
@@ -844,14 +974,14 @@
     </section>
 
     <!-- ================= FAQS ================= -->
-    <section id="faqs" data-reveal class="py-16 sm:py-22 bg-white border-b border-beige">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div class="text-center space-y-3">
-          <span class="inline-block text-[13px] font-bold uppercase tracking-widest text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage" data-i18n="faqBadge">Frequently Asked Questions</span>
-          <h2 data-i18n="faqHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal">Clear Answers to Common Questions</h2>
-          <p data-i18n="faqSub" class="text-[#36443D] text-base sm:text-lg">Everything you need to know about appointments, fees, reports, and consultations.</p>
+    <section id="faqs" data-reveal class="viewport-section py-5 sm:py-6 bg-white border-b border-beige">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-5">
+        <div class="text-center space-y-2">
+          <span class="inline-block text-[13px] font-bold uppercase tracking-widest text-forest bg-sage-soft px-4 py-1 rounded-full border border-sage" data-i18n="faqBadge">Frequently Asked Questions</span>
+          <h2 data-i18n="faqHeading" class="text-[28px] sm:text-[32px] font-bold text-charcoal">Clear Answers to Common Questions</h2>
+          <p data-i18n="faqSub" class="text-[#36443D] text-base">Everything you need to know about appointments, fees, reports, and consultations.</p>
         </div>
-        <div id="faqsAccordion" class="space-y-4"></div>
+        <div id="faqsAccordion" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -867,7 +997,10 @@
                 <i data-lucide="calendar" class="w-5 h-5 text-[#164E3B]"></i><span data-i18n="btnBookNow">Schedule Appointment</span>
               </a>
               <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="doc-whatsapp-link final-cta-wa-btn w-full sm:w-auto py-3.5 px-6 rounded-xl bg-transparent border border-white/75 hover:bg-white/10 text-white font-semibold text-base flex items-center justify-center gap-2 transition-colors">
-                <i data-lucide="message-circle" class="w-5 h-5 text-[#FFF3E7]"></i><span data-i18n="ctaBtnWhatsApp">Contact on WhatsApp</span>
+                <svg class="w-5 h-5 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
+                </svg>
+                <span data-i18n="ctaBtnWhatsApp">Contact on WhatsApp</span>
               </a>
             </div>
           </div>
@@ -878,67 +1011,138 @@
   </main>
 
   <!-- ================= FOOTER ================= -->
-  <footer class="bg-[#123B2F] text-stone-200 text-sm pt-12 pb-24 sm:pb-12 border-t border-forest/60">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-        <div class="space-y-3.5 md:col-span-2">
-          <div>
-            <div class="text-white text-2xl font-bold tracking-tight">Ayurveda Apeksha</div>
-            <div class="text-sm text-amber-200 font-medium mt-0.5"><span class="doc-name">Dr. Apkesha Patel</span> · BAMS</div>
+  <footer class="footer-classy relative overflow-hidden text-stone-200 text-sm pt-12 pb-24 sm:pb-9">
+    <!-- Subtle White Botanical Watermark -->
+    <svg class="hidden lg:block absolute -right-12 -bottom-12 w-72 h-72 text-white/[0.04] pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+      <path d="M25 180C45 120 85 75 160 35"/>
+      <path d="M55 140C35 110 42 75 72 62C78 96 68 122 55 140Z" fill="currentColor" fill-opacity="0.35"/>
+      <path d="M95 102C82 72 95 40 128 32C128 65 112 88 95 102Z" fill="currentColor" fill-opacity="0.35"/>
+      <path d="M122 72C145 78 170 65 178 40C148 38 130 52 122 72Z" fill="currentColor" fill-opacity="0.25"/>
+    </svg>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-9">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+        <!-- Column 1: Signature Brand & Actions -->
+        <div class="space-y-4 lg:col-span-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-white/12 border border-white/30 flex items-center justify-center flex-shrink-0 shadow-sm">
+              <i data-lucide="leaf" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+              <div class="font-display text-white text-2xl font-bold tracking-tight leading-tight">Ayurveda Apeksha</div>
+              <div class="text-sm text-white/90 font-medium mt-0.5"><span class="doc-name">Dr. Apkesha Patel</span> · BAMS</div>
+            </div>
           </div>
-          <p class="text-stone-200 max-w-md leading-relaxed text-sm sm:text-base">Ayurvedic Physician (BAMS) with 4+ years healthcare experience, previously serving as an AYUSH Medical Officer at a Govt. PHC in Gujarat.</p>
-          <ul class="space-y-2.5 text-sm">
-            <li class="flex items-center gap-2.5">
-              <i data-lucide="phone" class="w-4 h-4 text-[#E8B58B] flex-shrink-0"></i>
-              <a href="tel:+918347675394" class="doc-phone-link text-emerald-100 font-semibold hover:underline doc-phone">+91 83476 75394</a>
-            </li>
-            <li class="flex items-center gap-2.5">
-              <svg class="w-4 h-4 text-[#E8B58B] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+
+          <p class="text-white/80 leading-relaxed text-sm max-w-sm">
+            Personalised Ayurvedic healthcare rooted in classical Shastriya principles, guided by 4+ years of clinical experience as an AYUSH Medical Officer at a Govt. PHC in Gujarat.
+          </p>
+
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full bg-white/[0.08] border border-white/20 text-[13px] text-white/95 font-medium">Gujarati · Hindi · English</span>
+            <span class="px-3 py-1 rounded-full bg-white/[0.08] border border-white/20 text-[13px] text-white/95 font-medium">Online &amp; Lunawada Clinic</span>
+          </div>
+
+          <div class="flex items-center gap-2.5 pt-1">
+            <a href="/book-appointment" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C85A0A] hover:bg-[#A94708] text-white font-semibold text-sm transition-colors shadow-sm">
+              <i data-lucide="calendar" class="w-4 h-4 text-white"></i>
+              <span data-i18n="btnBookNow">Schedule Appointment</span>
+            </a>
+            <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat on WhatsApp"
+              class="doc-whatsapp-link inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white transition-colors">
+              <svg class="w-5 h-5 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
               </svg>
-              <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="doc-whatsapp-link text-emerald-100 font-semibold hover:underline">WhatsApp Consultation Desk</a>
-            </li>
-            <li class="flex items-center gap-2.5">
-              <i data-lucide="mail" class="w-4 h-4 text-[#E8B58B] flex-shrink-0"></i>
-              <a href="mailto:apexapatel316@gmail.com" class="doc-email-link text-emerald-100 hover:underline doc-email">apexapatel316@gmail.com</a>
-            </li>
-            <li class="flex items-center gap-2.5">
-              <i data-lucide="map-pin" class="w-4 h-4 text-[#E8B58B] flex-shrink-0"></i>
-              <a href="https://www.google.com/maps/search/?api=1&query=Lunawada%2C+Mahisagar%2C+Gujarat%2C+India" target="_blank" rel="noopener noreferrer" class="doc-address text-emerald-100 hover:underline">Lunawada, Mahisagar, Gujarat 389230</a>
-            </li>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Consultations -->
+        <div class="space-y-3.5 lg:col-span-2">
+          <h4 class="text-white font-bold uppercase tracking-[0.14em] text-xs pb-2 border-b border-white/15">Consultations</h4>
+          <ul class="space-y-2.5 text-white/85 text-sm">
+            <li><a href="/" class="hover:text-white transition-colors">Home</a></li>
+            <li><a href="/about" class="hover:text-white transition-colors">About Doctor</a></li>
+            <li><a href="/services" class="hover:text-white transition-colors">Services</a></li>
+            <li><a href="/online-consultation" class="hover:text-white transition-colors">Online Video</a></li>
+            <li><a href="/offline-consultation" class="hover:text-white transition-colors">Clinic Visit</a></li>
+            <li><a href="/book-appointment" class="hover:text-white font-semibold transition-colors">Book Slot</a></li>
           </ul>
         </div>
 
-        <div class="space-y-2.5">
-          <h4 class="text-white font-bold uppercase tracking-wider text-[13px]">Pages</h4>
-          <ul class="space-y-2 text-stone-200 text-sm">
-            <li><a href="/about" class="hover:text-white">About Doctor</a></li>
-            <li><a href="/services" class="hover:text-white">Services</a></li>
-            <li><a href="/online-consultation" class="hover:text-white">Online Consultation</a></li>
-            <li><a href="/offline-consultation" class="hover:text-white">Clinic Visit</a></li>
-            <li><a href="/#patient-feedback" class="hover:text-white">Testimonials</a></li>
-            <li><a href="/book-appointment" class="hover:text-white font-semibold">Schedule Appointment</a></li>
-            <li><a href="/faq" class="hover:text-white">FAQ</a></li>
-            <li><a href="/contact" class="hover:text-white">Contact</a></li>
+        <!-- Column 3: Patient Guide -->
+        <div class="space-y-3.5 lg:col-span-2">
+          <h4 class="text-white font-bold uppercase tracking-[0.14em] text-xs pb-2 border-b border-white/15">Patient Guide</h4>
+          <ul class="space-y-2.5 text-white/85 text-sm">
+            <li><a href="/#patient-feedback" class="hover:text-white transition-colors">Testimonials</a></li>
+            <li><a href="/faq" class="hover:text-white transition-colors">FAQ</a></li>
+            <li><a href="/contact" class="hover:text-white transition-colors">Contact</a></li>
+            <li><button onclick="openMyBookingsModal()" class="hover:text-white transition-colors text-left">My Bookings</button></li>
+            <li><button onclick="openPrivacyPolicyModal()" class="hover:text-white transition-colors text-left">Privacy Policy</button></li>
+            <li><button onclick="openMedicalDisclaimerModal()" class="hover:text-white transition-colors text-left">Medical Disclaimer</button></li>
           </ul>
         </div>
 
-        <div class="space-y-2.5">
-          <h4 class="text-white font-bold uppercase tracking-wider text-[13px]">Compliance &amp; Desk</h4>
-          <ul class="space-y-2 text-stone-200 text-sm">
-            <li><a href="/medical-disclaimer" class="hover:text-white">Medical Disclaimer</a></li>
-            <li><a href="/privacy-policy" class="hover:text-white">Privacy Policy</a></li>
-            <li><a href="/admin" class="text-stone-300 hover:text-white">Doctor Portal</a></li>
-          </ul>
+        <!-- Column 4: Consultation Desk Card -->
+        <div class="lg:col-span-4">
+          <div class="rounded-2xl bg-white/[0.07] backdrop-blur-xs border border-white/20 p-5 sm:p-6 space-y-4 shadow-luxury-sm">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/15">
+              <h4 class="text-white font-bold uppercase tracking-[0.14em] text-xs">Clinic Desk &amp; OPD Hours</h4>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/12 border border-white/25 text-[13px] text-white font-medium">Gujarat</span>
+            </div>
+
+            <ul class="space-y-2.5 text-sm">
+              <li class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="phone" class="w-4 h-4 text-white"></i>
+                </span>
+                <a href="tel:+918347675394" class="doc-phone-link text-white font-semibold hover:underline doc-phone tabular-nums">+91 83476 75394</a>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-4 h-4 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
+                  </svg>
+                </span>
+                <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="doc-whatsapp-link text-white/95 font-semibold hover:underline">WhatsApp Consultation Desk</a>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="mail" class="w-4 h-4 text-white"></i>
+                </span>
+                <a href="mailto:apexapatel316@gmail.com" class="doc-email-link text-white/90 hover:text-white hover:underline doc-email">apexapatel316@gmail.com</a>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-white"></i>
+                </span>
+                <a href="https://www.google.com/maps/search/?api=1&query=Lunawada%2C+Mahisagar%2C+Gujarat%2C+India" target="_blank" rel="noopener noreferrer" class="doc-address text-white/90 hover:text-white hover:underline">Lunawada, Mahisagar, Gujarat 389230</a>
+              </li>
+            </ul>
+
+            <div class="pt-3 border-t border-white/15 space-y-1 text-[13px] text-white/90 tabular-nums">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-white/75">Mon – Sat</span>
+                <span class="font-semibold text-white">5:00 PM – 8:30 PM</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-white/75">Sunday</span>
+                <span class="font-semibold text-white">9:30 AM – 1:00 PM</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-stone-200">
+      <div class="pt-5 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-white/80">
         <div>© 2026 Dr. Apkesha Patel • Ayurveda Apeksha, Lunawada, Mahisagar, Gujarat.</div>
         <div class="flex items-center gap-4">
-          <button onclick="openMedicalDisclaimerModal()" class="hover:text-white underline">Medical Disclaimer</button>
-          <button onclick="openPrivacyPolicyModal()" class="hover:text-white underline">Privacy Policy</button>
-          <button onclick="openMyBookingsModal()" class="hover:text-white underline">My Bookings</button>
+          <a href="/medical-disclaimer" class="hover:text-white transition-colors underline">Medical Disclaimer</a>
+          <span aria-hidden="true" class="text-white/35">•</span>
+          <a href="/privacy-policy" class="hover:text-white transition-colors underline">Privacy Policy</a>
+          <span aria-hidden="true" class="text-white/35">•</span>
+          <a href="/admin" class="hover:text-white transition-colors underline">Doctor Portal</a>
         </div>
       </div>
     </div>
@@ -959,7 +1163,7 @@
   <!-- Floating WhatsApp Concierge Pill -->
   <a id="floatingWhatsApp" href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer"
     title="WhatsApp Clinic" aria-label="Chat on WhatsApp"
-    class="doc-whatsapp-link whatsapp-float-luxury bg-[#164E3B] hover:bg-[#123B2F] text-[#E8B58B] hover:text-white w-12 h-12 rounded-full flex items-center justify-center border border-[#B89B62]/60">
+    class="doc-whatsapp-link whatsapp-float-luxury bg-[#164E3B] hover:bg-[#123B2F] text-white w-12 h-12 rounded-full flex items-center justify-center border border-white/45">
     <svg class="w-6 h-6 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
     </svg>

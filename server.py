@@ -241,7 +241,9 @@ def add_headers(response):
     )
     if request.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    elif any(request.path.endswith(ext) for ext in (".jpg", ".jpeg", ".png", ".webp", ".svg", ".css", ".js")):
+    elif any(request.path.endswith(ext) for ext in (".css", ".js")):
+        response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
+    elif any(request.path.endswith(ext) for ext in (".jpg", ".jpeg", ".png", ".webp", ".svg")):
         response.headers["Cache-Control"] = "public, max-age=3600"
     return response
 

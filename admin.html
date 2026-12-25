@@ -77,8 +77,8 @@
   <div id="loginGate" class="fixed inset-0 z-50 bg-[#123B2F]/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-9 shadow-2xl border border-stone-200 space-y-6">
       <div class="text-center space-y-2">
-        <div class="w-14 h-14 rounded-2xl bg-forest text-ivory flex items-center justify-center mx-auto shadow-md border border-gold/40">
-          <i data-lucide="shield-check" class="w-7 h-7 text-gold"></i>
+        <div class="w-14 h-14 rounded-2xl bg-forest text-ivory flex items-center justify-center mx-auto shadow-md border border-white/40">
+          <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
         </div>
         <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-forest bg-sage-soft px-3 py-1 rounded-full border border-sage">
           Authorized Doctor Access Only
@@ -113,7 +113,7 @@
 
         <button type="submit" id="loginSubmitBtn"
           class="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
-          <i data-lucide="log-in" class="w-4 h-4 text-gold"></i>
+          <i data-lucide="log-in" class="w-4 h-4 text-white"></i>
           <span>Sign In to Doctor Desk</span>
         </button>
 
@@ -135,7 +135,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0">
-            <i data-lucide="leaf" class="w-5 h-5 text-gold"></i>
+            <i data-lucide="leaf" class="w-5 h-5 text-white"></i>
           </div>
           <div class="min-w-0">
             <h1 class="font-serif font-bold text-base sm:text-lg leading-tight truncate">Dr. Apkesha Patel — Practice Desk</h1>
@@ -192,7 +192,7 @@
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 flex-1">
 
       <!-- Toast Banner -->
-      <div id="adminToast" class="hidden fixed bottom-6 right-6 z-50 bg-forest text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 border border-gold/40"></div>
+      <div id="adminToast" class="hidden fixed bottom-6 right-6 z-50 bg-forest text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 border border-white/40"></div>
 
       <!-- ==================== TAB 1: OVERVIEW ==================== -->
       <section id="tabOverview" class="space-y-6">
@@ -273,7 +273,7 @@
           <div class="bg-forest text-ivory p-4 sm:p-5 rounded-2xl shadow-sm">
             <div class="flex items-center justify-between text-ivory/80 text-xs font-semibold">
               <span>Total Verified Revenue</span>
-              <i data-lucide="indian-rupee" class="w-4 h-4 text-gold"></i>
+              <i data-lucide="indian-rupee" class="w-4 h-4 text-white"></i>
             </div>
             <p id="statTotalRevenue" class="text-2xl sm:text-3xl font-bold text-white mt-2">₹--</p>
             <p class="text-[11px] text-ivory/80 mt-1">Today: <span id="statTodayRevenue">₹0</span> • Month: <span id="statMonthRevenue">₹0</span></p>
@@ -797,7 +797,7 @@
       if (!t) return;
       t.textContent = msg;
       t.className = `fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold border ${
-        isError ? 'bg-red-700 text-white border-red-400' : 'bg-forest text-white border-gold/40'
+        isError ? 'bg-red-700 text-white border-red-400' : 'bg-forest text-white border-white/40'
       }`;
       setTimeout(() => t.classList.add('hidden'), 4000);
     }
