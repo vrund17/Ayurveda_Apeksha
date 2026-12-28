@@ -179,7 +179,7 @@ const I18N = {
     feedbackInvite: "Consulted with Dr. Apkesha Patel? Share your genuine experience for verified publication.",
     fbModalTitle: "Share Your Patient Feedback",
     fbModalSub: "Your real experience helps other families make informed care decisions and appears live once submitted with your consent.",
-    fbNameLabel: "Your Name or Initials *",
+    fbNameLabel: "Your Name (Private, not shown publicly) *",
     fbPhoneLabel: "Registered Mobile (Optional, kept private)",
     fbModeLabel: "Consultation Type *",
     fbFocusLabel: "Health Focus *",
@@ -410,7 +410,7 @@ const I18N = {
     feedbackInvite: "શું તમે ડૉ. અપેક્ષા પટેલની સારવાર લીધી છે? તમારો સાચો અનુભવ શેર કરો.",
     fbModalTitle: "તમારો પરામર્શ અનુભવ શેર કરો",
     fbModalSub: "તમારો સાચો અનુભવ અન્ય પરિવારોને મદદરૂપ થાય છે અને સંમતિ સાથે સબમિટ કરતાં જ વેબસાઇટ પર દેખાય છે.",
-    fbNameLabel: "તમારું નામ અથવા ટૂંકાક્ષર *",
+    fbNameLabel: "તમારું નામ (ખાનગી રહેશે, જાહેરમાં દેખાશે નહીં) *",
     fbPhoneLabel: "નોંધાયેલ મોબાઇલ નંબર (વૈકલ્પિક, ખાનગી રહેશે)",
     fbModeLabel: "પરામર્શનો પ્રકાર *",
     fbFocusLabel: "સ્વાસ્થ્ય વિષય *",
@@ -637,7 +637,7 @@ const I18N = {
     feedbackInvite: "क्या आपने डॉ. अपेक्षा पटेल से परामर्श लिया है? अपना वास्तविक अनुभव साझा करें।",
     fbModalTitle: "अपना परामर्श अनुभव साझा करें",
     fbModalSub: "आपका वास्तविक अनुभव अन्य परिवारों की मदद करता है और सहमति के साथ सबमिट करते ही वेबसाइट पर दिखाई देता है।",
-    fbNameLabel: "आपका नाम या संक्षिप्त नाम *",
+    fbNameLabel: "आपका नाम (गोपनीय रहेगा, सार्वजनिक रूप से नहीं दिखेगा) *",
     fbPhoneLabel: "मोबाइल नंबर (वैकल्पिक, गोपनीय रहेगा)",
     fbModeLabel: "परामर्श का प्रकार *",
     fbFocusLabel: "स्वास्थ्य विषय *",
@@ -1037,6 +1037,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSeamlessNavigation();
   initLangDropdownGlobalClose();
   initBackToTopButton();
+  initStickyHeaderDepth();
 });
 
 function initCurrentPage() {
@@ -1055,6 +1056,7 @@ function initCurrentPage() {
   updateNavActiveState();
   initScrollReveals();
   initStickyMobileCta();
+  initStatCountUps();
   updateLiveBookingPreview();
 }
 
@@ -1504,11 +1506,48 @@ function getInitialsFromName(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+const BANNED_FEEDBACK_TERMS = [
+  'fuck', 'fucking', 'fucker', 'fucked', 'shit', 'bullshit', 'bitch',
+  'asshole', 'bastard', 'cunt', 'dick', 'pussy', 'whore', 'slut',
+  'motherfucker', 'dumbass', 'idiot', 'moron',
+  'madarchod', 'bhenchod', 'behenchod', 'bhosdike', 'bhosdi',
+  'chutiya', 'chutiye', 'gandu', 'gaand', 'harami', 'haramkhor',
+  'kamina', 'kamine', 'randi', 'chinal', 'loda', 'lauda', 'lodo',
+  'bhadvo', 'chodu', 'ભડવો', 'માદરચોદ', 'ચૂતિયા', 'રાંડ',
+  'मादरचोद', 'बहनचोद', 'चूतिया', 'भोसड़ी', 'हरामी', 'रंडी',
+  'porn', 'xxx', 'escort', 'viagra', 'casino', 'betting', 'crypto', 'bitcoin'
+];
+
+function containsBannedFeedbackWords(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return false;
+  if (/(https?:\/\/|www\.|t\.me\/|\.[a-z]{2,4}\/)/i.test(raw)) return true;
+  const lowered = raw.toLowerCase();
+  const deobfuscated = lowered
+    .replace(/@/g, 'a').replace(/\$/g, 's').replace(/!/g, 'i')
+    .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e');
+  for (const cand of [lowered, deobfuscated]) {
+    const collapsed = cand.replace(/([a-z])[*_.\-]+(?=[a-z])/g, '$1');
+    for (const sample of [cand, collapsed]) {
+      for (const term of BANNED_FEEDBACK_TERMS) {
+        if (/^[a-z0-9]+$/.test(term)) {
+          const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          if (new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`).test(sample)) return true;
+        } else if (sample.includes(term)) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 function renderTestimonials() {
   const container = document.getElementById('testimonialsGrid');
   if (!container) return;
 
-  if (!approvedTestimonials || approvedTestimonials.length === 0) {
+  const visibleTestimonials = (approvedTestimonials || []).filter(item => !containsBannedFeedbackWords(item.message));
+  if (visibleTestimonials.length === 0) {
     container.innerHTML = '';
     container.classList.add('hidden');
     return;
@@ -1517,8 +1556,7 @@ function renderTestimonials() {
   container.classList.remove('hidden');
   const dict = I18N[currentLang] || I18N.en;
 
-  container.innerHTML = approvedTestimonials.map(item => {
-    const initials = getInitialsFromName(item.patient_name);
+  container.innerHTML = visibleTestimonials.map(item => {
     const starsCount = item.rating ? Math.min(5, Math.max(1, Number(item.rating))) : 0;
     const starsHtml = starsCount > 0
       ? `<div class="inline-flex items-center gap-0.5 text-[#C85A0A]" aria-label="${starsCount} out of 5 stars">${'★'.repeat(starsCount)}${'<span class="text-stone-300">★</span>'.repeat(5 - starsCount)}</div>`
@@ -1540,12 +1578,12 @@ function renderTestimonials() {
         </div>
         <div class="pt-3 border-t border-[#EAE3D3] flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-full bg-[#164E3B] text-white font-semibold text-xs flex items-center justify-center flex-shrink-0 border border-white/40">
-              ${escapeHtml(initials)}
+            <div class="w-9 h-9 rounded-full bg-[#164E3B] text-white flex items-center justify-center flex-shrink-0 border border-white/40">
+              <i data-lucide="user-check" class="w-4 h-4 text-white"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-sm font-semibold text-[#26312B] truncate">${escapeHtml(item.patient_name || 'Patient')}</div>
-              <div class="text-[13px] text-[#3F4D46] truncate">${escapeHtml(item.health_focus || verifiedLbl)}</div>
+              <div class="text-sm font-semibold text-[#26312B] truncate">${escapeHtml(verifiedLbl)}</div>
+              <div class="text-[13px] text-[#3F4D46] truncate">${escapeHtml(item.health_focus || 'Ayurvedic Consultation')}</div>
             </div>
           </div>
           ${rawDate ? `<span class="text-[12px] text-[#3F4D46] whitespace-nowrap flex-shrink-0 tabular-nums">${escapeHtml(rawDate)}</span>` : ''}
@@ -1659,8 +1697,10 @@ function ensureFeedbackModal() {
       </form>
 
       <div id="fbSuccessState" class="hidden py-6 text-center space-y-3">
-        <div class="w-12 h-12 rounded-full bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center mx-auto">
-          <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+        <div class="w-12 h-12 rounded-full bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center mx-auto check-pop-badge">
+          <svg class="w-7 h-7 svg-check-draw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
         </div>
         <h4 id="fbSuccessTitle" class="text-lg font-bold text-[#26312B]">Thank You for Sharing Your Feedback</h4>
         <p id="fbSuccessMsg" class="text-sm text-[#36443D] leading-relaxed max-w-sm mx-auto">
@@ -1752,6 +1792,9 @@ async function submitPatientFeedback(e) {
   if (errBox) errBox.classList.add('hidden');
   if (name.length < 1) return showErr('Please enter your name or initials.');
   if (message.length < 1) return showErr('Please enter your feedback message.');
+  if (containsBannedFeedbackWords(message) || containsBannedFeedbackWords(name)) {
+    return showErr('Your feedback contains restricted or inappropriate words and cannot be published. Please use respectful language.');
+  }
   if (!consent) return showErr('Please check the consent box so we know you agree to publish your feedback.');
 
   if (btn) btn.disabled = true;
@@ -1843,12 +1886,16 @@ function renderFaqs() {
     const a = f.a[currentLang] || f.a.en;
     return `
       <div class="border border-[#EDE5D5] rounded-2xl overflow-hidden bg-white shadow-luxury-sm">
-        <button onclick="toggleFaqItem(this)" class="w-full px-5 py-3.5 text-left font-semibold text-[#23302A] flex items-center justify-between gap-4 hover:bg-[#FAF8F1] transition-colors" aria-expanded="false">
+        <button type="button" onclick="toggleFaqItem(this)" class="w-full px-5 py-3.5 text-left font-semibold text-[#23302A] flex items-center justify-between gap-4 hover:bg-[#FAF8F1] transition-colors" aria-expanded="false">
           <span class="text-[15.5px] leading-snug">${escapeHtml(q)}</span>
-          <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-[#174C3C] flex-shrink-0 transition-transform duration-200"></i>
+          <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-[#174C3C] flex-shrink-0"></i>
         </button>
-        <div class="faq-content hidden px-5 pb-4 text-[15px] text-[#36443D] leading-relaxed border-t border-stone-100 pt-3 bg-[#FAF8F1]/40">
-          ${escapeHtml(a)}
+        <div class="faq-panel">
+          <div class="faq-panel-inner">
+            <div class="faq-content px-5 pb-4 text-[15px] text-[#36443D] leading-relaxed border-t border-stone-100 pt-3 bg-[#FAF8F1]/40">
+              ${escapeHtml(a)}
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -1857,21 +1904,18 @@ function renderFaqs() {
 }
 
 function toggleFaqItem(btn) {
-  const content = btn.nextElementSibling;
+  const panel = btn.nextElementSibling;
   const icon = btn.querySelector('.faq-icon');
-  const isHidden = content.classList.contains('hidden');
+  const isOpen = panel && panel.classList.contains('is-open');
 
-  document.querySelectorAll('#faqsAccordion .faq-content').forEach(c => c.classList.add('hidden'));
+  document.querySelectorAll('#faqsAccordion .faq-panel').forEach(p => p.classList.remove('is-open'));
   document.querySelectorAll('#faqsAccordion .faq-icon').forEach(i => i.classList.remove('rotate-180'));
+  document.querySelectorAll('#faqsAccordion button[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false'));
 
-  if (isHidden) {
-    content.classList.remove('hidden');
+  if (!isOpen && panel) {
+    panel.classList.add('is-open');
     if (icon) icon.classList.add('rotate-180');
     btn.setAttribute('aria-expanded', 'true');
-  } else {
-    content.classList.add('hidden');
-    if (icon) icon.classList.remove('rotate-180');
-    btn.setAttribute('aria-expanded', 'false');
   }
 }
 
@@ -2884,8 +2928,10 @@ function renderRequestSubmittedScreen(app, payAtClinic = false) {
   const header = modal.querySelector('.text-center.pb-2');
   if (header) {
     header.innerHTML = `
-      <div class="w-12 h-12 rounded-full bg-[#EEF3ED] text-[#174C3C] flex items-center justify-center mx-auto mb-2 border border-[#A8BFA5]">
-        <i data-lucide="calendar-check" class="w-6 h-6"></i>
+      <div class="w-12 h-12 rounded-full bg-[#EEF3ED] text-[#174C3C] flex items-center justify-center mx-auto mb-2 border border-[#A8BFA5] check-pop-badge">
+        <svg class="w-6 h-6 svg-check-draw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 13l4 4L19 7" />
+        </svg>
       </div>
       <span class="inline-block px-3 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-50 text-blue-800 border border-blue-200 mb-1">
         ${payAtClinic ? 'Clinic Visit Booked • Pay at Reception' : 'Request Submitted • Pending Confirmation'}
@@ -2931,8 +2977,10 @@ function renderPaymentSuccessScreen(app, payment, emailStatus = null) {
   const header = modal.querySelector('.text-center.pb-2');
   if (header) {
     header.innerHTML = `
-      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-2 border border-emerald-300">
-        <i data-lucide="check-circle" class="w-6 h-6"></i>
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-2 border border-emerald-300 check-pop-badge">
+        <svg class="w-6 h-6 svg-check-draw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 13l4 4L19 7" />
+        </svg>
       </div>
       <span class="inline-block px-3 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300 mb-1">
         Payment Verified &amp; Confirmed
@@ -3486,8 +3534,76 @@ function updateLiveBookingPreview() {
   pills.forEach(p => {
     const el = document.getElementById(p.id);
     if (!el) return;
+    const wasDone = el.classList.contains('is-step-done');
     el.classList.toggle('is-step-done', p.done);
+    if (!wasDone && p.done) {
+      el.classList.remove('just-completed');
+      void el.offsetWidth;
+      el.classList.add('just-completed');
+    }
   });
+}
+
+function initStickyHeaderDepth() {
+  if (window._stickyHeaderDepthBound) return;
+  window._stickyHeaderDepthBound = true;
+  const update = () => {
+    const header = document.querySelector('header.glass-nav');
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 24);
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+}
+
+function initStatCountUps() {
+  const els = Array.from(document.querySelectorAll('[data-count-up]'));
+  if (!els.length) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+
+  const guDigits = ['૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'];
+  const toLocalizedDigit = (n, hasGujarati) => hasGujarati
+    ? String(n).replace(/\d/g, d => guDigits[Number(d)])
+    : String(n);
+
+  const animateEl = (el) => {
+    if (el.dataset.counted === 'true') return;
+    el.dataset.counted = 'true';
+    const rawText = (el.textContent || '').trim();
+    const targetVal = parseInt(el.getAttribute('data-count-up') || '0', 10);
+    if (!targetVal || isNaN(targetVal)) return;
+    const hasGujarati = /[\u0AE6-\u0AEF]/.test(rawText);
+    const suffixMatch = rawText.replace(/^[\d\u0AE6-\u0AEF]+/, '');
+    const duration = 850;
+    const start = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(eased * targetVal);
+      el.textContent = toLocalizedDigit(current, hasGujarati) + (suffixMatch || '+ Yrs');
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = toLocalizedDigit(targetVal, hasGujarati) + (suffixMatch || '+ Yrs');
+      }
+    };
+    requestAnimationFrame(step);
+  };
+
+  if (typeof IntersectionObserver === 'undefined') {
+    els.forEach(animateEl);
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateEl(entry.target);
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.25 });
+  els.forEach(el => obs.observe(el));
 }
 
 function initScrollReveals() {
@@ -3505,13 +3621,13 @@ function initScrollReveals() {
         obs.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.01, rootMargin: '220px 0px 220px 0px' });
+  }, { threshold: 0.01, rootMargin: '0px 0px -20px 0px' });
 
   const revealAboveOrInView = () => {
     targets.forEach(el => {
       if (el.classList.contains('is-visible')) return;
       const rect = el.getBoundingClientRect();
-      if (rect.top <= window.innerHeight + 220) {
+      if (rect.top <= window.innerHeight + 24) {
         el.classList.add('is-visible');
         obs.unobserve(el);
       }

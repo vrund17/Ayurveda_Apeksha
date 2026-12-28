@@ -981,6 +981,7 @@ class AyurvedaSystemTests(unittest.TestCase):
         matched = [t for t in r_pub.get_json()["testimonials"] if t["id"] == tid]
         self.assertEqual(len(matched), 1)
         self.assertNotIn("phone", matched[0])
+        self.assertNotIn("patient_name", matched[0])
         self.assertEqual(matched[0]["rating"], 5)
         self.assertEqual(matched[0]["message"], "Ok")
 
@@ -1002,6 +1003,53 @@ class AyurvedaSystemTests(unittest.TestCase):
         # 5. Cleanup delete works
         r_del = self.client.delete(f"/api/admin/testimonials/{tid}", headers=self.auth_headers)
         self.assertEqual(r_del.status_code, 200)
+
+    def test_21_feedback_banned_words_moderation(self):
+        """Verify profanity/spam URLs are blocked on submit and display while normal clinical words pass."""
+        import server as srv
+        srv.security_limiter.endpoint_counts.clear()
+
+        # 1. Profanity / Hinglish abuse / URL spam rejected on POST
+        for bad_msg in ("This is bullshit", "very chutiya behavior", "Visit https://spam.example.com/promo now"):
+            r_bad = self.client.post("/api/testimonials", json={
+                "patient_name": "Test User",
+                "consultation_type": "Online Video Consultation",
+                "health_focus": "General Ayurvedic Consultation",
+                "message": bad_msg,
+                "consent_given": True,
+            })
+            self.assertEqual(r_bad.status_code, 400, f"Should reject banned content: {bad_msg}")
+
+        # 2. Normal words containing innocent substrings (e.g., classical assessment, compassion) are NOT false-flagged
+        r_good = self.client.post("/api/testimonials", json={
+            "patient_name": "Ananya",
+            "consultation_type": "Online Video Consultation",
+            "health_focus": "General Ayurvedic Consultation",
+            "message": "Dr. Apkesha explained classical assessment with compassion.",
+            "consent_given": True,
+        })
+        self.assertEqual(r_good.status_code, 201)
+        good_id = r_good.get_json()["testimonial_id"]
+
+        # 3. Direct DB entry with a banned word must never surface in GET /api/testimonials
+        bad_id = db.create_testimonial(
+            patient_name="Hidden Troll",
+            phone="",
+            consultation_type="Online Video Consultation",
+            health_focus="General Ayurvedic Consultation",
+            rating=1,
+            message="Total idiot advice",
+            consent_given=True,
+            status="APPROVED",
+        )
+        r_pub = self.client.get("/api/testimonials")
+        self.assertEqual(r_pub.status_code, 200)
+        pub_ids = {t["id"] for t in r_pub.get_json()["testimonials"]}
+        self.assertIn(good_id, pub_ids)
+        self.assertNotIn(bad_id, pub_ids)
+
+        db.delete_testimonial(good_id)
+        db.delete_testimonial(bad_id)
 
 
 if __name__ == "__main__":

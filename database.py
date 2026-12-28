@@ -2258,7 +2258,7 @@ def get_approved_testimonials(limit=12):
     cursor = conn.cursor()
     cursor.execute(
         """
-        SELECT id, patient_name, consultation_type, health_focus, rating, message, approved_at, created_at
+        SELECT id, consultation_type, health_focus, rating, message, approved_at, created_at
         FROM testimonials
         WHERE status = 'APPROVED' AND consent_given = 1
         ORDER BY COALESCE(approved_at, created_at) DESC, id DESC

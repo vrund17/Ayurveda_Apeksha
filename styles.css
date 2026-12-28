@@ -221,10 +221,18 @@ textarea:focus {
 
 /* Sticky Navigation */
 .glass-nav {
-  background: rgba(250, 248, 242, 0.97);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(250, 248, 242, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-warm-beige);
+  transition: background-color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, backdrop-filter 0.28s ease;
+}
+.glass-nav.is-scrolled {
+  background: rgba(250, 248, 242, 0.99);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 30px -12px rgba(22, 78, 59, 0.14);
+  border-bottom-color: rgba(184, 155, 98, 0.42);
 }
 
 .nav-link {
@@ -331,12 +339,37 @@ a.btn-book-nav {
 }
 
 .card-hover-lift {
-  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.26s ease, border-color 0.26s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
 }
 .card-hover-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 34px -10px rgba(22, 78, 59, 0.12);
+  transform: translateY(-4px);
+  box-shadow: 0 18px 34px -10px rgba(22, 78, 59, 0.13);
   border-color: rgba(200, 90, 10, 0.35);
+}
+
+/* Tactile Micro-Interactions for Buttons & Arrows */
+a, button {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+a svg[data-lucide="arrow-right"],
+button svg[data-lucide="arrow-right"],
+a svg.lucide-arrow-right,
+button svg.lucide-arrow-right {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+a:hover svg[data-lucide="arrow-right"],
+button:hover svg[data-lucide="arrow-right"],
+a:hover svg.lucide-arrow-right,
+button:hover svg.lucide-arrow-right {
+  transform: translateX(3px);
+}
+.btn-book-nav:hover,
+button[type="submit"]:hover {
+  transform: translateY(-1px);
+}
+.btn-book-nav:active,
+button[type="submit"]:active {
+  transform: translateY(0) scale(0.985);
 }
 
 /* Refined Editorial Portrait Frame & Botanical Hairlines */
@@ -360,6 +393,14 @@ a.btn-book-nav {
 }
 
 /* Floating Concierge WhatsApp Pill */
+@keyframes whatsappSoftHalo {
+  0%, 100% {
+    box-shadow: 0 12px 28px -4px rgba(18, 59, 47, 0.35), 0 0 0 0 rgba(22, 78, 59, 0.22);
+  }
+  50% {
+    box-shadow: 0 12px 28px -4px rgba(18, 59, 47, 0.35), 0 0 0 8px rgba(22, 78, 59, 0);
+  }
+}
 .whatsapp-float-luxury {
   position: fixed;
   bottom: 22px;
@@ -369,6 +410,7 @@ a.btn-book-nav {
   z-index: 45;
   box-sizing: border-box;
   box-shadow: 0 12px 28px -4px rgba(18, 59, 47, 0.35);
+  animation: whatsappSoftHalo 4.8s ease-in-out infinite;
   transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
 }
 .whatsapp-float-luxury svg {
@@ -435,24 +477,153 @@ a.btn-book-nav {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Gentle Scroll Reveals & Booking Progress Indicators */
+@keyframes heroCalmIn {
+  from { opacity: 0; transform: translateY(11px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes calmCardIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modalCalmIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Calm Above-the-Fold Hero Entrance */
+#heroSection .lg\:col-span-7 > * {
+  animation: heroCalmIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#heroSection .lg\:col-span-7 > *:nth-child(1) { animation-delay: 0.04s; }
+#heroSection .lg\:col-span-7 > *:nth-child(2) { animation-delay: 0.11s; }
+#heroSection .lg\:col-span-7 > *:nth-child(3) { animation-delay: 0.18s; }
+#heroSection .lg\:col-span-7 > *:nth-child(4) { animation-delay: 0.24s; }
+#heroSection .lg\:col-span-7 > *:nth-child(5) { animation-delay: 0.30s; }
+#heroRightCard {
+  animation: heroCalmIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+/* Highlight Strip Subtle Lift */
+#clinic-highlights .grid > div {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+}
+#clinic-highlights .grid > div:hover {
+  transform: translateY(-2px);
+}
+
+/* Smooth Modal & Dropdown Entrances */
+.fixed.inset-0:not(.hidden) > div {
+  animation: modalCalmIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lang-dropdown-menu:not(.hidden) {
+  animation: fadeIn 0.16s ease-out both;
+}
+
+/* Gentle Scroll Reveals & Staggered Grid Cascades */
 .reveal-block {
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.32s ease-out, transform 0.32s ease-out;
+  transform: translateY(14px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reveal-block.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
 
+.reveal-block.is-visible #servicesGrid > *,
+.reveal-block.is-visible #how-it-works .grid > *,
+.reveal-block.is-visible #consultation-modes .grid > *,
+.reveal-block.is-visible #education .grid > *,
+.reveal-block.is-visible #certificationsGrid > *,
+.reveal-block.is-visible #testimonialsGrid > * {
+  animation: calmCardIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.reveal-block.is-visible #servicesGrid > *:nth-child(2),
+.reveal-block.is-visible #how-it-works .grid > *:nth-child(2),
+.reveal-block.is-visible #consultation-modes .grid > *:nth-child(2),
+.reveal-block.is-visible #education .grid > *:nth-child(2),
+.reveal-block.is-visible #certificationsGrid > *:nth-child(2),
+.reveal-block.is-visible #testimonialsGrid > *:nth-child(2) { animation-delay: 0.06s; }
+.reveal-block.is-visible #servicesGrid > *:nth-child(3),
+.reveal-block.is-visible #how-it-works .grid > *:nth-child(3),
+.reveal-block.is-visible #certificationsGrid > *:nth-child(3),
+.reveal-block.is-visible #testimonialsGrid > *:nth-child(3) { animation-delay: 0.12s; }
+.reveal-block.is-visible #servicesGrid > *:nth-child(4),
+.reveal-block.is-visible #how-it-works .grid > *:nth-child(4) { animation-delay: 0.18s; }
+.reveal-block.is-visible #servicesGrid > *:nth-child(5) { animation-delay: 0.24s; }
+.reveal-block.is-visible #servicesGrid > *:nth-child(6) { animation-delay: 0.30s; }
+
+@keyframes stepPillPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes checkCirclePop {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes svgCheckStroke {
+  from { stroke-dashoffset: 48; }
+  to { stroke-dashoffset: 0; }
+}
+
 .booking-step-pill {
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.28s ease, border-color 0.28s ease, color 0.28s ease, transform 0.24s ease;
 }
 .booking-step-pill.is-step-done {
   background-color: var(--color-accent-orange-soft);
   border-color: var(--color-accent-orange-border);
   color: var(--color-accent-orange);
+}
+.booking-step-pill.just-completed {
+  animation: stepPillPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#bookingProgressFill {
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#appointmentForm input[type="radio"]:checked + div {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -10px rgba(22, 78, 59, 0.16);
+}
+
+/* Smooth FAQ Accordion Slide & Chevron Rotation */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+.faq-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.faq-panel-inner {
+  overflow: hidden;
+}
+.faq-icon {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Animated Confirmation Checkmark */
+.check-pop-badge {
+  animation: checkCirclePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.svg-check-draw path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: svgCheckStroke 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
+/* How It Works Connector Line Draw */
+.journey-line-draw {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+}
+.reveal-block.is-visible .journey-line-draw {
+  transform: scaleX(1);
 }
 
 .journey-connector {
@@ -503,6 +674,25 @@ a.btn-book-nav {
   .reveal-block {
     opacity: 1 !important;
     transform: none !important;
+  }
+  .whatsapp-float-luxury,
+  #heroSection .lg\:col-span-7 > *,
+  #heroRightCard,
+  .reveal-block.is-visible #servicesGrid > *,
+  .reveal-block.is-visible #how-it-works .grid > *,
+  .reveal-block.is-visible #consultation-modes .grid > *,
+  .reveal-block.is-visible #education .grid > *,
+  .reveal-block.is-visible #certificationsGrid > *,
+  .reveal-block.is-visible #testimonialsGrid > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .journey-line-draw {
+    transform: scaleX(1) !important;
+  }
+  .svg-check-draw path {
+    stroke-dashoffset: 0 !important;
   }
 }
 .animate-fadeIn {
@@ -856,12 +1046,25 @@ footer button:hover {
   }
 
   footer.footer-classy > .max-w-7xl {
-    max-width: min(95vw, 1400px);
+    max-width: min(95vw, 1380px);
   }
 
   footer.footer-classy > .max-w-7xl > div:first-child {
-    column-gap: clamp(2.5rem, 5vw, 6rem);
+    grid-template-columns: minmax(250px, 325px) minmax(135px, 160px) minmax(135px, 170px) minmax(300px, 375px);
+    justify-content: space-between;
+    align-items: start;
+    column-gap: clamp(2rem, 3.5vw, 4rem);
     row-gap: 2.5rem;
+    padding-right: 4rem;
+  }
+
+  footer.footer-classy > .max-w-7xl > div:first-child > div {
+    grid-column: auto !important;
+  }
+
+  footer.footer-classy > .max-w-7xl > div:first-child > div:last-child > div {
+    padding-top: 1.15rem;
+    margin-top: -1.15rem;
   }
 
   .home-page #education .max-w-6xl {

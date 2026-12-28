@@ -183,6 +183,62 @@ def validate_email(email):
     return bool(re.match(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$', str(email).strip()))
 
 
+BANNED_FEEDBACK_TERMS = (
+    # English profanity & abuse
+    "fuck", "fucking", "fucker", "fucked", "shit", "bullshit", "bitch",
+    "asshole", "bastard", "cunt", "dick", "pussy", "whore", "slut",
+    "motherfucker", "dumbass", "idiot", "moron",
+    # Hindi / Hinglish & Gujarati abusive terms
+    "madarchod", "bhenchod", "behenchod", "bhosdike", "bhosdi",
+    "chutiya", "chutiye", "gandu", "gaand", "harami", "haramkhor",
+    "kamina", "kamine", "randi", "chinal", "loda", "lauda", "lodo",
+    "bhadvo", "chodu", "ભડવો", "માદરચોદ", "ચૂતિયા", "રાંડ",
+    "मादरचोद", "बहनचोद", "चूतिया", "भोसड़ी", "हरामी", "रंडी",
+    # Spam, explicit & defamatory abuse
+    "porn", "xxx", "escort", "viagra", "casino", "betting", "crypto", "bitcoin",
+)
+
+_URL_SPAM_RE = re.compile(r'(https?://|www\.|t\.me/|\.[a-z]{2,4}/)', re.IGNORECASE)
+
+
+def contains_banned_feedback_words(text):
+    """Return True if text contains profanity, abusive slurs, or spam URLs (word-boundary safe)."""
+    raw = str(text or "").strip()
+    if not raw:
+        return False
+    if _URL_SPAM_RE.search(raw):
+        return True
+
+    # Normalize common obfuscation (e.g. f*ck -> fuck, sh!t -> shit) for compact tokens
+    lowered = raw.lower()
+    deobfuscated = (
+        lowered
+        .replace("@", "a")
+        .replace("$", "s")
+        .replace("!", "i")
+        .replace("0", "o")
+        .replace("1", "i")
+        .replace("3", "e")
+    )
+    extra_env = [w.strip().lower() for w in os.environ.get("BANNED_FEEDBACK_WORDS", "").split(",") if w.strip()]
+    terms = BANNED_FEEDBACK_TERMS + tuple(extra_env)
+
+    for candidate in (lowered, deobfuscated):
+        # Also test collapsed punctuation inside tokens (e.g., f*u*c*k or f.u.c.k)
+        collapsed = re.sub(r'([A-Za-z])[\*_\.\-]+(?=[A-Za-z])', r'\1', candidate)
+        for sample in (candidate, collapsed):
+            for term in terms:
+                if not term:
+                    continue
+                if term.isascii():
+                    pattern = r'(?<![a-z0-9])' + re.escape(term) + r'(?![a-z0-9])'
+                    if re.search(pattern, sample):
+                        return True
+                elif term in sample:
+                    return True
+    return False
+
+
 def get_client_ip():
     if request.headers.get("X-Forwarded-For"):
         return request.headers["X-Forwarded-For"].split(",")[0].strip()
@@ -2472,7 +2528,10 @@ Message:
 @app.route("/api/testimonials", methods=["GET", "POST"])
 def api_testimonials():
     if request.method == "GET":
-        items = db.get_approved_testimonials(limit=12)
+        items = [
+            it for it in db.get_approved_testimonials(limit=12)
+            if not contains_banned_feedback_words(it.get("message"))
+        ]
         return jsonify({"success": True, "count": len(items), "testimonials": items})
 
     ip = get_client_ip()
@@ -2496,6 +2555,11 @@ def api_testimonials():
         health_focus = "General Ayurvedic Wellness"
     if not message or len(message) < 1:
         return jsonify({"success": False, "error": "Please share your consultation feedback before submitting."}), 400
+    if contains_banned_feedback_words(message) or contains_banned_feedback_words(patient_name):
+        return jsonify({
+            "success": False,
+            "error": "Your feedback contains restricted or inappropriate words and cannot be published. Please use respectful language."
+        }), 400
     if not consent_given:
         return jsonify({"success": False, "error": "Please confirm permission before publishing your feedback."}), 400
 
