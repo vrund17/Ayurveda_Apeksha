@@ -316,7 +316,7 @@
                   <path d="M25 85C45 62 72 40 95 18"/>
                 </svg>
                 <div class="relative z-10 flex items-center gap-4">
-                  <div class="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-ivory text-forest flex items-center justify-center text-xl font-bold flex-shrink-0 border-2 border-white shadow-md">
+                  <div class="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-ivory text-forest flex items-center justify-center text-xl font-bold flex-shrink-0 border-2 border-white shadow-md float-3d-badge">
                     <span>AP</span>
                   </div>
                   <div class="min-w-0 text-left space-y-1">
@@ -407,7 +407,7 @@
           <div class="bg-forest text-ivory p-7 sm:p-8 flex flex-col justify-between space-y-4">
             <div class="space-y-2.5">
               <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
+                <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0 icon-3d-turn">
                   <i data-lucide="clock" class="w-5 h-5 text-white"></i>
                 </span>
                 <h3 class="font-sans text-lg font-bold text-white" data-i18n="qiHoursTitle">OPD &amp; Video Hours</h3>
@@ -428,7 +428,7 @@
           <div class="bg-ivory text-charcoal p-7 sm:p-8 border-y md:border-y-0 md:border-x border-beige flex flex-col justify-between space-y-4">
             <div class="space-y-2.5">
               <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-sage-soft border border-sage flex items-center justify-center flex-shrink-0">
+                <span class="w-9 h-9 rounded-xl bg-sage-soft border border-sage flex items-center justify-center flex-shrink-0 icon-3d-turn">
                   <i data-lucide="stethoscope" class="w-5 h-5 text-forest"></i>
                 </span>
                 <h3 class="font-sans text-lg font-bold text-charcoal" data-i18n="qiFeesTitle">Consultation Fees</h3>
@@ -455,7 +455,7 @@
           <div class="bg-[#C85A0A] text-white p-7 sm:p-8 flex flex-col justify-between space-y-4">
             <div class="space-y-2.5">
               <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
+                <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0 icon-3d-turn">
                   <i data-lucide="phone" class="w-5 h-5 text-white"></i>
                 </span>
                 <h3 class="font-sans text-lg font-bold text-white" data-i18n="qiDeskTitle">Direct Clinic Desk</h3>
@@ -716,8 +716,8 @@
 
     <!-- ================= 3B. HOW CONSULTATION WORKS (4-STEP CARE JOURNEY) ================= -->
     <section id="how-it-works" data-reveal class="viewport-section py-5 sm:py-6 bg-ivory border-b border-beige">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-8">
-        <div class="text-center max-w-2xl mx-auto space-y-2.5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-6">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
           <span class="inline-block text-[13px] font-bold uppercase tracking-[0.12em] text-forest bg-sage-soft px-4 py-1.5 rounded-full border border-sage/70" data-i18n="howBadge">Simple Booking Process</span>
           <h2 data-i18n="howHeading" class="text-[28px] sm:text-[36px] font-bold text-charcoal">How Appointment Booking Works</h2>
           <p data-i18n="howSub" class="text-[#36443D] text-base sm:text-lg">Four clear steps from scheduling to consultation.</p>
@@ -726,52 +726,113 @@
         <div class="relative">
           <div class="hidden lg:block absolute top-11 left-[12%] right-[12%] h-0.5 bg-beige journey-line-draw"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 relative z-10">
-            <div class="bg-white rounded-2xl p-6 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
+            <div class="bg-white rounded-2xl p-5 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-3">
               <div class="space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="w-11 h-11 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center"><i data-lucide="stethoscope" class="w-5 h-5"></i></span>
+                  <span class="w-10 h-10 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center icon-3d-turn"><i data-lucide="stethoscope" class="w-5 h-5"></i></span>
                   <span class="text-base font-bold text-[#C85A0A] tabular-nums">01</span>
                 </div>
-                <h3 data-i18n="how1Title" class="text-lg font-semibold text-charcoal">1. Choose Consultation Type</h3>
+                <div class="h-24 w-full rounded-xl bg-[#FAF8F1] border border-beige/70 flex items-center justify-center overflow-hidden p-1">
+                  <img src="assets/3d/step-consult-3d.webp" alt="3D illustration of consultation mode selection" width="480" height="480" loading="lazy" class="h-[88px] w-[88px] object-contain float-3d-art float-3d-art-d1">
+                </div>
+                <h3 data-i18n="how1Title" class="text-lg font-semibold text-charcoal leading-snug">1. Choose Consultation Type</h3>
                 <p data-i18n="how1Desc" class="text-sm text-[#36443D] leading-relaxed">Select Online Video Call (₹600) or In-Person Clinic Visit in Lunawada (₹500).</p>
               </div>
-              <div class="pt-3 border-t border-beige text-[13px] font-medium text-forest">Online Video · Clinic OPD</div>
+              <div class="pt-2.5 border-t border-beige text-[13px] font-medium text-forest">Online Video · Clinic OPD</div>
             </div>
 
-            <div class="bg-white rounded-2xl p-6 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
+            <div class="bg-white rounded-2xl p-5 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-3">
               <div class="space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="w-11 h-11 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></span>
+                  <span class="w-10 h-10 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center icon-3d-turn"><i data-lucide="calendar-days" class="w-5 h-5"></i></span>
                   <span class="text-base font-bold text-[#C85A0A] tabular-nums">02</span>
                 </div>
-                <h3 data-i18n="how2Title" class="text-lg font-semibold text-charcoal">2. Pick Date &amp; Time Slot</h3>
+                <div class="h-24 w-full rounded-xl bg-[#FAF8F1] border border-beige/70 flex items-center justify-center overflow-hidden p-1">
+                  <svg viewBox="0 0 200 200" class="h-[88px] w-[88px] float-3d-art float-3d-art-d2" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="clayShadow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#164E3B" stop-opacity="0.16"/>
+                        <stop offset="100%" stop-color="#164E3B" stop-opacity="0"/>
+                      </radialGradient>
+                      <linearGradient id="calBody" x1="15%" y1="10%" x2="85%" y2="95%">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="65%" stop-color="#F6F1E4"/>
+                        <stop offset="100%" stop-color="#E4D9C1"/>
+                      </linearGradient>
+                      <linearGradient id="calHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1E684E"/>
+                        <stop offset="100%" stop-color="#113C2D"/>
+                      </linearGradient>
+                      <linearGradient id="clayOrange" x1="20%" y1="15%" x2="85%" y2="90%">
+                        <stop offset="0%" stop-color="#E67A28"/>
+                        <stop offset="100%" stop-color="#B04806"/>
+                      </linearGradient>
+                      <linearGradient id="clayLeaf" x1="15%" y1="10%" x2="85%" y2="90%">
+                        <stop offset="0%" stop-color="#7CC267"/>
+                        <stop offset="100%" stop-color="#3E8845"/>
+                      </linearGradient>
+                      <filter id="softClayDrop" x="-15%" y="-15%" width="130%" height="135%">
+                        <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#164E3B" flood-opacity="0.15"/>
+                      </filter>
+                    </defs>
+                    <ellipse cx="98" cy="176" rx="58" ry="10" fill="url(#clayShadow)"/>
+                    <g filter="url(#softClayDrop)">
+                      <rect x="34" y="42" width="114" height="114" rx="22" fill="url(#calBody)" stroke="#DDD2BA" stroke-width="2"/>
+                      <path d="M34 64 C34 50 44 42 56 42 H126 C138 42 148 50 148 64 V78 H34 Z" fill="url(#calHeader)"/>
+                      <rect x="58" y="30" width="12" height="22" rx="6" fill="#D4C7AE" stroke="#FFFFFF" stroke-width="1.5"/>
+                      <rect x="112" y="30" width="12" height="22" rx="6" fill="#D4C7AE" stroke="#FFFFFF" stroke-width="1.5"/>
+                      <rect x="50" y="92" width="22" height="16" rx="6" fill="#DCE5DD"/>
+                      <rect x="80" y="92" width="22" height="16" rx="6" fill="#DCE5DD"/>
+                      <rect x="110" y="92" width="22" height="16" rx="6" fill="url(#clayOrange)"/>
+                      <rect x="50" y="118" width="22" height="16" rx="6" fill="#E6DEC8"/>
+                      <rect x="80" y="118" width="22" height="16" rx="6" fill="#DCE5DD"/>
+                    </g>
+                    <g filter="url(#softClayDrop)">
+                      <circle cx="138" cy="136" r="32" fill="url(#clayOrange)"/>
+                      <circle cx="138" cy="136" r="23" fill="#FFFDF8"/>
+                      <path d="M138 122 V136 L148 142" stroke="#164E3B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                      <circle cx="138" cy="136" r="3.5" fill="#C85A0A"/>
+                    </g>
+                    <g transform="translate(148 34) rotate(18)" filter="url(#softClayDrop)">
+                      <path d="M16 0 C28 10 28 28 16 36 C4 28 4 10 16 0 Z" fill="url(#clayLeaf)"/>
+                      <path d="M16 7 V32" stroke="#FAF8F1" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                    </g>
+                  </svg>
+                </div>
+                <h3 data-i18n="how2Title" class="text-lg font-semibold text-charcoal leading-snug">2. Pick Date &amp; Time Slot</h3>
                 <p data-i18n="how2Desc" class="text-sm text-[#36443D] leading-relaxed">Choose an available date and open time slot matching your schedule.</p>
               </div>
-              <div class="pt-3 border-t border-beige text-[13px] font-medium text-forest">Live 14-Day Slot Calendar</div>
+              <div class="pt-2.5 border-t border-beige text-[13px] font-medium text-forest">Live 14-Day Slot Calendar</div>
             </div>
 
-            <div class="bg-white rounded-2xl p-6 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
+            <div class="bg-white rounded-2xl p-5 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-3">
               <div class="space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="w-11 h-11 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></span>
+                  <span class="w-10 h-10 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center icon-3d-turn"><i data-lucide="clipboard-check" class="w-5 h-5"></i></span>
                   <span class="text-base font-bold text-[#C85A0A] tabular-nums">03</span>
                 </div>
-                <h3 data-i18n="how3Title" class="text-lg font-semibold text-charcoal">3. Enter Details &amp; Confirm</h3>
+                <div class="h-24 w-full rounded-xl bg-[#FAF8F1] border border-beige/70 flex items-center justify-center overflow-hidden p-1">
+                  <img src="assets/3d/step-intake-3d.webp" alt="3D illustration of patient intake confirmation" width="480" height="480" loading="lazy" class="h-[88px] w-[88px] object-contain float-3d-art float-3d-art-d3">
+                </div>
+                <h3 data-i18n="how3Title" class="text-lg font-semibold text-charcoal leading-snug">3. Enter Details &amp; Confirm</h3>
                 <p data-i18n="how3Desc" class="text-sm text-[#36443D] leading-relaxed">Provide your contact details and complete secure payment or clinic booking.</p>
               </div>
-              <div class="pt-3 border-t border-beige text-[13px] font-medium text-forest">Protected Health Intake</div>
+              <div class="pt-2.5 border-t border-beige text-[13px] font-medium text-forest">Protected Health Intake</div>
             </div>
 
-            <div class="bg-white rounded-2xl p-6 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
+            <div class="bg-white rounded-2xl p-5 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-3">
               <div class="space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="w-11 h-11 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center"><i data-lucide="heart-handshake" class="w-5 h-5"></i></span>
+                  <span class="w-10 h-10 rounded-xl bg-sage-soft text-forest border border-sage/50 flex items-center justify-center icon-3d-turn"><i data-lucide="heart-handshake" class="w-5 h-5"></i></span>
                   <span class="text-base font-bold text-[#C85A0A] tabular-nums">04</span>
                 </div>
-                <h3 data-i18n="how4Title" class="text-lg font-semibold text-charcoal">4. Attend Consultation</h3>
+                <div class="h-24 w-full rounded-xl bg-[#FAF8F1] border border-beige/70 flex items-center justify-center overflow-hidden p-1">
+                  <img src="assets/3d/step-care-3d.webp" alt="3D illustration of personalised Ayurvedic care" width="480" height="480" loading="lazy" class="h-[88px] w-[88px] object-contain float-3d-art float-3d-art-d4">
+                </div>
+                <h3 data-i18n="how4Title" class="text-lg font-semibold text-charcoal leading-snug">4. Attend Consultation</h3>
                 <p data-i18n="how4Desc" class="text-sm text-[#36443D] leading-relaxed">Receive your booking confirmation and consult Dr. Apkesha in your chosen language.</p>
               </div>
-              <div class="pt-3 border-t border-beige text-[13px] font-medium text-forest">Gujarati · Hindi · English</div>
+              <div class="pt-2.5 border-t border-beige text-[13px] font-medium text-forest">Gujarati · Hindi · English</div>
             </div>
           </div>
         </div>
@@ -881,7 +942,7 @@
           <div class="bg-ivory rounded-2xl p-6 border-2 border-forest/20 shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
             <div class="space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <span class="w-11 h-11 rounded-xl bg-forest text-ivory flex items-center justify-center shadow-sm">
+                <span class="w-11 h-11 rounded-xl bg-forest text-ivory flex items-center justify-center shadow-sm icon-3d-turn">
                   <i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i>
                 </span>
                 <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B] text-[13px] font-semibold" data-i18n="edu1Role">
@@ -906,7 +967,7 @@
           <div class="bg-ivory rounded-2xl p-6 border border-beige shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-4">
             <div class="space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <span class="w-11 h-11 rounded-xl bg-[#C85A0A] text-white flex items-center justify-center shadow-sm">
+                <span class="w-11 h-11 rounded-xl bg-[#C85A0A] text-white flex items-center justify-center shadow-sm icon-3d-turn">
                   <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
                 </span>
                 <span class="inline-flex items-center px-3 py-1 rounded-full bg-sage-soft text-forest border border-sage text-[13px] font-semibold" data-i18n="edu2Role">
@@ -1078,13 +1139,29 @@
 
     <!-- ================= FAQS ================= -->
     <section id="faqs" data-reveal class="viewport-section py-5 sm:py-6 bg-white border-b border-beige">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-5">
-        <div class="text-center space-y-2">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-6">
+        <div class="text-center max-w-3xl mx-auto space-y-2">
           <span class="inline-block text-[13px] font-bold uppercase tracking-widest text-forest bg-sage-soft px-4 py-1 rounded-full border border-sage" data-i18n="faqBadge">Frequently Asked Questions</span>
           <h2 data-i18n="faqHeading" class="text-[28px] sm:text-[32px] font-bold text-charcoal">Clear Answers to Common Questions</h2>
           <p data-i18n="faqSub" class="text-[#36443D] text-base">Everything you need to know about appointments, fees, reports, and consultations.</p>
         </div>
-        <div id="faqsAccordion" class="space-y-2.5"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div class="lg:col-span-4 bg-[#FAF8F1] rounded-2xl p-5 border border-beige shadow-luxury-sm text-center space-y-3">
+            <div class="flex items-center justify-center">
+              <div class="w-48 h-48 sm:w-52 sm:h-52 rounded-2xl overflow-hidden border border-beige/80 bg-[#F3F5F2] shadow-2xs flex items-center justify-center">
+                <img src="assets/3d/ayurveda-wellness-3d.webp" alt="3D illustration of Ayurvedic herbal mortar, Tulsi leaves, turmeric, and amber oil" width="640" height="640" loading="lazy" class="w-full h-full object-cover float-3d-art">
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <span class="inline-block text-[12px] font-bold uppercase tracking-[0.1em] text-forest bg-sage-soft px-3 py-0.5 rounded-full border border-sage/70">Classical Holistic Care</span>
+              <p class="text-sm text-[#36443D] leading-relaxed">Have questions before booking? Review key details or message Dr. Apkesha Patel’s clinic desk anytime.</p>
+            </div>
+            <a href="/faq" class="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-[#C85A0A] hover:underline transition-colors">
+              <span>View Full FAQ Guide</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+          <div id="faqsAccordion" class="lg:col-span-8 space-y-2.5"></div>
+        </div>
       </div>
     </section>
 
@@ -1099,11 +1176,10 @@
               <a href="/book-appointment" class="final-cta-book-btn w-full sm:w-auto py-3.5 px-8 rounded-xl bg-[#FAF8F2] hover:bg-[#FFF3E7] text-[#164E3B] font-semibold text-base flex items-center justify-center gap-2 shadow-sm transition-colors">
                 <i data-lucide="calendar" class="w-5 h-5 text-[#164E3B]"></i><span data-i18n="btnBookNow">Schedule Appointment</span>
               </a>
-              <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" class="doc-whatsapp-link final-cta-wa-btn w-full sm:w-auto py-3.5 px-6 rounded-xl bg-transparent border border-white/75 hover:bg-white/10 text-white font-semibold text-base flex items-center justify-center gap-2 transition-colors">
-                <svg class="w-5 h-5 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <a href="https://wa.me/918347675394" target="_blank" rel="noopener noreferrer" aria-label="Contact on WhatsApp" title="Contact on WhatsApp" class="doc-whatsapp-link final-cta-wa-btn py-3.5 px-4 rounded-xl bg-transparent border border-white/75 hover:bg-white/10 text-white font-semibold text-base flex items-center justify-center transition-colors">
+                <svg class="w-6 h-6 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
                 </svg>
-                <span data-i18n="ctaBtnWhatsApp">Contact on WhatsApp</span>
               </a>
             </div>
           </div>
