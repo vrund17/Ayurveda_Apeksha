@@ -170,12 +170,26 @@ const I18N = {
     feedbackBadge: "Patient Care & Trust",
     feedbackHeading: "Trusted by Our Patients",
     feedbackDesc: "Real experiences that reflect our commitment to personalised Ayurvedic healthcare.",
-    feedbackEmptyTitle: "Editable Patient Testimonial Showcase (Awaiting Verified Feedback)",
-    feedbackEmptyDesc: "In accordance with medical ethics, genuine patient experiences are published here only with explicit written permission. The cards below are clearly marked editable placeholders ready for verified patient feedback.",
+    feedbackEmptyTitle: "Share Your Consultation Experience",
+    feedbackEmptyDesc: "Genuine patient feedback is published here only with explicit consent after verification by Dr. Apkesha Patel.",
+    feedbackShareBtn: "Share Your Feedback",
     feedbackPillar1: "No Fabricated Star Ratings",
     feedbackPillar2: "Consent-Only Publication",
     feedbackPillar3: "Transparent Clinical Standards",
     feedbackInvite: "Consulted with Dr. Apkesha Patel? Share your genuine experience for verified publication.",
+    fbModalTitle: "Share Your Patient Feedback",
+    fbModalSub: "Your real experience helps other families make informed care decisions and appears live once submitted with your consent.",
+    fbNameLabel: "Your Name or Initials *",
+    fbPhoneLabel: "Registered Mobile (Optional, kept private)",
+    fbModeLabel: "Consultation Type *",
+    fbFocusLabel: "Health Focus *",
+    fbRatingLabel: "Consultation Experience Rating (Optional)",
+    fbMessageLabel: "Your Consultation Experience *",
+    fbConsentLabel: "I confirm this is my genuine consultation experience and give consent for Dr. Apkesha Patel to publish it on Ayurveda Apeksha after verification.",
+    fbSubmitBtn: "Submit Feedback for Review",
+    fbWhatsAppAlt: "Prefer WhatsApp? Send feedback directly",
+    fbSuccessTitle: "Thank You for Sharing Your Feedback",
+    fbSuccessMsg: "Your experience has been published live under Trusted by Our Patients.",
 
     // FAQ
     faqBadge: "Frequently Asked Questions",
@@ -387,12 +401,26 @@ const I18N = {
     feedbackBadge: "દર્દી વિશ્વાસ અને સંભાળ",
     feedbackHeading: "અમારા દર્દીઓનો વિશ્વાસ",
     feedbackDesc: "વ્યક્તિગત આયુર્વેદિક સંભાળ પ્રત્યેની અમારી પ્રતિબદ્ધતા દર્શાવતા વાસ્તવિક અનુભવો.",
-    feedbackEmptyTitle: "દર્દી પ્રતિભાવો માટે આરક્ષિત સ્થાન",
-    feedbackEmptyDesc: "દર્દીઓની સંમતિથી ચકાસાયેલા સાચા પ્રતિભાવો જ અહીં પ્રકાશિત કરવામાં આવશે. નીચેના કાર્ડ્સ સ્પષ્ટ પ્લેસહોલ્ડર લેઆઉટ છે.",
+    feedbackEmptyTitle: "તમારો પરામર્શ અનુભવ શેર કરો",
+    feedbackEmptyDesc: "દર્દીઓની સંમતિ અને ડૉ. અપેક્ષા પટેલની ચકાસણી પછી જ સાચા પ્રતિભાવો અહીં પ્રકાશિત કરવામાં આવે છે.",
+    feedbackShareBtn: "તમારો અનુભવ શેર કરો",
     feedbackPillar1: "બનાવટી સ્ટાર રેટિંગ નથી",
     feedbackPillar2: "સંમતિ-આધારિત પ્રકાશન",
     feedbackPillar3: "પારદર્શક ક્લિનિકલ ધોરણો",
     feedbackInvite: "શું તમે ડૉ. અપેક્ષા પટેલની સારવાર લીધી છે? તમારો સાચો અનુભવ શેર કરો.",
+    fbModalTitle: "તમારો પરામર્શ અનુભવ શેર કરો",
+    fbModalSub: "તમારો સાચો અનુભવ અન્ય પરિવારોને મદદરૂપ થાય છે અને સંમતિ સાથે સબમિટ કરતાં જ વેબસાઇટ પર દેખાય છે.",
+    fbNameLabel: "તમારું નામ અથવા ટૂંકાક્ષર *",
+    fbPhoneLabel: "નોંધાયેલ મોબાઇલ નંબર (વૈકલ્પિક, ખાનગી રહેશે)",
+    fbModeLabel: "પરામર્શનો પ્રકાર *",
+    fbFocusLabel: "સ્વાસ્થ્ય વિષય *",
+    fbRatingLabel: "અનુભવ રેટિંગ (વૈકલ્પિક)",
+    fbMessageLabel: "તમારો પરામર્શ અનુભવ *",
+    fbConsentLabel: "હું ખાતરી આપું છું કે આ મારો સાચો અનુભવ છે અને ચકાસણી બાદ વેબસાઇટ પર પ્રકાશિત કરવાની સંમતિ આપું છું.",
+    fbSubmitBtn: "પ્રતિભાવ મોકલો",
+    fbWhatsAppAlt: "WhatsApp દ્વારા અનુભવ મોકલો",
+    fbSuccessTitle: "તમારો પ્રતિભાવ મોકલવા બદલ આભાર",
+    fbSuccessMsg: "તમારો અનુભવ 'અમારા દર્દીઓનો વિશ્વાસ' વિભાગમાં લાઇવ પ્રકાશિત થઈ ગયો છે.",
 
     faqBadge: "વારંવાર પૂછાતા પ્રશ્નો",
     faqHeading: "સામાન્ય પ્રશ્નોના સ્પષ્ટ જવાબો",
@@ -600,12 +628,26 @@ const I18N = {
     feedbackBadge: "रोगी विश्वास एवं देखभाल",
     feedbackHeading: "हमारे रोगियों का विश्वास",
     feedbackDesc: "व्यक्तिगत आयुर्वेदिक देखभाल के प्रति हमारी प्रतिबद्धता को दर्शाने वाले वास्तविक अनुभव।",
-    feedbackEmptyTitle: "सत्यापित रोगी अनुभवों के लिए आरक्षित स्थान",
-    feedbackEmptyDesc: "चिकित्सा नैतिकता के अनुसार, केवल रोगियों की स्पष्ट सहमति से प्राप्त वास्तविक अनुभव ही प्रकाशित किए जाते हैं। नीचे दिए गए कार्ड स्पष्ट प्लेसहोल्डर हैं।",
+    feedbackEmptyTitle: "अपना परामर्श अनुभव साझा करें",
+    feedbackEmptyDesc: "रोगियों की स्पष्ट सहमति और डॉ. अपेक्षा पटेल द्वारा सत्यापन के बाद ही वास्तविक अनुभव यहाँ प्रकाशित किए जाते हैं।",
+    feedbackShareBtn: "अपना अनुभव साझा करें",
     feedbackPillar1: "कोई बनावटी स्टार रेटिंग नहीं",
     feedbackPillar2: "सहमति-आधारित प्रकाशन",
     feedbackPillar3: "पारदर्शी चिकित्सा मानक",
     feedbackInvite: "क्या आपने डॉ. अपेक्षा पटेल से परामर्श लिया है? अपना वास्तविक अनुभव साझा करें।",
+    fbModalTitle: "अपना परामर्श अनुभव साझा करें",
+    fbModalSub: "आपका वास्तविक अनुभव अन्य परिवारों की मदद करता है और सहमति के साथ सबमिट करते ही वेबसाइट पर दिखाई देता है।",
+    fbNameLabel: "आपका नाम या संक्षिप्त नाम *",
+    fbPhoneLabel: "मोबाइल नंबर (वैकल्पिक, गोपनीय रहेगा)",
+    fbModeLabel: "परामर्श का प्रकार *",
+    fbFocusLabel: "स्वास्थ्य विषय *",
+    fbRatingLabel: "परामर्श अनुभव रेटिंग (वैकल्पिक)",
+    fbMessageLabel: "आपका परामर्श अनुभव *",
+    fbConsentLabel: "मैं पुष्टि करता/करती हूँ कि यह मेरा वास्तविक अनुभव है और सत्यापन के बाद इसे वेबसाइट पर प्रकाशित करने की सहमति देता/देती हूँ।",
+    fbSubmitBtn: "समीक्षा सबमिट करें",
+    fbWhatsAppAlt: "WhatsApp द्वारा अनुभव साझा करें",
+    fbSuccessTitle: "अनुभव साझा करने के लिए धन्यवाद",
+    fbSuccessMsg: "आपका अनुभव 'हमारे रोगियों का विश्वास' अनुभाग में लाइव प्रकाशित हो गया है।",
 
     faqBadge: "सामान्य प्रश्न",
     faqHeading: "अक्सर पूछे जाने वाले प्रश्नों के उत्तर",
@@ -693,8 +735,8 @@ const SERVICES_DATA = [
     id: "general",
     icon: "stethoscope",
     category: "General Health & Wellness",
-    image: "assets/botanical/svc-general-tulsi-amla.webp",
-    alt: "Fresh Tulsi Holy Basil leaves, whole green Amla gooseberries, and Giloy vine stems in an earthy ceramic bowl",
+    image: "assets/botanical/svc-general-tulsi-amla.webp?v=2",
+    alt: "Ayurvedic consultation table with gentle wrist pulse assessment and brass bowl of fresh Tulsi and Amla",
     title: {
       en: "General Ayurvedic Consultation & Wellness",
       gu: "સામાન્ય આયુર્વેદિક પરામર્શ અને વેલનેસ",
@@ -712,33 +754,34 @@ const SERVICES_DATA = [
     }
   },
   {
-    id: "digestive",
-    icon: "apple",
-    category: "Gut Health",
-    image: "assets/botanical/svc-digestive-spices.webp",
-    alt: "Raw golden turmeric rhizomes, fresh ginger, fennel seeds, and green coriander leaves in stoneware bowls",
+    id: "stress",
+    icon: "moon",
+    category: "Mental Wellness",
+    image: "assets/botanical/svc-stress-brahmi.webp?v=2",
+    imagePos: "object-[50%_26%]",
+    alt: "Peaceful sleeping sanctuary in warm lamp light with calming Brahmi herbal tea on wooden nightstand",
     title: {
-      en: "Digestive Health Consultation",
-      gu: "પાચન અને જઠર સ્વાસ્થ્ય પરામર્શ",
-      hi: "पाचन एवं उदर स्वास्थ्य परामर्श"
+      en: "Stress & Sleep Management",
+      gu: "માનસિક તણાવ અને નિદ્રા વ્યવસ્થાપન",
+      hi: "तनाव एवं अनिद्रा प्रबंधन"
     },
     desc: {
-      en: "Root-cause Ayurvedic management of chronic acidity, GERD, bloating, IBS, constipation, and sluggish Agni through diet realignment and classical herbs.",
-      gu: "એસિડિટી, ગેસ, અપચો, કબજિયાત અને આઈબીએસ જેવી પાચન સમસ્યાઓનું મૂળથી નિદાન અને આહાર સુધારણા.",
-      hi: "अम्लपित्त (एसिडिटी), गैस, अपच, कब्ज और संग्रहणी (IBS) जैसी उदर समस्याओं का मूल समाधान।"
+      en: "Calming Medhya Rasayana protocols, evening wind-down habits, and breathwork to ease mental fatigue and restore restful sleep.",
+      gu: "મેધ્ય રસાયણ, શાંત દિનચર્યા અને શાસ્ત્રીય નિયમો દ્વારા માનસિક તણાવ અને અનિદ્રામાં રાહત.",
+      hi: "मेध्य रसायन, शांत दिनचर्या और श्वास विधियों द्वारा तनाव व अनिद्रा से प्राकृतिक राहत।"
     },
     idealFor: {
-      en: "Hyperacidity, bloating, chronic constipation, sluggish digestion",
-      gu: "એસિડિટી, પેટ ફૂલવું, જૂની કબજિયાત, મંદાગ્નિ",
-      hi: "अम्लपित्त, पेट फूलना, पुरानी कब्ज, अपच"
+      en: "Disturbed sleep, mental burnout, restlessness, work stress",
+      gu: "ઊંઘ ન આવવી, માનસિક થાક, અશાંતિ",
+      hi: "नींद न आना, मानसिक थकान, बेचैनी"
     }
   },
   {
     id: "joint",
     icon: "activity",
     category: "Musculoskeletal",
-    image: "assets/botanical/svc-joint-herbal-oil.webp",
-    alt: "Amber glass bottles of Ayurvedic herbal Taila oil with eucalyptus leaves, neem leaves, and sesame seeds",
+    image: "assets/botanical/svc-joint-herbal-oil.webp?v=2",
+    alt: "Ayurvedic warm herbal oil and potli compress therapy gently applied to a knee joint",
     title: {
       en: "Joint & Musculoskeletal Health",
       gu: "સાંધા અને સ્નાયુ સ્વાસ્થ્ય પરામર્શ",
@@ -759,8 +802,9 @@ const SERVICES_DATA = [
     id: "women",
     icon: "heart",
     category: "Women's Health",
-    image: "assets/botanical/svc-women-shatavari-aloe.webp",
-    alt: "Fresh Aloe Vera leaf gel, dried Shatavari roots, and pale rose petals on natural beige linen",
+    image: "assets/botanical/svc-women-shatavari-aloe.webp?v=3",
+    imagePos: "object-[50%_24%]",
+    alt: "Empathetic female Ayurvedic doctor consulting with a woman patient across a wooden desk with pink lotus blossoms",
     title: {
       en: "Women’s Health Consultation",
       gu: "મહિલા સ્વાસ્થ્ય અને હોર્મોનલ કેર",
@@ -778,33 +822,34 @@ const SERVICES_DATA = [
     }
   },
   {
-    id: "stress",
-    icon: "moon",
-    category: "Mental Wellness",
-    image: "assets/botanical/svc-stress-brahmi.webp",
-    alt: "Lush fresh Brahmi stems, dried ashwagandha roots, sage leaves, and ceramic cup of calming herbal infusion",
+    id: "digestive",
+    icon: "apple",
+    category: "Gut Health",
+    image: "assets/botanical/svc-digestive-spices.webp?v=3",
+    imagePos: "object-[50%_55%]",
+    alt: "Hands gently soothing the stomach beside steaming golden ginger-turmeric herbal tea, fresh ginger slices, and mint leaves",
     title: {
-      en: "Stress & Sleep Management",
-      gu: "માનસિક તણાવ અને નિદ્રા વ્યવસ્થાપન",
-      hi: "तनाव एवं अनिद्रा प्रबंधन"
+      en: "Digestive Health Consultation",
+      gu: "પાચન અને જઠર સ્વાસ્થ્ય પરામર્શ",
+      hi: "पाचन एवं उदर स्वास्थ्य परामर्श"
     },
     desc: {
-      en: "Calming Medhya Rasayana protocols, evening wind-down habits, and breathwork to ease mental fatigue and restore restful sleep.",
-      gu: "મેધ્ય રસાયણ, શાંત દિનચર્યા અને શાસ્ત્રીય નિયમો દ્વારા માનસિક તણાવ અને અનિદ્રામાં રાહત.",
-      hi: "मेध्य रसायन, शांत दिनचर्या और श्वास विधियों द्वारा तनाव व अनिद्रा से प्राकृतिक राहत।"
+      en: "Root-cause Ayurvedic management of chronic acidity, GERD, bloating, IBS, constipation, and sluggish Agni through diet realignment and classical herbs.",
+      gu: "એસિડિટી, ગેસ, અપચો, કબજિયાત અને આઈબીએસ જેવી પાચન સમસ્યાઓનું મૂળથી નિદાન અને આહાર સુધારણા.",
+      hi: "अम्लपित्त (एसिडिटी), गैस, अपच, कब्ज और संग्रहणी (IBS) जैसी उदर समस्याओं का मूल समाधान।"
     },
     idealFor: {
-      en: "Disturbed sleep, mental burnout, restlessness, work stress",
-      gu: "ઊંઘ ન આવવી, માનસિક થાક, અશાંતિ",
-      hi: "नींद न आना, मानसिक थकान, बेचैनी"
+      en: "Hyperacidity, bloating, chronic constipation, sluggish digestion",
+      gu: "એસિડિટી, પેટ ફૂલવું, જૂની કબજિયાત, મંદાગ્નિ",
+      hi: "अम्लपित्त, पेट फूलना, पुरानी कब्ज, अपच"
     }
   },
   {
     id: "hairfall",
     icon: "sparkles",
     category: "Hair & Scalp Care",
-    image: "assets/botanical/svc-hairfall-bhringraj.webp",
-    alt: "Fresh Bhringraj and Neem leaves, hibiscus blossom, fenugreek seeds in a brass bowl, and herbal scalp oil",
+    image: "assets/botanical/svc-hairfall-bhringraj.webp?v=2",
+    alt: "Close-up of thick dark hair gently parted while nourishing amber Bhringraj oil is massaged onto the scalp",
     title: {
       en: "Hair Fall, Hair Loss & Scalp Care",
       gu: "વાળ ખરવા અને ખોડો પરામર્શ",
@@ -976,68 +1021,7 @@ const CERTIFICATES_DATA = [
   }
 ];
 
-const TESTIMONIALS_DATA = [
-  {
-    id: "t-placeholder-1",
-    initials: "R. P.",
-    isPlaceholder: true,
-    mode: {
-      en: "Online Video Consultation • Placeholder",
-      gu: "ઓનલાઇન વિડીયો પરામર્શ • પ્લેસહોલ્ડર",
-      hi: "ऑनलाइन वीडियो परामर्श • प्लेसहोल्डर"
-    },
-    concern: {
-      en: "Digestive Wellness & Lifestyle Guidance",
-      gu: "પાચન સ્વાસ્થ્ય અને જીવનશૈલી માર્ગદર્શન",
-      hi: "पाचन स्वास्थ्य एवं जीवनशैली मार्गदर्शन"
-    },
-    quote: {
-      en: "[Editable Patient Review Placeholder] — Genuine patient feedback collected with written consent for online consultations will be displayed in this card.",
-      gu: "[એડિટેબલ દર્દી પ્રતિભાવ પ્લેસહોલ્ડર] — ઓનલાઇન પરામર્શ માટે દર્દીની લેખિત સંમતિ સાથે પ્રાપ્ત થયેલો સાચો અનુભવ અહીં દર્શાવવામાં આવશે.",
-      hi: "[संपादन योग्य रोगी समीक्षा प्लेसहोल्डर] — ऑनलाइन परामर्श के लिए रोगी की लिखित सहमति से प्राप्त वास्तविक अनुभव यहाँ प्रदर्शित किया जाएगा।"
-    }
-  },
-  {
-    id: "t-placeholder-2",
-    initials: "M. S.",
-    isPlaceholder: true,
-    mode: {
-      en: "In-Person Clinic Visit (Lunawada) • Placeholder",
-      gu: "રૂબરૂ ક્લિનિક મુલાકાત (લુણાવાડા) • પ્લેસહોલ્ડર",
-      hi: "प्रत्यक्ष क्लिनिक विजिट (लूणावाडा) • प्लेसहोल्डर"
-    },
-    concern: {
-      en: "Joint & Musculoskeletal Consultation",
-      gu: "સાંધા અને સ્નાયુ પરામર્શ",
-      hi: "जोड़ों एवं मांसपेशियों का परामर्श"
-    },
-    quote: {
-      en: "[Editable Patient Review Placeholder] — Real experiences from Lunawada clinic patients, published only after explicit patient approval, will appear here.",
-      gu: "[એડિટેબલ દર્દી પ્રતિભાવ પ્લેસહોલ્ડર] — લુણાવાડા ક્લિનિકના દર્દીઓની સંમતિથી ચકાસાયેલો સાચો અનુભવ અહીં ઉમેરવામાં આવશે.",
-      hi: "[संपादन योग्य रोगी समीक्षा प्लेसहोल्डर] — लूणावाडा क्लिनिक के रोगियों की स्पष्ट अनुमति से प्राप्त वास्तविक अनुभव यहाँ जोड़ा जाएगा।"
-    }
-  },
-  {
-    id: "t-placeholder-3",
-    initials: "K. D.",
-    isPlaceholder: true,
-    mode: {
-      en: "Online / Clinic Consultation • Placeholder",
-      gu: "ઓનલાઇન / રૂબરૂ પરામર્શ • પ્લેસહોલ્ડર",
-      hi: "ऑनलाइन / क्लिनिक परामर्श • प्लेसहोल्डर"
-    },
-    concern: {
-      en: "Women’s Health & Stress Management",
-      gu: "મહિલા સ્વાસ્થ્ય અને તણાવ વ્યવસ્થાપન",
-      hi: "महिला स्वास्थ्य एवं तनाव प्रबंधन"
-    },
-    quote: {
-      en: "[Editable Patient Review Placeholder] — Verified patient reflections (and optional ratings only where genuinely submitted) can replace this placeholder anytime.",
-      gu: "[એડિટેબલ દર્દી પ્રતિભાવ પ્લેસહોલ્ડર] — દર્દીઓ દ્વારા અપાયેલા વાસ્તવિક પ્રતિભાવો પ્રાપ્ત થયે અહીં અપડેટ કરી શકાશે.",
-      hi: "[संपादन योग्य रोगी समीक्षा प्लेसहोल्डर] — रोगियों द्वारा वास्तविक रूप से साझा किए गए अनुभव प्राप्त होने पर यहाँ अपडेट किए जाएंगे।"
-    }
-  }
-];
+let approvedTestimonials = [];
 
 let doctorData = { ...DEFAULT_DOCTOR_DATA };
 let currentLang = 'en';
@@ -1060,6 +1044,7 @@ function initCurrentPage() {
   renderServices();
   renderCertifications();
   renderTestimonials();
+  loadApprovedTestimonials();
   renderFaqs();
   initDateInput();
   initLucideIcons();
@@ -1414,7 +1399,7 @@ function renderServices() {
     return `
       <div class="group bg-white rounded-2xl overflow-hidden border border-[#164E3B]/10 shadow-luxury-sm card-hover-lift flex flex-col justify-between h-full">
         <div class="h-36 w-full overflow-hidden bg-[#E7EFE7] border-b border-[#EAE3D3]">
-          <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.alt)}" width="720" height="405" loading="lazy" class="botanical-card-img w-full h-full object-cover">
+          <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.alt)}" width="720" height="405" loading="lazy" class="botanical-card-img w-full h-full object-cover ${escapeHtml(s.imagePos || 'object-center')}">
         </div>
         <div class="p-4 flex-1 flex flex-col justify-between space-y-2.5">
           <div class="flex-1 flex flex-col space-y-2">
@@ -1497,39 +1482,307 @@ function renderCertifications() {
   initLucideIcons();
 }
 
+async function loadApprovedTestimonials() {
+  const container = document.getElementById('testimonialsGrid');
+  if (!container) return;
+  try {
+    const res = await fetch('/api/testimonials');
+    const data = await res.json();
+    if (res.ok && data.success && Array.isArray(data.testimonials)) {
+      approvedTestimonials = data.testimonials;
+      renderTestimonials();
+    }
+  } catch (err) {
+    console.warn('Could not load patient testimonials:', err);
+  }
+}
+
+function getInitialsFromName(name) {
+  const parts = String(name || 'Patient').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'PT';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 function renderTestimonials() {
   const container = document.getElementById('testimonialsGrid');
   if (!container) return;
 
-  container.innerHTML = TESTIMONIALS_DATA.map(item => {
-    const modeText = item.mode[currentLang] || item.mode.en;
-    const concernText = item.concern[currentLang] || item.concern.en;
-    const quoteText = item.quote[currentLang] || item.quote.en;
+  if (!approvedTestimonials || approvedTestimonials.length === 0) {
+    container.innerHTML = '';
+    container.classList.add('hidden');
+    return;
+  }
+
+  container.classList.remove('hidden');
+  const dict = I18N[currentLang] || I18N.en;
+
+  container.innerHTML = approvedTestimonials.map(item => {
+    const initials = getInitialsFromName(item.patient_name);
+    const starsCount = item.rating ? Math.min(5, Math.max(1, Number(item.rating))) : 0;
+    const starsHtml = starsCount > 0
+      ? `<div class="inline-flex items-center gap-0.5 text-[#C85A0A]" aria-label="${starsCount} out of 5 stars">${'★'.repeat(starsCount)}${'<span class="text-stone-300">★</span>'.repeat(5 - starsCount)}</div>`
+      : '';
+    const rawDate = String(item.approved_at || item.created_at || '').slice(0, 10);
+    const verifiedLbl = currentLang === 'gu' ? 'ચકાસાયેલ દર્દી' : (currentLang === 'hi' ? 'सत्यापित रोगी' : 'Verified Patient');
 
     return `
       <article class="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAE3D3] shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-3">
         <div class="space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FFF3E7] text-[#C85A0A] border border-[#E8B58B] text-[13px] font-semibold">
-              <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
-              <span>${escapeHtml(modeText)}</span>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#E7EFE7] text-[#164E3B] border border-[#A5B99A]/60 text-[13px] font-semibold">
+              <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+              <span>${escapeHtml(item.consultation_type || 'Consultation')}</span>
             </span>
+            ${starsHtml}
           </div>
-          <p class="text-[15px] text-[#26312B] leading-snug">${escapeHtml(quoteText)}</p>
+          <p class="text-[15px] text-[#26312B] leading-snug">“${escapeHtml(item.message || '')}”</p>
         </div>
-        <div class="pt-3 border-t border-[#EAE3D3] flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-[#164E3B] text-white font-semibold text-xs flex items-center justify-center flex-shrink-0 border border-white/40">
-            ${escapeHtml(item.initials)}
+        <div class="pt-3 border-t border-[#EAE3D3] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-[#164E3B] text-white font-semibold text-xs flex items-center justify-center flex-shrink-0 border border-white/40">
+              ${escapeHtml(initials)}
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-[#26312B] truncate">${escapeHtml(item.patient_name || 'Patient')}</div>
+              <div class="text-[13px] text-[#3F4D46] truncate">${escapeHtml(item.health_focus || verifiedLbl)}</div>
+            </div>
           </div>
-          <div class="min-w-0">
-            <div class="text-sm font-semibold text-[#26312B]">${currentLang === 'gu' ? 'દર્દી પ્રતિભાવ (પ્લેસહોલ્ડર)' : (currentLang === 'hi' ? 'रोगी अनुभव (प्लेसहोल्डर)' : 'Verified Patient Slot (Placeholder)')}</div>
-            <div class="text-[13px] text-[#3F4D46] truncate">${escapeHtml(concernText)}</div>
-          </div>
+          ${rawDate ? `<span class="text-[12px] text-[#3F4D46] whitespace-nowrap flex-shrink-0 tabular-nums">${escapeHtml(rawDate)}</span>` : ''}
         </div>
       </article>
     `;
   }).join('');
   initLucideIcons();
+}
+
+let selectedFeedbackRating = 0;
+
+function ensureFeedbackModal() {
+  let modal = document.getElementById('patientFeedbackModal');
+  if (modal) return modal;
+
+  modal = document.createElement('div');
+  modal.id = 'patientFeedbackModal';
+  modal.className = 'hidden fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+
+  modal.innerHTML = `
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-[#EAE3D3] space-y-4 relative my-6">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#EAE3D3]">
+        <div>
+          <h3 id="fbModalTitle" class="text-xl font-bold text-[#26312B]">Share Your Patient Feedback</h3>
+          <p id="fbModalSub" class="text-xs sm:text-[13px] text-[#3F4D46] mt-1 leading-relaxed">
+            Your real experience helps other families make informed care decisions. Reviews appear on the website after Dr. Apkesha Patel verifies consent.
+          </p>
+        </div>
+        <button type="button" onclick="closeFeedbackModal()" class="text-[#36443D] hover:text-[#26312B] p-1 flex-shrink-0" aria-label="Close feedback form">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="patientFeedbackForm" class="space-y-3.5" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fbPatientName" id="fbNameLabel" class="block text-sm font-semibold text-[#26312B] mb-1">Your Name or Initials *</label>
+            <input type="text" id="fbPatientName" required maxlength="80" placeholder="e.g. Rakesh Patel or R. P."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE3D3] bg-[#FAF8F2] text-sm focus:outline-none focus:ring-2 focus:ring-[#164E3B]">
+          </div>
+          <div>
+            <label for="fbPatientPhone" id="fbPhoneLabel" class="block text-sm font-semibold text-[#26312B] mb-1">Registered Mobile (Optional, kept private)</label>
+            <input type="tel" id="fbPatientPhone" maxlength="15" placeholder="10-digit mobile (optional)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE3D3] bg-[#FAF8F2] text-sm focus:outline-none focus:ring-2 focus:ring-[#164E3B]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fbConsultationType" id="fbModeLabel" class="block text-sm font-semibold text-[#26312B] mb-1">Consultation Type *</label>
+            <select id="fbConsultationType" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE3D3] bg-[#FAF8F2] text-sm focus:outline-none focus:ring-2 focus:ring-[#164E3B]">
+              <option value="Online Video Consultation">Online Video Consultation</option>
+              <option value="In-Person Clinic Visit (Lunawada)">In-Person Clinic Visit (Lunawada)</option>
+            </select>
+          </div>
+          <div>
+            <label for="fbHealthFocus" id="fbFocusLabel" class="block text-sm font-semibold text-[#26312B] mb-1">Health Focus *</label>
+            <select id="fbHealthFocus" class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE3D3] bg-[#FAF8F2] text-sm focus:outline-none focus:ring-2 focus:ring-[#164E3B]">
+              <option value="General Ayurvedic Consultation">General Ayurvedic Consultation</option>
+              <option value="Digestive Health">Digestive Health</option>
+              <option value="Joint &amp; Musculoskeletal Care">Joint &amp; Musculoskeletal Care</option>
+              <option value="Women's Health">Women's Health</option>
+              <option value="Stress &amp; Sleep Management">Stress &amp; Sleep Management</option>
+              <option value="Lifestyle &amp; Diet Guidance">Lifestyle &amp; Diet Guidance</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <span id="fbRatingLabel" class="block text-sm font-semibold text-[#26312B] mb-1">Consultation Experience Rating (Optional)</span>
+          <div id="fbStarsRow" class="flex items-center gap-1.5">
+            ${[1, 2, 3, 4, 5].map(n => `
+              <button type="button" onclick="setFeedbackRating(${n})" data-star="${n}" aria-label="Rate ${n} out of 5 stars"
+                class="fb-star-btn px-2.5 py-1 rounded-lg border border-[#EAE3D3] bg-[#FAF8F2] text-stone-400 text-lg leading-none hover:border-[#C85A0A] transition-colors">★</button>
+            `).join('')}
+            <button type="button" onclick="setFeedbackRating(0)" class="ml-2 text-xs text-[#3F4D46] hover:underline">Clear</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="fbMessage" id="fbMessageLabel" class="block text-sm font-semibold text-[#26312B] mb-1">Your Consultation Experience *</label>
+          <textarea id="fbMessage" rows="3" required minlength="1" maxlength="600" placeholder="Share how the consultation, explanation, or guidance helped you..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE3D3] bg-[#FAF8F2] text-sm focus:outline-none focus:ring-2 focus:ring-[#164E3B]"></textarea>
+        </div>
+
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF8F2] border border-[#EAE3D3] cursor-pointer">
+          <input type="checkbox" id="fbConsentCheck" class="mt-0.5 rounded border-stone-300 text-[#164E3B] focus:ring-[#164E3B]">
+          <span id="fbConsentLabel" class="text-xs text-[#36443D] leading-snug">
+            I confirm this is my genuine consultation experience and give consent for Dr. Apkesha Patel to publish it on Ayurveda Apeksha after verification.
+          </span>
+        </label>
+
+        <div id="fbErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+
+        <button type="submit" id="fbSubmitBtn"
+          class="w-full py-3 px-5 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-white font-semibold text-[15px] transition-colors flex items-center justify-center gap-2 shadow-sm">
+          <i data-lucide="send" class="w-4 h-4 text-white"></i>
+          <span id="fbSubmitBtnText">Submit Feedback for Review</span>
+        </button>
+
+        <div class="pt-1 text-center">
+          <a href="https://wa.me/918347675394?text=Namaste%20Dr.%20Apkesha%20Patel%2C%20I%20would%20like%20to%20share%20my%20consultation%20feedback%3A%20" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#164E3B] hover:underline">
+            <span id="fbWhatsAppAltText">Prefer WhatsApp? Send feedback directly</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </form>
+
+      <div id="fbSuccessState" class="hidden py-6 text-center space-y-3">
+        <div class="w-12 h-12 rounded-full bg-[#E7EFE7] text-[#164E3B] flex items-center justify-center mx-auto">
+          <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+        </div>
+        <h4 id="fbSuccessTitle" class="text-lg font-bold text-[#26312B]">Thank You for Sharing Your Feedback</h4>
+        <p id="fbSuccessMsg" class="text-sm text-[#36443D] leading-relaxed max-w-sm mx-auto">
+          Your experience has been safely received and sent to Dr. Apkesha Patel for verification. Once approved, it will appear under Trusted by Our Patients.
+        </p>
+        <button type="button" onclick="closeFeedbackModal()" class="mt-2 px-6 py-2.5 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-white text-sm font-semibold">
+          Done
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+  document.getElementById('patientFeedbackForm')?.addEventListener('submit', submitPatientFeedback);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeFeedbackModal();
+  });
+  return modal;
+}
+
+function setFeedbackRating(rating) {
+  selectedFeedbackRating = rating;
+  document.querySelectorAll('#fbStarsRow .fb-star-btn').forEach(btn => {
+    const val = Number(btn.getAttribute('data-star'));
+    const active = rating > 0 && val <= rating;
+    btn.classList.toggle('text-[#C85A0A]', active);
+    btn.classList.toggle('border-[#C85A0A]', active);
+    btn.classList.toggle('bg-[#FFF3E7]', active);
+    btn.classList.toggle('text-stone-400', !active);
+    btn.classList.toggle('border-[#EAE3D3]', !active);
+    btn.classList.toggle('bg-[#FAF8F2]', !active);
+  });
+}
+
+function openFeedbackModal() {
+  const modal = ensureFeedbackModal();
+  const dict = I18N[currentLang] || I18N.en;
+  const setText = (id, key) => {
+    const el = document.getElementById(id);
+    if (el && dict[key]) el.textContent = dict[key];
+  };
+  setText('fbModalTitle', 'fbModalTitle');
+  setText('fbModalSub', 'fbModalSub');
+  setText('fbNameLabel', 'fbNameLabel');
+  setText('fbPhoneLabel', 'fbPhoneLabel');
+  setText('fbModeLabel', 'fbModeLabel');
+  setText('fbFocusLabel', 'fbFocusLabel');
+  setText('fbRatingLabel', 'fbRatingLabel');
+  setText('fbMessageLabel', 'fbMessageLabel');
+  setText('fbConsentLabel', 'fbConsentLabel');
+  setText('fbSubmitBtnText', 'fbSubmitBtn');
+  setText('fbWhatsAppAltText', 'fbWhatsAppAlt');
+  setText('fbSuccessTitle', 'fbSuccessTitle');
+  setText('fbSuccessMsg', 'fbSuccessMsg');
+
+  const form = document.getElementById('patientFeedbackForm');
+  const success = document.getElementById('fbSuccessState');
+  const errBox = document.getElementById('fbErrorBox');
+  if (form) { form.reset(); form.classList.remove('hidden'); }
+  if (success) success.classList.add('hidden');
+  if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
+  setFeedbackRating(0);
+
+  modal.classList.remove('hidden');
+  initLucideIcons();
+}
+
+function closeFeedbackModal() {
+  document.getElementById('patientFeedbackModal')?.classList.add('hidden');
+}
+
+async function submitPatientFeedback(e) {
+  e.preventDefault();
+  const errBox = document.getElementById('fbErrorBox');
+  const btn = document.getElementById('fbSubmitBtn');
+  const name = (document.getElementById('fbPatientName')?.value || '').trim();
+  const phone = (document.getElementById('fbPatientPhone')?.value || '').trim();
+  const mode = (document.getElementById('fbConsultationType')?.value || '').trim();
+  const focus = (document.getElementById('fbHealthFocus')?.value || '').trim();
+  const message = (document.getElementById('fbMessage')?.value || '').trim();
+  const consent = Boolean(document.getElementById('fbConsentCheck')?.checked);
+
+  const showErr = (msg) => {
+    if (!errBox) return;
+    errBox.textContent = msg;
+    errBox.classList.remove('hidden');
+  };
+
+  if (errBox) errBox.classList.add('hidden');
+  if (name.length < 1) return showErr('Please enter your name or initials.');
+  if (message.length < 1) return showErr('Please enter your feedback message.');
+  if (!consent) return showErr('Please check the consent box so we know you agree to publish your feedback.');
+
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/testimonials', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        patient_name: name,
+        phone: phone,
+        consultation_type: mode,
+        health_focus: focus,
+        rating: selectedFeedbackRating > 0 ? selectedFeedbackRating : null,
+        message: message,
+        consent_given: consent
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      showErr(data.error || 'Could not submit feedback. Please check your details.');
+      return;
+    }
+    await loadApprovedTestimonials();
+    document.getElementById('patientFeedbackForm')?.classList.add('hidden');
+    document.getElementById('fbSuccessState')?.classList.remove('hidden');
+    initLucideIcons();
+  } catch (err) {
+    showErr('Network error while submitting feedback. Please try again.');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 function selectServiceForBooking(serviceId) {

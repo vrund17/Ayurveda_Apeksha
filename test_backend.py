@@ -946,6 +946,63 @@ class AyurvedaSystemTests(unittest.TestCase):
                     os.environ[k] = v
             srv.security_limiter.endpoint_counts.clear()
 
+    def test_20_patient_feedback_submission_and_approval(self):
+        """Verify short/any-length patient review publishes with consent and admin can moderate/hide/delete."""
+        import server as srv
+        srv.security_limiter.endpoint_counts.clear()
+
+        # 1. Submission without consent is rejected
+        r_bad = self.client.post("/api/testimonials", json={
+            "patient_name": "Rakesh Patel",
+            "consultation_type": "Online Video Consultation",
+            "health_focus": "Digestive Health",
+            "message": "Good",
+            "consent_given": False,
+        })
+        self.assertEqual(r_bad.status_code, 400)
+
+        # 2. Short feedback (e.g. 2-4 chars) with consent publishes immediately
+        r_ok = self.client.post("/api/testimonials", json={
+            "patient_name": "Rakesh Patel",
+            "phone": "9824011223",
+            "consultation_type": "Online Video Consultation",
+            "health_focus": "Digestive Health",
+            "rating": 5,
+            "message": "Ok",
+            "consent_given": True,
+        })
+        self.assertEqual(r_ok.status_code, 201)
+        tid = r_ok.get_json()["testimonial_id"]
+        self.assertEqual(r_ok.get_json()["status"], "APPROVED")
+
+        # 3. Appears immediately on GET /api/testimonials without private phone
+        r_pub = self.client.get("/api/testimonials")
+        self.assertEqual(r_pub.status_code, 200)
+        matched = [t for t in r_pub.get_json()["testimonials"] if t["id"] == tid]
+        self.assertEqual(len(matched), 1)
+        self.assertNotIn("phone", matched[0])
+        self.assertEqual(matched[0]["rating"], 5)
+        self.assertEqual(matched[0]["message"], "Ok")
+
+        # 4. Admin listing requires auth and can hide/reject
+        self.assertEqual(self.client.get("/api/admin/testimonials").status_code, 401)
+        r_adm = self.client.get("/api/admin/testimonials", headers=self.auth_headers)
+        self.assertEqual(r_adm.status_code, 200)
+        self.assertTrue(any(t["id"] == tid for t in r_adm.get_json()["testimonials"]))
+
+        r_hide = self.client.patch(
+            f"/api/admin/testimonials/{tid}",
+            headers=self.auth_headers,
+            json={"status": "REJECTED"},
+        )
+        self.assertEqual(r_hide.status_code, 200)
+        r_pub_hidden = self.client.get("/api/testimonials")
+        self.assertFalse(any(t["id"] == tid for t in r_pub_hidden.get_json()["testimonials"]))
+
+        # 5. Cleanup delete works
+        r_del = self.client.delete(f"/api/admin/testimonials/{tid}", headers=self.auth_headers)
+        self.assertEqual(r_del.status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

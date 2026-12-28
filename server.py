@@ -2466,6 +2466,121 @@ Message:
     return jsonify({"success": True, "count": len(contacts), "contacts": contacts})
 
 
+# ============================================================
+# API: VERIFIED PATIENT FEEDBACK / TESTIMONIALS
+# ============================================================
+@app.route("/api/testimonials", methods=["GET", "POST"])
+def api_testimonials():
+    if request.method == "GET":
+        items = db.get_approved_testimonials(limit=12)
+        return jsonify({"success": True, "count": len(items), "testimonials": items})
+
+    ip = get_client_ip()
+    if not security_limiter.check_rate(ip, "post_testimonial", max_requests=6, window_seconds=60):
+        return jsonify({"success": False, "error": "Too many feedback submissions. Please wait a minute before trying again."}), 429
+
+    data = request.get_json(silent=True) or {}
+    patient_name = sanitize_text(data.get("patient_name"), 80)
+    phone = sanitize_text(data.get("phone"), 30)
+    consultation_type = sanitize_text(data.get("consultation_type"), 80)
+    health_focus = sanitize_text(data.get("health_focus"), 100)
+    message = sanitize_text(data.get("message"), 600)
+    consent_given = bool(data.get("consent_given"))
+    raw_rating = data.get("rating")
+
+    if not patient_name or len(patient_name) < 1:
+        return jsonify({"success": False, "error": "Please enter your name or initials."}), 400
+    if not consultation_type:
+        consultation_type = "Online Video Consultation"
+    if not health_focus:
+        health_focus = "General Ayurvedic Wellness"
+    if not message or len(message) < 1:
+        return jsonify({"success": False, "error": "Please share your consultation feedback before submitting."}), 400
+    if not consent_given:
+        return jsonify({"success": False, "error": "Please confirm permission before publishing your feedback."}), 400
+
+    clean_phone = ""
+    if phone:
+        valid_phone = validate_indian_phone(phone)
+        if not valid_phone:
+            return jsonify({"success": False, "error": "Please enter a valid 10-digit Indian mobile number, or leave it blank."}), 400
+        clean_phone = f"+91 {valid_phone}"
+
+    rating_val = None
+    if raw_rating not in (None, "", 0, "0"):
+        try:
+            rating_val = int(raw_rating)
+            if rating_val < 1 or rating_val > 5:
+                return jsonify({"success": False, "error": "Rating must be between 1 and 5 stars."}), 400
+        except (TypeError, ValueError):
+            return jsonify({"success": False, "error": "Invalid rating value."}), 400
+
+    tid = db.create_testimonial(
+        patient_name=patient_name,
+        phone=clean_phone,
+        consultation_type=consultation_type,
+        health_focus=health_focus,
+        rating=rating_val,
+        message=message,
+        consent_given=True,
+        status="APPROVED",
+    )
+
+    doc_email = db.get_settings().get("email", "apexapatel316@gmail.com")
+    t_subj = f"New Patient Feedback Published (#{tid}) - {patient_name}"
+    t_body = f"""New Patient Feedback Submitted on Ayurveda Apeksha
+
+Feedback ID: #{tid}
+Patient Name / Display: {patient_name}
+Mobile (private for verification): {clean_phone or 'Not provided'}
+Consultation Mode: {consultation_type}
+Health Focus: {health_focus}
+Rating: {f'{rating_val}/5' if rating_val else 'Not rated'}
+Consent Confirmed: Yes
+
+Feedback:
+{message}
+
+Log in to the Doctor Portal (/admin -> Reviews tab) anytime to hide or manage reviews.
+"""
+    _dispatch_email(doc_email, t_subj, t_body, f"FB-{tid}", "NEW_TESTIMONIAL")
+    return jsonify({
+        "success": True,
+        "testimonial_id": tid,
+        "status": "APPROVED",
+        "message": "Thank you! Your feedback has been published under Trusted by Our Patients."
+    }), 201
+
+
+@app.route("/api/admin/testimonials", methods=["GET"])
+def api_admin_testimonials():
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+    items = db.get_all_testimonials(limit=200)
+    pending_count = sum(1 for item in items if (item.get("status") or "").upper() == "PENDING")
+    return jsonify({"success": True, "count": len(items), "pending_count": pending_count, "testimonials": items})
+
+
+@app.route("/api/admin/testimonials/<int:tid>", methods=["PATCH", "DELETE"])
+def api_admin_testimonial_detail(tid):
+    if not is_doctor_authenticated():
+        return jsonify({"success": False, "error": "Doctor authentication required"}), 401
+    if request.method == "DELETE":
+        ok = db.delete_testimonial(tid)
+        if not ok:
+            return jsonify({"success": False, "error": "Feedback record not found."}), 404
+        return jsonify({"success": True, "deleted": True})
+
+    data = request.get_json(silent=True) or {}
+    new_status = sanitize_text(data.get("status"), 20).upper()
+    if new_status not in ("PENDING", "APPROVED", "REJECTED"):
+        return jsonify({"success": False, "error": "Status must be APPROVED, PENDING, or REJECTED."}), 400
+    updated = db.update_testimonial_status(tid, new_status)
+    if not updated:
+        return jsonify({"success": False, "error": "Feedback record not found."}), 404
+    return jsonify({"success": True, "testimonial": updated})
+
+
 @app.route("/api/assessments", methods=["POST"])
 def api_save_assessment():
     data = request.get_json(silent=True) or {}

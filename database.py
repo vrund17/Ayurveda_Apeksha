@@ -583,6 +583,22 @@ def init_db():
     )
     """)
 
+    cursor.execute(f"""
+    CREATE TABLE IF NOT EXISTS testimonials (
+        id {serial_pk},
+        patient_name TEXT NOT NULL,
+        phone TEXT,
+        consultation_type TEXT NOT NULL,
+        health_focus TEXT NOT NULL,
+        rating INTEGER,
+        message TEXT NOT NULL,
+        consent_given INTEGER NOT NULL DEFAULT 1,
+        status TEXT NOT NULL DEFAULT 'PENDING',
+        approved_at TEXT,
+        created_at {ts_type}
+    )
+    """)
+
     default_settings = {
         "doctor_name": "Dr. Apkesha Patel",
         "degree": "BAMS – Bachelor of Ayurvedic Medicine and Surgery",
@@ -2202,6 +2218,101 @@ def get_email_logs(appointment_id=None, limit=50):
     rows = [dict(r) for r in cursor.fetchall()]
     conn.close()
     return rows
+
+
+def create_testimonial(patient_name, phone, consultation_type, health_focus, rating, message, consent_given=True, status="APPROVED"):
+    pg_mode = is_postgres()
+    conn = get_db()
+    cursor = conn.cursor()
+    rating_val = int(rating) if rating is not None else None
+    consent_val = 1 if consent_given else 0
+    clean_status = str(status or "APPROVED").strip().upper()
+    if clean_status not in ("PENDING", "APPROVED", "REJECTED"):
+        clean_status = "APPROVED"
+    approved_ts = now_ist().strftime("%Y-%m-%d %H:%M:%S") if clean_status == "APPROVED" else None
+    if pg_mode:
+        cursor.execute(
+            """
+            INSERT INTO testimonials (patient_name, phone, consultation_type, health_focus, rating, message, consent_given, status, approved_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+            """,
+            (patient_name.strip(), (phone or "").strip(), consultation_type.strip(), health_focus.strip(), rating_val, message.strip(), consent_val, clean_status, approved_ts)
+        )
+        tid = cursor.fetchone()["id"]
+    else:
+        cursor.execute(
+            """
+            INSERT INTO testimonials (patient_name, phone, consultation_type, health_focus, rating, message, consent_given, status, approved_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (patient_name.strip(), (phone or "").strip(), consultation_type.strip(), health_focus.strip(), rating_val, message.strip(), consent_val, clean_status, approved_ts)
+        )
+        tid = cursor.lastrowid
+    conn.commit()
+    conn.close()
+    return tid
+
+
+def get_approved_testimonials(limit=12):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        SELECT id, patient_name, consultation_type, health_focus, rating, message, approved_at, created_at
+        FROM testimonials
+        WHERE status = 'APPROVED' AND consent_given = 1
+        ORDER BY COALESCE(approved_at, created_at) DESC, id DESC
+        LIMIT ?
+        """,
+        (int(limit),)
+    )
+    rows = [dict(r) for r in cursor.fetchall()]
+    conn.close()
+    return rows
+
+
+def get_all_testimonials(limit=200):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT * FROM testimonials ORDER BY CASE WHEN status = 'PENDING' THEN 0 ELSE 1 END, id DESC LIMIT ?",
+        (int(limit),)
+    )
+    rows = [dict(r) for r in cursor.fetchall()]
+    conn.close()
+    return rows
+
+
+def update_testimonial_status(testimonial_id, new_status):
+    clean_status = str(new_status).strip().upper()
+    if clean_status not in ("PENDING", "APPROVED", "REJECTED"):
+        return None
+    conn = get_db()
+    cursor = conn.cursor()
+    approved_ts = now_ist().strftime("%Y-%m-%d %H:%M:%S") if clean_status == "APPROVED" else None
+    cursor.execute(
+        "UPDATE testimonials SET status = ?, approved_at = ? WHERE id = ?",
+        (clean_status, approved_ts, int(testimonial_id))
+    )
+    conn.commit()
+    cursor.execute("SELECT * FROM testimonials WHERE id = ?", (int(testimonial_id),))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def delete_testimonial(testimonial_id):
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id FROM testimonials WHERE id = ?", (int(testimonial_id),))
+    existing = cursor.fetchone()
+    if not existing:
+        conn.close()
+        return False
+    cursor.execute("DELETE FROM testimonials WHERE id = ?", (int(testimonial_id),))
+    conn.commit()
+    conn.close()
+    return True
 
 
 if __name__ == "__main__":
