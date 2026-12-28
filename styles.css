@@ -836,40 +836,72 @@ footer button:hover {
   color: var(--color-accent-orange-border) !important;
 }
 
-/* Homepage Desktop Scaling & Clean Section Sizing */
+/* Homepage Desktop Scaling & Balanced Section Breathing Room */
+.home-page main > section.viewport-section {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
 @media screen and (min-width: 1024px) {
   html {
     font-size: 13px;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 5.5rem;
+  }
+
+  .home-page .max-w-7xl,
+  header .max-w-7xl,
+  footer .max-w-7xl {
+    max-width: min(92vw, 1180px);
+  }
+
+  .home-page #education .max-w-6xl {
+    max-width: min(92vw, 1080px);
+  }
+
+  .home-page #faqs .max-w-4xl {
+    max-width: min(90vw, 880px);
   }
 
   .home-page main > section {
-    scroll-margin-top: 0;
+    scroll-margin-top: 5.5rem;
   }
 
   .home-page main > section#heroSection {
-    min-height: calc(100vh - 7.8rem);
-    min-height: calc(100svh - 7.8rem);
-    display: flex;
-    align-items: center;
+    min-height: 0;
+    display: block;
+    padding-top: 4.5rem;
+    padding-bottom: 4.5rem;
+  }
+
+  .home-page main > section#clinic-highlights {
+    padding-top: 4.25rem;
+    padding-bottom: 4.25rem;
   }
 
   .home-page main > section.viewport-section {
-    min-height: calc(100vh - 5rem);
-    min-height: calc(100svh - 5rem);
-    display: flex;
-    align-items: center;
+    min-height: 0;
+    display: block;
+    padding-top: 4.75rem;
+    padding-bottom: 4.75rem;
   }
 
   .home-page main > section#services {
-    min-height: calc(100vh - 5rem);
-    min-height: calc(100svh - 5rem);
-    padding-top: 1.25rem;
-    padding-bottom: 1.75rem;
+    min-height: 0;
+    padding-top: 4.75rem;
+    padding-bottom: 4.75rem;
+  }
+
+  .home-page main > section#services > div > #servicesGrid {
+    margin-top: 1.75rem !important;
   }
 
   .home-page #servicesGrid {
-    gap: 1rem;
+    gap: 1.25rem;
+  }
+
+  .home-page main > section#finalCtaWrapper {
+    padding-top: 4.5rem;
+    padding-bottom: 4.5rem;
   }
 }
 
