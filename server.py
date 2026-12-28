@@ -26,7 +26,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import parseaddr
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timedelta
 from flask import Flask, request, jsonify, send_from_directory, make_response, render_template_string, redirect
 
 import razorpay
@@ -745,6 +745,36 @@ def api_get_slots():
         "is_blocked": blocked_reason is not None,
         "blocked_reason": blocked_reason,
         "slots": slots
+    })
+
+
+@app.route("/api/slots/next", methods=["GET"])
+def api_get_next_available_slots():
+    today_dt = db.now_ist().date()
+    today_str = today_dt.strftime("%Y-%m-%d")
+    tomorrow_str = (today_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+
+    def find_earliest(mode_name):
+        for offset in range(7):
+            d_str = (today_dt + timedelta(days=offset)).strftime("%Y-%m-%d")
+            day_slots = db.get_slots_for_date(d_str, mode_name)
+            for s in day_slots:
+                if s.get("is_available") and not s.get("is_booked"):
+                    start_label = str(s.get("time_slot", "")).split("–")[0].split("-")[0].strip()
+                    return {
+                        "date": d_str,
+                        "time_slot": s.get("time_slot"),
+                        "start_time": start_label,
+                        "is_today": d_str == today_str,
+                        "is_tomorrow": d_str == tomorrow_str,
+                    }
+        return None
+
+    return jsonify({
+        "success": True,
+        "today": today_str,
+        "next_online": find_earliest("online"),
+        "next_clinic": find_earliest("offline"),
     })
 
 

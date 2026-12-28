@@ -190,6 +190,20 @@ const I18N = {
     fbWhatsAppAlt: "Prefer WhatsApp? Send feedback directly",
     fbSuccessTitle: "Thank You for Sharing Your Feedback",
     fbSuccessMsg: "Your experience has been published live under Trusted by Our Patients.",
+    fbErrName: "Please enter your name or initials.",
+    fbErrMsg: "Please enter your feedback message.",
+    fbErrBanned: "Your feedback contains restricted or inappropriate words and cannot be published. Please use respectful language.",
+    fbErrConsent: "Please check the consent box so we know you agree to publish your feedback.",
+    prakritiHomeTitle: "Unsure of your Dosha balance?",
+    prakritiHomeDesc: "Take our 60-second Prakriti (Vata · Pitta · Kapha) self-check and carry the result directly into your booking.",
+    prakritiHomeBtn: "60-Sec Prakriti Check",
+    postConsult1Title: "Digital Prescription PDF",
+    postConsult1Desc: "Clear dosage & classical formulation guidance shared after every consultation.",
+    postConsult2Title: "Home-Kitchen Diet Plan",
+    postConsult2Desc: "Personalised Pathya-Apathya meal and daily routine guidance suited to your Prakriti.",
+    postConsult3Title: "Transparent Care (No Forced Kits)",
+    postConsult3Desc: "Fee covers the doctor consultation; medicines can be sourced from trusted local/online pharmacies.",
+    nextSlotPrefix: "Next Open Slot:",
 
     // FAQ
     faqBadge: "Frequently Asked Questions",
@@ -421,6 +435,20 @@ const I18N = {
     fbWhatsAppAlt: "WhatsApp દ્વારા અનુભવ મોકલો",
     fbSuccessTitle: "તમારો પ્રતિભાવ મોકલવા બદલ આભાર",
     fbSuccessMsg: "તમારો અનુભવ 'અમારા દર્દીઓનો વિશ્વાસ' વિભાગમાં લાઇવ પ્રકાશિત થઈ ગયો છે.",
+    fbErrName: "કૃપા કરીને તમારું નામ અથવા ટૂંકાક્ષર દાખલ કરો.",
+    fbErrMsg: "કૃપા કરીને તમારો પ્રતિભાવ લખો.",
+    fbErrBanned: "તમારા પ્રતિભાવમાં પ્રતિબંધિત અથવા અયોગ્ય શબ્દો છે. કૃપા કરીને શિષ્ટ ભાષાનો ઉપયોગ કરો.",
+    fbErrConsent: "કૃપા કરીને પ્રતિભાવ પ્રકાશિત કરવા માટે સંમતિ બોક્સ પર ટિક કરો.",
+    prakritiHomeTitle: "શું તમે તમારી પ્રકૃતિ જાણવા માંગો છો?",
+    prakritiHomeDesc: "૬૦ સેકન્ડની પ્રકૃતિ (વાત · પિત્ત · કફ) સ્વ-ચકાસણી કરો અને તેનું પરિણામ સીધું એપોઇન્ટમેન્ટમાં જોડો.",
+    prakritiHomeBtn: "૬૦-સેકન્ડ પ્રકૃતિ તપાસ",
+    postConsult1Title: "ડિજિટલ પ્રિસ્ક્રિપ્શન PDF",
+    postConsult1Desc: "દરેક પરામર્શ બાદ સ્પષ્ટ માત્રા અને શાસ્ત્રીય ઔષધ માર્ગદર્શન.",
+    postConsult2Title: "ઘરના રસોડા મુજબ પથ્ય આહાર",
+    postConsult2Desc: "તમારી પ્રકૃતિ અનુસાર વ્યક્તિગત પથ્ય-અપથ્ય આહાર અને દિનચર્યા યોજના.",
+    postConsult3Title: "પારદર્શક સારવાર (કોઈ ફરજિયાત કિટ નહીં)",
+    postConsult3Desc: "ફીમાં ડૉક્ટર પરામર્શ સામેલ છે; દવાઓ નજીકના મેડિકલ સ્ટોરમાંથી લઈ શકાય છે.",
+    nextSlotPrefix: "આગળનો ઉપલબ્ધ સમય:",
 
     faqBadge: "વારંવાર પૂછાતા પ્રશ્નો",
     faqHeading: "સામાન્ય પ્રશ્નોના સ્પષ્ટ જવાબો",
@@ -648,6 +676,20 @@ const I18N = {
     fbWhatsAppAlt: "WhatsApp द्वारा अनुभव साझा करें",
     fbSuccessTitle: "अनुभव साझा करने के लिए धन्यवाद",
     fbSuccessMsg: "आपका अनुभव 'हमारे रोगियों का विश्वास' अनुभाग में लाइव प्रकाशित हो गया है।",
+    fbErrName: "कृपया अपना नाम या संक्षिप्त नाम दर्ज करें।",
+    fbErrMsg: "कृपया अपना परामर्श अनुभव लिखें।",
+    fbErrBanned: "आपकी समीक्षा में प्रतिबंधित या अनुचित शब्द हैं। कृपया सम्मानजनक भाषा का प्रयोग करें।",
+    fbErrConsent: "कृपया अपनी समीक्षा प्रकाशित करने के लिए सहमति बॉक्स पर टिक करें।",
+    prakritiHomeTitle: "क्या आप अपनी प्रकृति जानना चाहते हैं?",
+    prakritiHomeDesc: "६० सेकंड की प्रकृति (वात · पित्त · कफ) जांच करें और परिणाम सीधे अपनी बुकिंग में जोड़ें।",
+    prakritiHomeBtn: "६०-सेकंड प्रकृति जांच",
+    postConsult1Title: "डिजिटल प्रिस्क्रिप्शन PDF",
+    postConsult1Desc: "प्रत्येक परामर्श के बाद स्पष्ट खुराक और शास्त्रीय औषधि मार्गदर्शन।",
+    postConsult2Title: "घरेलू पथ्य-अपथ्य आहार योजना",
+    postConsult2Desc: "आपकी प्रकृति के अनुसार व्यावहारिक खान-पान और दिनचर्या सलाह।",
+    postConsult3Title: "पारदर्शी परामर्श (कोई अनिवार्य किट नहीं)",
+    postConsult3Desc: "शुल्क केवल चिकित्सक परामर्श के लिए है; दवाइयां आप विश्वसनीय स्टोर से ले सकते हैं।",
+    nextSlotPrefix: "अगला उपलब्ध स्लॉट:",
 
     faqBadge: "सामान्य प्रश्न",
     faqHeading: "अक्सर पूछे जाने वाले प्रश्नों के उत्तर",
@@ -1038,6 +1080,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLangDropdownGlobalClose();
   initBackToTopButton();
   initStickyHeaderDepth();
+  initModalEscapeClose();
 });
 
 function initCurrentPage() {
@@ -1046,6 +1089,7 @@ function initCurrentPage() {
   renderCertifications();
   renderTestimonials();
   loadApprovedTestimonials();
+  loadHeroNextSlotBadge();
   renderFaqs();
   initDateInput();
   initLucideIcons();
@@ -1242,6 +1286,7 @@ function setLanguage(lang) {
   renderServices();
   renderCertifications();
   renderTestimonials();
+  loadHeroNextSlotBadge();
   renderFaqs();
   initClinicalTools();
   updateBookingFeeLabel();
@@ -1790,12 +1835,12 @@ async function submitPatientFeedback(e) {
   };
 
   if (errBox) errBox.classList.add('hidden');
-  if (name.length < 1) return showErr('Please enter your name or initials.');
-  if (message.length < 1) return showErr('Please enter your feedback message.');
+  if (name.length < 1) return showErr(t('fbErrName', 'Please enter your name or initials.'));
+  if (message.length < 1) return showErr(t('fbErrMsg', 'Please enter your feedback message.'));
   if (containsBannedFeedbackWords(message) || containsBannedFeedbackWords(name)) {
-    return showErr('Your feedback contains restricted or inappropriate words and cannot be published. Please use respectful language.');
+    return showErr(t('fbErrBanned', 'Your feedback contains restricted or inappropriate words and cannot be published. Please use respectful language.'));
   }
-  if (!consent) return showErr('Please check the consent box so we know you agree to publish your feedback.');
+  if (!consent) return showErr(t('fbErrConsent', 'Please check the consent box so we know you agree to publish your feedback.'));
 
   if (btn) btn.disabled = true;
   try {
@@ -1874,7 +1919,61 @@ function applyBookingQueryParams() {
     if (modeChanged || serviceParam) {
       updateLiveBookingPreview();
     }
+    const prakritiParam = (params.get('prakriti') || localStorage.getItem('ayurveda_last_prakriti') || '').trim().toLowerCase();
+    applyAttachedPrakritiBanner(prakritiParam);
   } catch (e) {}
+}
+
+function applyAttachedPrakritiBanner(doshaKey) {
+  const banner = document.getElementById('prakritiAttachedBanner');
+  const txt = document.getElementById('prakritiAttachedText');
+  if (!banner || !txt) return;
+  const labels = {
+    vata: 'Pre-Consultation Prakriti Check: Vata Dominant (Air & Ether)',
+    pitta: 'Pre-Consultation Prakriti Check: Pitta Dominant (Fire & Water)',
+    kapha: 'Pre-Consultation Prakriti Check: Kapha Dominant (Earth & Water)'
+  };
+  if (!labels[doshaKey]) {
+    banner.classList.add('hidden');
+    return;
+  }
+  window._attachedPrakriti = doshaKey;
+  txt.textContent = labels[doshaKey];
+  banner.classList.remove('hidden');
+  const notesEl = document.getElementById('patientNotes');
+  if (notesEl && !notesEl.value.trim()) {
+    notesEl.placeholder = `Briefly share your symptoms or health goal (Prakriti self-check: ${doshaKey.toUpperCase()} tendency noted)...`;
+  }
+}
+
+function clearAttachedPrakriti() {
+  localStorage.removeItem('ayurveda_last_prakriti');
+  window._attachedPrakriti = '';
+  document.getElementById('prakritiAttachedBanner')?.classList.add('hidden');
+}
+
+async function loadHeroNextSlotBadge() {
+  const pill = document.getElementById('heroNextSlotPill');
+  const textEl = document.getElementById('heroNextSlotText');
+  if (!pill || !textEl) return;
+  try {
+    const res = await fetch('/api/slots/next');
+    const data = await res.json();
+    if (!res.ok || !data.success) return;
+    const pick = data.next_online || data.next_clinic;
+    if (!pick || !pick.date || !pick.start_time) return;
+    const modeSuffix = data.next_online ? 'Online' : 'Clinic';
+    const dayLbl = pick.is_today
+      ? (currentLang === 'gu' ? 'આજે' : (currentLang === 'hi' ? 'आज' : 'Today'))
+      : (pick.is_tomorrow ? (currentLang === 'gu' ? 'આવતીકાલે' : (currentLang === 'hi' ? 'कल' : 'Tomorrow')) : pick.date);
+    const prefix = t('nextSlotPrefix', 'Next Open Slot:');
+    textEl.textContent = `${prefix} ${dayLbl} • ${pick.start_time} IST (${modeSuffix})`;
+    pill.href = `/book-appointment?mode=${data.next_online ? 'online' : 'clinic'}`;
+    pill.classList.remove('hidden');
+    initLucideIcons();
+  } catch (err) {
+    // Non-blocking decorative enhancement
+  }
 }
 
 function renderFaqs() {
@@ -2921,7 +3020,61 @@ async function cancelPendingCheckout(appId) {
   showToast('Slot reservation released.');
 }
 
+function downloadAppointmentIcs() {
+  const app = window._lastCalendarAppointment;
+  if (!app || !app.appointment_date) return;
+  try {
+    const dateStr = String(app.appointment_date).trim();
+    const startPart = String(app.time_slot || '05:00 PM').split('–')[0].split('-')[0].trim();
+    const m = startPart.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+    const [yr, mo, dy] = dateStr.split('-').map(Number);
+    let hr = 17, min = 0;
+    if (m) {
+      hr = parseInt(m[1], 10);
+      min = parseInt(m[2], 10);
+      const ap = m[3].toUpperCase();
+      if (ap === 'PM' && hr < 12) hr += 12;
+      if (ap === 'AM' && hr === 12) hr = 0;
+    }
+    // Convert IST (+05:30) to UTC timestamps cleanly
+    const startUtc = new Date(Date.UTC(yr, mo - 1, dy, hr, min) - (330 * 60 * 1000));
+    const endUtc = new Date(startUtc.getTime() + 30 * 60 * 1000);
+    const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const isOnline = (app.consultation_mode || '').toLowerCase().includes('online');
+    const location = isOnline ? 'Online Video Consultation (Google Meet / WhatsApp)' : (doctorData.address || 'Lunawada, Mahisagar, Gujarat 389230');
+    const summary = `Ayurvedic Consultation - Dr. Apkesha Patel (${app.id})`;
+    const desc = `Consultation Ref: ${app.id}\\nMode: ${app.consultation_mode}\\nSlot: ${app.time_slot} IST\\nClinic Desk: +91 83476 75394`;
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Ayurveda Apeksha//Consultation//EN',
+      'BEGIN:VEVENT',
+      `UID:${app.id}@ayurvedaapeksha`,
+      `DTSTAMP:${fmt(new Date())}`,
+      `DTSTART:${fmt(startUtc)}`,
+      `DTEND:${fmt(endUtc)}`,
+      `SUMMARY:${summary}`,
+      `LOCATION:${location}`,
+      `DESCRIPTION:${desc}`,
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Consultation_${app.id}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (err) {
+    showGlobalToast('Could not generate calendar file.', true);
+  }
+}
+
 function renderRequestSubmittedScreen(app, payAtClinic = false) {
+  window._lastCalendarAppointment = app;
   const { modal, details } = ensureBookingSuccessModal();
   if (!modal || !details) return;
 
@@ -2952,6 +3105,11 @@ function renderRequestSubmittedScreen(app, payAtClinic = false) {
         <div class="flex justify-between"><span class="text-stone-500">Payment Status:</span><strong>${payAtClinic ? `Pay ₹${app.fee} at Clinic` : escapeHtml(app.payment_status)}</strong></div>
       </div>
       <div class="space-y-2">
+        <button type="button" onclick="downloadAppointmentIcs()"
+          class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#FAF8F2] text-[#174C3C] border border-[#174C3C]/25 font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="calendar-plus" class="w-4 h-4 text-[#C85A0A]"></i>
+          <span>Add to Calendar (.ics)</span>
+        </button>
         <a href="${invoiceUrl}" target="_blank"
           class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#FAF8F2] text-[#174C3C] border border-[#174C3C]/25 font-semibold flex items-center justify-center gap-2 transition-colors">
           <i data-lucide="file-text" class="w-4 h-4 text-[#C85A0A]"></i>
@@ -2960,7 +3118,7 @@ function renderRequestSubmittedScreen(app, payAtClinic = false) {
         <a href="https://wa.me/${doctorData.whatsapp}?text=${waMsg}" target="_blank" rel="noopener noreferrer"
           class="w-full py-3 px-4 rounded-xl bg-[#164E3B] hover:bg-[#123B2F] text-[#FAF8F2] font-semibold flex items-center justify-center gap-2 transition-colors">
           <svg class="w-4 h-4 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/></svg>
-          <span>Send Reference on WhatsApp</span>
+          <span>Send Prior Reports / Ref on WhatsApp</span>
         </a>
         <button onclick="closeBookingModal()" class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">Close</button>
       </div>
@@ -2971,6 +3129,7 @@ function renderRequestSubmittedScreen(app, payAtClinic = false) {
 }
 
 function renderPaymentSuccessScreen(app, payment, emailStatus = null) {
+  window._lastCalendarAppointment = app;
   const { modal, details } = ensureBookingSuccessModal();
   if (!modal || !details) return;
 
@@ -3027,10 +3186,15 @@ function renderPaymentSuccessScreen(app, payment, emailStatus = null) {
           <i data-lucide="file-text" class="w-4 h-4 text-[#C85A0A]"></i>
           <span>View Printable Receipt</span>
         </a>
+        <button type="button" onclick="downloadAppointmentIcs()"
+          class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#FAF8F2] text-[#174C3C] border border-[#174C3C]/25 font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="calendar-plus" class="w-4 h-4 text-[#C85A0A]"></i>
+          <span>Add to Calendar (.ics)</span>
+        </a>
         <a href="https://wa.me/${doctorData.whatsapp}?text=${waMsg}" target="_blank" rel="noopener noreferrer"
           class="w-full py-2.5 px-4 rounded-xl bg-[#FAF8F2] hover:bg-[#E7EFE7] text-[#164E3B] border border-[#164E3B]/20 font-semibold flex items-center justify-center gap-2 transition-colors">
           <svg class="w-4 h-4 text-[#16A34A] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/></svg>
-          <span>Message Clinic on WhatsApp</span>
+          <span>Share Prior Reports on WhatsApp</span>
         </a>
         <button onclick="closeBookingModal()" class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">Close</button>
       </div>
@@ -3298,6 +3462,7 @@ function renderPrakritiQuiz() {
     if (prakritiAnswers.kapha >= prakritiAnswers.vata && prakritiAnswers.kapha >= prakritiAnswers.pitta) dominant = 'kapha';
 
     window.lastAssessmentData = { type: 'prakriti', dominant, answers: prakritiAnswers };
+    try { localStorage.setItem('ayurveda_last_prakriti', dominant); } catch (e) {}
     const doshaInfo = {
       vata: { name: "Vata Dominant (Air & Ether)", desc: "Warm, grounding, freshly cooked meals with sesame oil, ghee, cumin, and ginger help balance Vata." },
       pitta: { name: "Pitta Dominant (Fire & Water)", desc: "Cooling, soothing foods with coriander, fennel, sweet seasonal fruits, and greens help balance Pitta." },
@@ -3312,7 +3477,7 @@ function renderPrakritiQuiz() {
         <p class="text-xs sm:text-sm text-stone-600 max-w-lg mx-auto">${res.desc}</p>
         <div class="flex flex-wrap justify-center gap-3 pt-2">
           <button onclick="resetPrakritiQuiz()" class="px-4 py-2 rounded-xl border border-stone-300 text-sm font-semibold text-[#26312B] hover:bg-white">Retake Quiz</button>
-          <a href="/book-appointment" class="px-5 py-2.5 rounded-xl bg-[#C85A0A] hover:bg-[#A94708] text-white text-sm font-semibold transition-colors">Discuss with Dr. Apkesha</a>
+          <a href="/book-appointment?prakriti=${encodeURIComponent(dominant)}" class="px-5 py-2.5 rounded-xl bg-[#C85A0A] hover:bg-[#A94708] text-white text-sm font-semibold transition-colors">Discuss with Dr. Apkesha</a>
         </div>
       </div>
     `;
@@ -3604,6 +3769,30 @@ function initStatCountUps() {
     });
   }, { threshold: 0.25 });
   els.forEach(el => obs.observe(el));
+}
+
+function initModalEscapeClose() {
+  if (window._modalEscapeBound) return;
+  window._modalEscapeBound = true;
+  const modalIds = [
+    'patientFeedbackModal',
+    'bookingSuccessModal',
+    'myBookingsModal',
+    'doctorStoryModal',
+    'certificatePreviewModal',
+    'medicalDisclaimerModal',
+    'privacyPolicyModal'
+  ];
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (let i = modalIds.length - 1; i >= 0; i--) {
+      const m = document.getElementById(modalIds[i]);
+      if (m && !m.classList.contains('hidden')) {
+        m.classList.add('hidden');
+        break;
+      }
+    }
+  });
 }
 
 function initScrollReveals() {

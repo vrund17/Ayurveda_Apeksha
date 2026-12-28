@@ -1051,6 +1051,22 @@ class AyurvedaSystemTests(unittest.TestCase):
         db.delete_testimonial(good_id)
         db.delete_testimonial(bad_id)
 
+    def test_22_next_available_slots_endpoint(self):
+        """Verify GET /api/slots/next returns earliest non-PII online/clinic slots."""
+        res = self.client.get("/api/slots/next")
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get("success"))
+        self.assertIn("today", data)
+        if data.get("next_online"):
+            self.assertIn("date", data["next_online"])
+            self.assertIn("time_slot", data["next_online"])
+            self.assertIn("start_time", data["next_online"])
+            self.assertNotIn("patient_name", data["next_online"])
+        if data.get("next_clinic"):
+            self.assertIn("date", data["next_clinic"])
+            self.assertNotIn("patient_name", data["next_clinic"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

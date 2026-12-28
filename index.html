@@ -259,6 +259,13 @@
               Experience personalised Ayurvedic healthcare guidance with Dr. Apkesha Patel, combining traditional Ayurvedic principles with a compassionate, patient-focused approach.
             </p>
 
+            <a id="heroNextSlotPill" href="/book-appointment"
+              class="hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-sage/80 text-xs sm:text-[13px] font-semibold text-forest shadow-2xs hover:border-[#C85A0A]/50 transition-colors w-fit">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
+              <span id="heroNextSlotText">Checking earliest consultation slot...</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-[#C85A0A]"></i>
+            </a>
+
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
               <a href="/book-appointment" class="py-3.5 px-7 rounded-xl bg-forest hover:bg-forest-dark text-ivory font-semibold text-base shadow-sm transition-colors flex items-center justify-center gap-2">
                 <i data-lucide="calendar-check" class="w-5 h-5 text-white"></i>
@@ -578,6 +585,23 @@
         </div>
 
         <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <div class="mt-4 bg-white rounded-2xl px-5 py-3.5 border border-beige shadow-luxury-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-3 text-sm text-[#36443D]">
+            <span class="w-9 h-9 rounded-xl bg-sage-soft text-forest flex items-center justify-center flex-shrink-0">
+              <i data-lucide="compass" class="w-5 h-5 text-forest"></i>
+            </span>
+            <div>
+              <strong class="text-charcoal font-semibold block sm:inline" data-i18n="prakritiHomeTitle">Unsure of your Dosha balance?</strong>
+              <span class="text-[#36443D] sm:ml-1.5" data-i18n="prakritiHomeDesc">Take our 60-second Prakriti (Vata · Pitta · Kapha) self-check and carry the result directly into your booking.</span>
+            </div>
+          </div>
+          <a href="/services#prakriti-check"
+            class="px-4 py-2 rounded-xl bg-sage-soft hover:bg-forest text-forest hover:text-white border border-sage text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap flex-shrink-0">
+            <span data-i18n="prakritiHomeBtn">60-Sec Prakriti Check</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -651,6 +675,39 @@
                 <span data-i18n="offlineBtn">Book Clinic Visit</span>
                 <i data-lucide="arrow-right" class="w-4 h-4 text-white"></i>
               </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- What You Receive After Every Consultation -->
+        <div class="bg-ivory rounded-2xl p-4 sm:p-5 border border-beige shadow-luxury-sm">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-left">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 rounded-xl bg-white border border-beige text-forest flex items-center justify-center flex-shrink-0">
+                <i data-lucide="file-check-2" class="w-4 h-4 text-[#C85A0A]"></i>
+              </span>
+              <div>
+                <div class="text-sm font-semibold text-charcoal" data-i18n="postConsult1Title">Digital Prescription PDF</div>
+                <p class="text-[13px] text-[#36443D] leading-snug" data-i18n="postConsult1Desc">Clear dosage &amp; classical formulation guidance shared after every consultation.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 md:border-l md:border-beige md:pl-4">
+              <span class="w-9 h-9 rounded-xl bg-white border border-beige text-forest flex items-center justify-center flex-shrink-0">
+                <i data-lucide="utensils" class="w-4 h-4 text-forest"></i>
+              </span>
+              <div>
+                <div class="text-sm font-semibold text-charcoal" data-i18n="postConsult2Title">Home-Kitchen Diet Plan</div>
+                <p class="text-[13px] text-[#36443D] leading-snug" data-i18n="postConsult2Desc">Personalised Pathya-Apathya meal and daily routine guidance suited to your Prakriti.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 md:border-l md:border-beige md:pl-4">
+              <span class="w-9 h-9 rounded-xl bg-white border border-beige text-forest flex items-center justify-center flex-shrink-0">
+                <i data-lucide="shield-check" class="w-4 h-4 text-[#C85A0A]"></i>
+              </span>
+              <div>
+                <div class="text-sm font-semibold text-charcoal" data-i18n="postConsult3Title">Transparent Care (No Forced Kits)</div>
+                <p class="text-[13px] text-[#36443D] leading-snug" data-i18n="postConsult3Desc">Fee covers the doctor consultation; medicines can be sourced from trusted local/online pharmacies.</p>
+              </div>
             </div>
           </div>
         </div>

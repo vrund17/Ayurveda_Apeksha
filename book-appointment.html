@@ -433,6 +433,13 @@
             </div>
 
             <div class="space-y-2 pt-4 border-t border-beige">
+              <div id="prakritiAttachedBanner" class="hidden p-3 rounded-xl bg-sage-soft/70 border border-sage text-xs text-forest flex items-center justify-between gap-2">
+                <span class="flex items-center gap-2 font-semibold">
+                  <i data-lucide="compass" class="w-4 h-4 text-[#C85A0A] flex-shrink-0"></i>
+                  <span id="prakritiAttachedText"></span>
+                </span>
+                <button type="button" onclick="clearAttachedPrakriti()" class="text-[11px] font-semibold underline hover:text-[#C85A0A]">Remove</button>
+              </div>
               <div class="flex items-center justify-between">
                 <label for="patientNotes" class="block text-xs font-bold uppercase tracking-wider text-charcoal" data-i18n="formStepReason">Step 4: Brief Reason for Consultation *</label>
                 <span id="reasonCharCount" class="text-[10px] text-stone-400 font-mono">0 / 1000</span>
