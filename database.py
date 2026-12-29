@@ -707,6 +707,23 @@ def revoke_doctor_session(token):
     conn.close()
 
 
+def revoke_other_doctor_sessions(username, keep_token=None):
+    if not username:
+        return
+    clean_user = str(username).strip()
+    keep = str(keep_token).strip() if keep_token else ""
+    if keep.startswith("Bearer "):
+        keep = keep[7:].strip()
+    conn = get_db()
+    cursor = conn.cursor()
+    if keep:
+        cursor.execute("DELETE FROM doctor_sessions WHERE username = ? AND token != ?", (clean_user, keep))
+    else:
+        cursor.execute("DELETE FROM doctor_sessions WHERE username = ?", (clean_user,))
+    conn.commit()
+    conn.close()
+
+
 def verify_doctor_password(username, password):
     if not username or not password:
         return False

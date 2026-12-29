@@ -240,8 +240,17 @@ def contains_banned_feedback_words(text):
 
 
 def get_client_ip():
-    if request.headers.get("X-Forwarded-For"):
-        return request.headers["X-Forwarded-For"].split(",")[0].strip()
+    # Prefer trusted edge/proxy headers (Vercel sets X-Vercel-Forwarded-For / X-Real-IP)
+    # rather than trusting client-spoofable leftmost X-Forwarded-For values.
+    vercel_ip = (request.headers.get("X-Vercel-Forwarded-For") or "").split(",")[0].strip()
+    if vercel_ip:
+        return vercel_ip
+    real_ip = (request.headers.get("X-Real-IP") or "").strip()
+    if real_ip:
+        return real_ip
+    xff = request.headers.get("X-Forwarded-For")
+    if xff:
+        return xff.split(",")[-1].strip()
     return request.remote_addr or "127.0.0.1"
 
 
@@ -317,6 +326,8 @@ def add_headers(response):
         "img-src 'self' data: https:; "
         "connect-src 'self' https://unpkg.com https://api.razorpay.com https://checkout.razorpay.com https://cdn.razorpay.com https://lumberjack.razorpay.com https://wa.me; "
         "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; "
+        "frame-ancestors 'self'; "
+        "form-action 'self'; "
         "object-src 'none'; "
         "base-uri 'self';"
     )
@@ -360,7 +371,10 @@ def serve_static(filename):
         return jsonify({"error": "Forbidden: Path traversal blocked"}), 403
 
     safe_path = os.path.abspath(os.path.join(BASE_DIR, filename))
-    if not safe_path.startswith(BASE_DIR):
+    try:
+        if os.path.commonpath([BASE_DIR, safe_path]) != BASE_DIR:
+            return jsonify({"error": "Forbidden: Path traversal blocked"}), 403
+    except ValueError:
         return jsonify({"error": "Forbidden: Path traversal blocked"}), 403
 
     segments = filename.replace("\\", "/").split("/")
@@ -463,22 +477,26 @@ def api_health():
     except Exception:
         pass
 
-    return jsonify({
+    health_payload = {
         "status": "ok" if init_ok else "degraded",
         "database": storage["backend"],
         "database_persistent": storage["persistent"],
-        "database_env_present": diag["database_env_present"],
-        "database_url_valid": diag["database_url_valid"],
-        "database_placeholder_detected": diag["database_placeholder_detected"],
-        "supabase_direct_ipv6_host": diag["supabase_direct_ipv6_host"],
         "razorpay_configured": bool(key_id and key_secret and key_id not in db.PLACEHOLDER_PAYMENT_VALUES),
         "smtp_configured": is_smtp_configured(),
         "admin_configured": has_admin,
-        "admin_env_present": diag["admin_env_present"],
-        "admin_rejected_weak_default": diag["admin_rejected_weak_default"],
-        "init_error": _set_err,
         "payment_policy": settings.get("payment_policy", "required_all")
-    })
+    }
+    if is_doctor_authenticated():
+        health_payload.update({
+            "database_env_present": diag["database_env_present"],
+            "database_url_valid": diag["database_url_valid"],
+            "database_placeholder_detected": diag["database_placeholder_detected"],
+            "supabase_direct_ipv6_host": diag["supabase_direct_ipv6_host"],
+            "admin_env_present": diag["admin_env_present"],
+            "admin_rejected_weak_default": diag["admin_rejected_weak_default"],
+            "init_error": _set_err,
+        })
+    return jsonify(health_payload)
 
 
 @app.route("/api/admin/system-status", methods=["GET"])
@@ -598,13 +616,24 @@ def api_auth_login():
     data = request.get_json(silent=True) or {}
     username = sanitize_text(data.get("username") or "", 50)
     password = (data.get("password") or "").strip()
+    user_key = f"user:{username.lower()}" if username else ""
+
+    if user_key and not security_limiter.check_login_rate(user_key):
+        return jsonify({
+            "success": False,
+            "error": "Too many failed login attempts for this account. Please try again after 15 minutes."
+        }), 429
 
     if not username or not password:
         security_limiter.record_failed_login(ip)
+        if user_key:
+            security_limiter.record_failed_login(user_key)
         return jsonify({"success": False, "error": "Invalid username or password."}), 401
 
     if db.verify_doctor_password(username, password):
         security_limiter.reset_login(ip)
+        if user_key:
+            security_limiter.reset_login(user_key)
         token = db.create_doctor_session(username)
         resp = make_response(jsonify({
             "success": True,
@@ -625,6 +654,8 @@ def api_auth_login():
         return resp
     else:
         security_limiter.record_failed_login(ip)
+        if user_key:
+            security_limiter.record_failed_login(user_key)
         return jsonify({"success": False, "error": "Invalid username or password."}), 401
 
 
@@ -674,6 +705,7 @@ def api_auth_change_password():
         return jsonify({"success": False, "error": "Current password is incorrect"}), 401
 
     if db.set_doctor_password(username, new_password):
+        db.revoke_other_doctor_sessions(username, keep_token=token)
         return jsonify({"success": True, "message": "Password changed successfully."})
     return jsonify({"success": False, "error": "Failed to update password"}), 500
 
@@ -1128,9 +1160,7 @@ def api_appointments():
         key_id, key_secret, _ = get_razorpay_credentials()
         razorpay_configured = bool(key_id and key_secret)
 
-        app_id = sanitize_text(data.get("id") or "", 30)
-        if not app_id:
-            app_id = f"AP-{secrets.randbelow(90000000) + 10000000}"
+        app_id = f"AP-{secrets.randbelow(90000000) + 10000000}"
 
         canonical_mode = "Online Video Call" if is_online else "In-Person (Lunawada)"
         reserve_res = db.reserve_slot(appointment_date, canonical_mode, time_slot, app_id)
@@ -1255,6 +1285,9 @@ def api_appointment_detail(app_id):
 
         phone = request.args.get("phone")
         if phone:
+            ip = get_client_ip()
+            if not security_limiter.check_rate(ip, "patient_lookup", max_requests=25, window_seconds=60):
+                return jsonify({"success": False, "error": "Too many lookup requests. Please wait a moment."}), 429
             appointment = db.get_patient_appointment(clean_id, phone)
             if appointment:
                 payments = db.get_payments_for_appointment(clean_id)
@@ -1277,10 +1310,14 @@ def api_appointment_detail(app_id):
         return jsonify({"success": True, "appointment": updated})
 
     elif request.method == "DELETE":
+        existing = db.get_appointment(clean_id)
+        if not existing:
+            return jsonify({"success": False, "error": "Appointment not found"}), 404
         db.free_slot(clean_id)
         db.release_slot_reservation(clean_id)
         conn = db.get_db()
         cursor = conn.cursor()
+        cursor.execute("DELETE FROM payments WHERE appointment_id = ?", (clean_id,))
         cursor.execute("DELETE FROM appointments WHERE id = ?", (clean_id,))
         conn.commit()
         conn.close()
@@ -1309,7 +1346,7 @@ def api_appointment_reschedule(app_id):
 # ============================================================
 # API: DOCTOR DECISION & REFUND
 # ============================================================
-@app.route("/api/doctor/decision", methods=["GET", "POST"])
+@app.route("/api/doctor/decision", methods=["POST"])
 def api_doctor_decision():
     if not is_doctor_authenticated():
         return jsonify({"success": False, "error": "Doctor authentication required"}), 401
@@ -1520,7 +1557,7 @@ def api_razorpay_create_order():
     db.record_razorpay_order(appointment["id"], order_id, fee, "INR")
 
     settings = db.get_settings()
-    return jsonify({
+    order_resp = {
         "success": True,
         "key": key_id,
         "amount": amount_paise,
@@ -1530,17 +1567,19 @@ def api_razorpay_create_order():
         "doctor_name": settings.get("doctor_name", "Dr. Apkesha Patel"),
         "description": f"Ayurvedic Consultation ({appointment['id']})",
         "appointment_id": appointment["id"],
-        "prefill": {
-            "name": appointment["patient_name"],
-            "contact": appointment["phone"],
-            "email": appointment.get("email", "")
-        },
         "notes": {
             "appointment_id": appointment["id"],
             "doctor": "Dr. Apkesha Patel",
             "clinic": "Lunawada, Mahisagar, Gujarat"
         }
-    })
+    }
+    if is_doctor_authenticated():
+        order_resp["prefill"] = {
+            "name": appointment["patient_name"],
+            "contact": appointment["phone"],
+            "email": appointment.get("email", "")
+        }
+    return jsonify(order_resp)
 
 
 @app.route("/api/payments/razorpay/verify", methods=["POST"])
@@ -2225,7 +2264,10 @@ def _dispatch_email(recipient, subject, body, app_id, email_type, html_body=None
 # ============================================================
 def _authorize_patient_or_doctor(clean_id):
     if is_doctor_authenticated():
-        return db.get_appointment(clean_id), None
+        app_row = db.get_appointment(clean_id)
+        if not app_row:
+            return None, (jsonify({"success": False, "error": "Appointment not found"}), 404)
+        return app_row, None
     ip = get_client_ip()
     if not security_limiter.check_rate(ip, "patient_receipt_lookup", max_requests=30, window_seconds=60):
         return None, (jsonify({"success": False, "error": "Too many receipt requests. Please wait a moment."}), 429)
@@ -2692,12 +2734,19 @@ def api_admin_testimonial_detail(tid):
 
 @app.route("/api/assessments", methods=["POST"])
 def api_save_assessment():
+    ip = get_client_ip()
+    if not security_limiter.check_rate(ip, "post_assessment", max_requests=15, window_seconds=60):
+        return jsonify({"success": False, "error": "Too many assessment submissions. Please wait a moment."}), 429
     data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"success": False, "error": "Invalid JSON body."}), 400
     a_type = sanitize_text(data.get("type", "prakriti"), 50)
     phone = sanitize_text(data.get("phone", ""), 30)
     name = sanitize_text(data.get("name", ""), 100)
     results = data.get("results", {})
-    aid = f"ASM-{int(time.time() * 1000) % 1000000:06d}"
+    if not isinstance(results, dict) or len(json.dumps(results)) > 16384:
+        return jsonify({"success": False, "error": "Invalid or oversized assessment payload."}), 400
+    aid = f"ASM-{secrets.token_hex(4).upper()}"
     db.save_assessment(aid, phone, name, a_type, results)
     return jsonify({"success": True, "assessment_id": aid})
 

@@ -327,7 +327,8 @@ class AyurvedaSystemTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/admin/patients").status_code, 401)
         self.assertEqual(self.client.get("/api/admin/payments").status_code, 401)
         self.assertEqual(self.client.get("/api/contact").status_code, 401)
-        self.assertEqual(self.client.get("/api/doctor/decision?id=AP-1&action=cancel").status_code, 401)
+        self.assertIn(self.client.get("/api/doctor/decision?id=AP-1&action=cancel").status_code, (404, 405))
+        self.assertEqual(self.client.post("/api/doctor/decision", json={"id": "AP-1", "action": "cancel"}).status_code, 401)
 
         # Wrong password rejected
         bad_login = self.client.post("/api/auth/login", json={"username": "test_doctor", "password": "wrong"})
@@ -1066,6 +1067,70 @@ class AyurvedaSystemTests(unittest.TestCase):
         if data.get("next_clinic"):
             self.assertIn("date", data["next_clinic"])
             self.assertNotIn("patient_name", data["next_clinic"])
+
+    def test_23_security_hardening_regressions(self):
+        """Verify security hardening: no client ID injection, redacted /api/health, no create-order PII leak, assessment bounds, and username lockout."""
+        # 1. /api/health must not expose internal diagnostics to unauthenticated callers
+        h_pub = self.client.get("/api/health").get_json()
+        self.assertNotIn("init_error", h_pub)
+        self.assertNotIn("admin_rejected_weak_default", h_pub)
+        self.assertNotIn("database_placeholder_detected", h_pub)
+
+        # 2. Client-supplied appointment ID must be ignored
+        future_date = (db.now_ist() + timedelta(days=3)).strftime("%Y-%m-%d")
+        r_book = self.client.post("/api/appointments", json={
+            "id": "AP-ATTACKER-1",
+            "patient_name": "Security Test Patient",
+            "patient_age": 30,
+            "patient_sex": "Female",
+            "phone": "9824509988",
+            "patient_address": "12 Gandhi Road, Lunawada, Mahisagar, Gujarat 389230",
+            "consultation_mode": "Online Video Call",
+            "appointment_date": future_date,
+            "time_slot": "09:00 AM – 09:30 AM",
+            "reason_for_consultation": "Testing server-generated appointment IDs.",
+        })
+        self.assertEqual(r_book.status_code, 201)
+        created_id = r_book.get_json()["appointment"]["id"]
+        self.assertNotEqual(created_id, "AP-ATTACKER-1")
+        self.assertTrue(created_id.startswith("AP-"))
+
+        # 3. Unauthenticated create-order must not leak patient prefill PII
+        os.environ["RAZORPAY_KEY_ID"] = "rzp_test_sec123"
+        os.environ["RAZORPAY_KEY_SECRET"] = "sec_secret_123"
+        class _FakeRzpOrder:
+            def create(self, data=None):
+                return {"id": "order_sec_test_1"}
+        class _FakeRzpClient:
+            order = _FakeRzpOrder()
+        with patch("server.get_razorpay_client", return_value=(_FakeRzpClient(), "rzp_test_sec123", "sec_secret_123")):
+            r_ord = self.client.post("/api/payments/razorpay/create-order", json={"appointment_id": created_id})
+        self.assertEqual(r_ord.status_code, 200)
+        self.assertNotIn("prefill", r_ord.get_json())
+
+        # 4. Oversized assessment payload rejected
+        r_asm = self.client.post("/api/assessments", json={
+            "type": "prakriti",
+            "results": {"blob": "x" * 20000}
+        })
+        self.assertEqual(r_asm.status_code, 400)
+
+        # 5. X-Forwarded-For spoofing cannot bypass login lockout for a username
+        security_limiter.login_attempts.clear()
+        for idx in range(7):
+            r_fail = self.client.post(
+                "/api/auth/login",
+                json={"username": "test_doctor", "password": "wrong_password"},
+                headers={"X-Forwarded-For": f"10.0.0.{idx + 10}"}
+            )
+            self.assertEqual(r_fail.status_code, 401)
+        r_locked = self.client.post(
+            "/api/auth/login",
+            json={"username": "test_doctor", "password": "wrong_password"},
+            headers={"X-Forwarded-For": "10.0.0.99"}
+        )
+        self.assertEqual(r_locked.status_code, 429)
+        security_limiter.login_attempts.clear()
 
 
 if __name__ == "__main__":
