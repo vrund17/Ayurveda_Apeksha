@@ -25,10 +25,12 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Physician",
-    "name": "Dr. Apkesha Patel",
+    "@type": ["Physician", "MedicalClinic"],
+    "name": "Ayurveda Apeksha — Dr. Apkesha Patel (BAMS)",
+    "alternateName": "Dr. Apkesha Patel",
     "url": "https://ayurvedaapeksha.vercel.app/",
-    "description": "Ayurvedic Physician (BAMS) with 4+ years professional healthcare experience, previously serving as an AYUSH Medical Officer at a Government Primary Health Centre in Gujarat.",
+    "image": "https://ayurvedaapeksha.vercel.app/assets/botanical/doctor-mortar-roots.webp",
+    "description": "Ayurvedic Physician (BAMS) with 4+ years professional healthcare experience, previously serving as an AYUSH Medical Officer at a Government Primary Health Centre in Gujarat. Offering Online Video Consultations and In-Person Clinic Visits in Lunawada.",
     "medicalSpecialty": "Ayurvedic Medicine",
     "telephone": "+918347675394",
     "email": "apexapatel316@gmail.com",
@@ -39,6 +41,33 @@
       "addressRegion": "Gujarat",
       "postalCode": "389230",
       "addressCountry": "IN"
+    },
+    "areaServed": [
+      { "@type": "City", "name": "Lunawada" },
+      { "@type": "AdministrativeArea", "name": "Mahisagar" },
+      { "@type": "State", "name": "Gujarat" },
+      { "@type": "Country", "name": "India" }
+    ],
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        "opens": "17:00",
+        "closes": "20:30"
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": "Sunday",
+        "opens": "09:30",
+        "closes": "13:00"
+      }
+    ],
+    "potentialAction": {
+      "@type": "ReserveAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://ayurvedaapeksha.vercel.app/book-appointment"
+      }
     },
     "availableLanguage": ["English", "Gujarati", "Hindi"],
     "priceRange": "₹500 - ₹600"
@@ -1720,6 +1749,10 @@
               <svg class="w-5 h-5 text-white flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12.031 2C6.508 2 2.022 6.486 2.022 12.008c0 1.763.46 3.485 1.335 5.002L2 22l5.107-1.339a9.974 9.974 0 0 0 4.924 1.298h.004c5.522 0 10.008-4.486 10.009-10.008C22.044 6.486 17.554 2 12.031 2zm5.814 14.218c-.245.69-1.416 1.318-1.958 1.396-.505.073-1.147.104-1.85-.118-.426-.135-.974-.316-1.678-.62-2.952-1.274-4.88-4.253-5.027-4.45-.148-.196-1.201-1.596-1.201-3.045 0-1.45.76-2.164 1.028-2.46.27-.295.588-.369.784-.369.196 0 .392.002.563.01.181.008.423-.069.662.504.245.589.832 2.038.905 2.185.074.148.123.32.025.517-.098.196-.147.32-.294.491-.147.172-.309.383-.441.514-.147.148-.3.309-.129.604.172.295.764 1.26 1.64 2.04 1.126 1.003 2.075 1.314 2.37 1.462.294.147.466.122.637-.074.172-.197.736-.859.932-1.154.196-.295.392-.246.662-.148.27.099 1.714.809 2.008.957.294.147.49.221.564.344.073.123.073.713-.172 1.403z"/>
               </svg>
+            </a>
+            <a href="assets/ayurveda-apeksha-qr-poster.png" download="Ayurveda-Apeksha-QR.png" aria-label="Download Website QR Poster" title="Download Share QR Code"
+              class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white transition-colors">
+              <i data-lucide="qr-code" class="w-5 h-5 text-white"></i>
             </a>
           </div>
         </div>
