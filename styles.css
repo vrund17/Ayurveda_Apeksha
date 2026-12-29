@@ -227,30 +227,30 @@ textarea:focus {
 .bg-luxury-mesh {
   background-color: var(--color-bg-ivory);
   background-image:
-    radial-gradient(circle at 8% 12%, rgba(22, 78, 59, 0.055) 0%, transparent 48%),
-    radial-gradient(circle at 92% 86%, rgba(184, 155, 98, 0.095) 0%, transparent 52%),
-    linear-gradient(180deg, #FAF8F1 0%, #F6F1E4 100%);
+    radial-gradient(circle at 12% 18%, rgba(22, 78, 59, 0.04) 0%, transparent 48%),
+    radial-gradient(circle at 88% 82%, rgba(184, 155, 98, 0.07) 0%, transparent 52%),
+    linear-gradient(180deg, #FAF8F1 0%, #F7F3E9 52%, #FAF8F1 100%);
 }
 .section-surface-sage {
-  background-color: #F6F9F5;
+  background-color: #F7FAF6;
   background-image:
-    radial-gradient(circle at 90% 14%, rgba(168, 191, 165, 0.24) 0%, transparent 48%),
-    radial-gradient(circle at 10% 88%, rgba(237, 229, 213, 0.36) 0%, transparent 50%),
-    linear-gradient(180deg, #FFFFFF 0%, #F3F7F1 100%);
+    radial-gradient(circle at 88% 20%, rgba(168, 191, 165, 0.18) 0%, transparent 50%),
+    radial-gradient(circle at 12% 82%, rgba(237, 229, 213, 0.28) 0%, transparent 50%),
+    linear-gradient(180deg, #FAF8F1 0%, #F3F7F1 50%, #FAF8F1 100%);
 }
 .section-surface-linen {
   background-color: #FAF6EC;
   background-image:
-    radial-gradient(circle at 12% 18%, rgba(237, 229, 213, 0.56) 0%, transparent 50%),
-    radial-gradient(circle at 88% 82%, rgba(200, 90, 10, 0.045) 0%, transparent 45%),
-    linear-gradient(180deg, #FDFCF9 0%, #F4EDE0 100%);
+    radial-gradient(circle at 14% 24%, rgba(237, 229, 213, 0.42) 0%, transparent 50%),
+    radial-gradient(circle at 86% 78%, rgba(200, 90, 10, 0.035) 0%, transparent 46%),
+    linear-gradient(180deg, #FAF8F1 0%, #F5EFE3 50%, #FAF8F1 100%);
 }
 .section-surface-herbal {
-  background-color: #E4EFE3;
+  background-color: #E6F0E5;
   background-image:
-    radial-gradient(circle at 16% 16%, rgba(255, 255, 255, 0.48) 0%, transparent 44%),
-    radial-gradient(circle at 86% 88%, rgba(22, 78, 59, 0.085) 0%, transparent 48%),
-    linear-gradient(180deg, #EAF3E8 0%, #DBEADA 100%);
+    radial-gradient(circle at 16% 16%, rgba(255, 255, 255, 0.5) 0%, transparent 46%),
+    radial-gradient(circle at 86% 88%, rgba(22, 78, 59, 0.065) 0%, transparent 48%),
+    linear-gradient(180deg, #EAF3E8 0%, #E0EDE0 100%);
 }
 .section-has-photo-bg {
   position: relative;
@@ -263,12 +263,12 @@ textarea:focus {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.14;
+  opacity: 0.085;
   pointer-events: none;
   z-index: 0;
-  filter: saturate(0.88) contrast(0.95);
-  -webkit-mask-image: radial-gradient(ellipse 94% 92% at 50% 50%, rgba(0, 0, 0, 0.72) 25%, rgba(0, 0, 0, 0.96) 72%, #000 100%);
-  mask-image: radial-gradient(ellipse 94% 92% at 50% 50%, rgba(0, 0, 0, 0.72) 25%, rgba(0, 0, 0, 0.96) 72%, #000 100%);
+  filter: brightness(1.06) saturate(0.76) contrast(0.88);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.78) 18%, rgba(0, 0, 0, 0.78) 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.78) 18%, rgba(0, 0, 0, 0.78) 82%, transparent 100%);
 }
 .section-has-photo-bg > .max-w-7xl,
 .section-has-photo-bg > .max-w-6xl {
@@ -1258,6 +1258,13 @@ footer button:hover {
   color: var(--color-accent-orange-border) !important;
 }
 
+@media screen and (max-width: 1023px) {
+  .home-page main > section:not(#heroSection) {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+}
+
 /* Homepage Desktop Scaling & Clean Section Sizing */
 @media screen and (min-width: 1024px) {
   html {
@@ -1301,7 +1308,7 @@ footer button:hover {
   }
 
   .home-page main > section {
-    scroll-margin-top: 0;
+    scroll-margin-top: 5.25rem;
   }
 
   .home-page main > section#heroSection {
@@ -1311,18 +1318,16 @@ footer button:hover {
     align-items: center;
   }
 
-  .home-page main > section.viewport-section {
-    min-height: calc(100vh - 5rem);
-    min-height: calc(100svh - 5rem);
-    display: flex;
-    align-items: center;
-  }
-
-  .home-page main > section#services {
-    min-height: calc(100vh - 5rem);
-    min-height: calc(100svh - 5rem);
-    padding-top: 1.25rem;
-    padding-bottom: 1.75rem;
+  .home-page main > section.viewport-section,
+  .home-page main > section#services,
+  .home-page main > section#clinic-highlights,
+  .home-page main > section#nature-heals,
+  .home-page main > section#what-we-offer,
+  .home-page main > section#finalCtaWrapper {
+    min-height: auto;
+    display: block;
+    padding-top: 3.25rem;
+    padding-bottom: 3.25rem;
   }
 
   .home-page #servicesGrid {
