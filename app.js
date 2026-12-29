@@ -185,6 +185,7 @@ const I18N = {
     fbFocusLabel: "Health Focus *",
     fbRatingLabel: "Consultation Experience Rating (Optional)",
     fbMessageLabel: "Your Consultation Experience *",
+    fbShowNameLabel: "Show my name publicly with this review (leave unchecked to hide my name as 'Verified Patient').",
     fbConsentLabel: "I confirm this is my genuine consultation experience and give consent for Dr. Apkesha Patel to publish it on Ayurveda Apeksha after verification.",
     fbSubmitBtn: "Submit Feedback for Review",
     fbWhatsAppAlt: "Prefer WhatsApp? Send feedback directly",
@@ -460,6 +461,7 @@ const I18N = {
     fbFocusLabel: "સ્વાસ્થ્ય વિષય *",
     fbRatingLabel: "અનુભવ રેટિંગ (વૈકલ્પિક)",
     fbMessageLabel: "તમારો પરામર્શ અનુભવ *",
+    fbShowNameLabel: "આ પ્રતિભાવ સાથે મારું નામ જાહેરમાં બતાવો (નામ છુપાવવા માટે અનચેક રાખો).",
     fbConsentLabel: "હું ખાતરી આપું છું કે આ મારો સાચો અનુભવ છે અને ચકાસણી બાદ વેબસાઇટ પર પ્રકાશિત કરવાની સંમતિ આપું છું.",
     fbSubmitBtn: "પ્રતિભાવ મોકલો",
     fbWhatsAppAlt: "WhatsApp દ્વારા અનુભવ મોકલો",
@@ -731,6 +733,7 @@ const I18N = {
     fbFocusLabel: "स्वास्थ्य विषय *",
     fbRatingLabel: "परामर्श अनुभव रेटिंग (वैकल्पिक)",
     fbMessageLabel: "आपका परामर्श अनुभव *",
+    fbShowNameLabel: "इस समीक्षा के साथ मेरा नाम सार्वजनिक रूप से दिखाएं (नाम छिपाने के लिए अनचेक छोड़ें)।",
     fbConsentLabel: "मैं पुष्टि करता/करती हूँ कि यह मेरा वास्तविक अनुभव है और सत्यापन के बाद इसे वेबसाइट पर प्रकाशित करने की सहमति देता/देती हूँ।",
     fbSubmitBtn: "समीक्षा सबमिट करें",
     fbWhatsAppAlt: "WhatsApp द्वारा अनुभव साझा करें",
@@ -1653,7 +1656,7 @@ async function loadApprovedTestimonials() {
   const container = document.getElementById('testimonialsGrid');
   if (!container) return;
   try {
-    const res = await fetch('/api/testimonials');
+    const res = await fetch(`/api/testimonials?t=${Date.now()}`, { cache: 'no-store' });
     const data = await res.json();
     if (res.ok && data.success && Array.isArray(data.testimonials)) {
       approvedTestimonials = data.testimonials;
@@ -1728,6 +1731,11 @@ function renderTestimonials() {
       : '';
     const rawDate = String(item.approved_at || item.created_at || '').slice(0, 10);
     const verifiedLbl = currentLang === 'gu' ? 'ચકાસાયેલ દર્દી' : (currentLang === 'hi' ? 'सत्यापित रोगी' : 'Verified Patient');
+    const showPublicName = Boolean(Number(item.show_name) === 1 && item.display_name && String(item.display_name).trim());
+    const displayAuthor = showPublicName ? String(item.display_name).trim() : verifiedLbl;
+    const avatarHtml = showPublicName
+      ? `<span class="text-xs font-bold tracking-wide text-white">${escapeHtml(getInitialsFromName(displayAuthor))}</span>`
+      : `<i data-lucide="user-check" class="w-4 h-4 text-white"></i>`;
 
     return `
       <article class="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAE3D3] shadow-luxury-sm card-hover-lift flex flex-col justify-between space-y-3">
@@ -1744,10 +1752,10 @@ function renderTestimonials() {
         <div class="pt-3 border-t border-[#EAE3D3] flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-full bg-[#164E3B] text-white flex items-center justify-center flex-shrink-0 border border-white/40">
-              <i data-lucide="user-check" class="w-4 h-4 text-white"></i>
+              ${avatarHtml}
             </div>
             <div class="min-w-0">
-              <div class="text-sm font-semibold text-[#26312B] truncate">${escapeHtml(verifiedLbl)}</div>
+              <div class="text-sm font-semibold text-[#26312B] truncate">${escapeHtml(displayAuthor)}</div>
               <div class="text-[13px] text-[#3F4D46] truncate">${escapeHtml(item.health_focus || 'Ayurvedic Consultation')}</div>
             </div>
           </div>
@@ -1838,6 +1846,13 @@ function ensureFeedbackModal() {
         </div>
 
         <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF8F2] border border-[#EAE3D3] cursor-pointer">
+          <input type="checkbox" id="fbShowNameCheck" class="mt-0.5 rounded border-stone-300 text-[#164E3B] focus:ring-[#164E3B]">
+          <span id="fbShowNameLabel" class="text-xs text-[#36443D] leading-snug">
+            Show my name publicly with this review (leave unchecked to hide my name as 'Verified Patient').
+          </span>
+        </label>
+
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF8F2] border border-[#EAE3D3] cursor-pointer">
           <input type="checkbox" id="fbConsentCheck" class="mt-0.5 rounded border-stone-300 text-[#164E3B] focus:ring-[#164E3B]">
           <span id="fbConsentLabel" class="text-xs text-[#36443D] leading-snug">
             I confirm this is my genuine consultation experience and give consent for Dr. Apkesha Patel to publish it on Ayurveda Apeksha after verification.
@@ -1915,6 +1930,7 @@ function openFeedbackModal() {
   setText('fbFocusLabel', 'fbFocusLabel');
   setText('fbRatingLabel', 'fbRatingLabel');
   setText('fbMessageLabel', 'fbMessageLabel');
+  setText('fbShowNameLabel', 'fbShowNameLabel');
   setText('fbConsentLabel', 'fbConsentLabel');
   setText('fbSubmitBtnText', 'fbSubmitBtn');
   setText('fbWhatsAppAltText', 'fbWhatsAppAlt');
@@ -1946,6 +1962,7 @@ async function submitPatientFeedback(e) {
   const mode = (document.getElementById('fbConsultationType')?.value || '').trim();
   const focus = (document.getElementById('fbHealthFocus')?.value || '').trim();
   const message = (document.getElementById('fbMessage')?.value || '').trim();
+  const showName = Boolean(document.getElementById('fbShowNameCheck')?.checked);
   const consent = Boolean(document.getElementById('fbConsentCheck')?.checked);
 
   const showErr = (msg) => {
@@ -1974,6 +1991,7 @@ async function submitPatientFeedback(e) {
         health_focus: focus,
         rating: selectedFeedbackRating > 0 ? selectedFeedbackRating : null,
         message: message,
+        show_name: showName,
         consent_given: consent
       })
     });
@@ -1981,6 +1999,10 @@ async function submitPatientFeedback(e) {
     if (!res.ok || !data.success) {
       showErr(data.error || 'Could not submit feedback. Please check your details.');
       return;
+    }
+    if (data.testimonial) {
+      approvedTestimonials = [data.testimonial, ...(approvedTestimonials || []).filter(tItem => tItem.id !== data.testimonial.id)];
+      renderTestimonials();
     }
     await loadApprovedTestimonials();
     document.getElementById('patientFeedbackForm')?.classList.add('hidden');

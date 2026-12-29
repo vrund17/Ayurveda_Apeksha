@@ -593,11 +593,20 @@ def init_db():
         rating INTEGER,
         message TEXT NOT NULL,
         consent_given INTEGER NOT NULL DEFAULT 1,
+        show_name INTEGER NOT NULL DEFAULT 0,
         status TEXT NOT NULL DEFAULT 'PENDING',
         approved_at TEXT,
         created_at {ts_type}
     )
     """)
+
+    if pg_mode:
+        cursor.execute("ALTER TABLE testimonials ADD COLUMN IF NOT EXISTS show_name INTEGER NOT NULL DEFAULT 0")
+    else:
+        cursor.execute("PRAGMA table_info(testimonials)")
+        t_cols = {row["name"] for row in cursor.fetchall()}
+        if "show_name" not in t_cols:
+            cursor.execute("ALTER TABLE testimonials ADD COLUMN show_name INTEGER NOT NULL DEFAULT 0")
 
     default_settings = {
         "doctor_name": "Dr. Apkesha Patel",
@@ -2220,12 +2229,13 @@ def get_email_logs(appointment_id=None, limit=50):
     return rows
 
 
-def create_testimonial(patient_name, phone, consultation_type, health_focus, rating, message, consent_given=True, status="APPROVED"):
+def create_testimonial(patient_name, phone, consultation_type, health_focus, rating, message, consent_given=True, status="APPROVED", show_name=False):
     pg_mode = is_postgres()
     conn = get_db()
     cursor = conn.cursor()
     rating_val = int(rating) if rating is not None else None
     consent_val = 1 if consent_given else 0
+    show_name_val = 1 if show_name else 0
     clean_status = str(status or "APPROVED").strip().upper()
     if clean_status not in ("PENDING", "APPROVED", "REJECTED"):
         clean_status = "APPROVED"
@@ -2233,19 +2243,19 @@ def create_testimonial(patient_name, phone, consultation_type, health_focus, rat
     if pg_mode:
         cursor.execute(
             """
-            INSERT INTO testimonials (patient_name, phone, consultation_type, health_focus, rating, message, consent_given, status, approved_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+            INSERT INTO testimonials (patient_name, phone, consultation_type, health_focus, rating, message, consent_given, show_name, status, approved_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
             """,
-            (patient_name.strip(), (phone or "").strip(), consultation_type.strip(), health_focus.strip(), rating_val, message.strip(), consent_val, clean_status, approved_ts)
+            (patient_name.strip(), (phone or "").strip(), consultation_type.strip(), health_focus.strip(), rating_val, message.strip(), consent_val, show_name_val, clean_status, approved_ts)
         )
         tid = cursor.fetchone()["id"]
     else:
         cursor.execute(
             """
-            INSERT INTO testimonials (patient_name, phone, consultation_type, health_focus, rating, message, consent_given, status, approved_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO testimonials (patient_name, phone, consultation_type, health_focus, rating, message, consent_given, show_name, status, approved_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (patient_name.strip(), (phone or "").strip(), consultation_type.strip(), health_focus.strip(), rating_val, message.strip(), consent_val, clean_status, approved_ts)
+            (patient_name.strip(), (phone or "").strip(), consultation_type.strip(), health_focus.strip(), rating_val, message.strip(), consent_val, show_name_val, clean_status, approved_ts)
         )
         tid = cursor.lastrowid
     conn.commit()
@@ -2258,10 +2268,13 @@ def get_approved_testimonials(limit=12):
     cursor = conn.cursor()
     cursor.execute(
         """
-        SELECT id, consultation_type, health_focus, rating, message, approved_at, created_at
+        SELECT id,
+               CASE WHEN COALESCE(show_name, 0) = 1 THEN patient_name ELSE NULL END AS display_name,
+               COALESCE(show_name, 0) AS show_name,
+               consultation_type, health_focus, rating, message, approved_at, created_at
         FROM testimonials
         WHERE status = 'APPROVED' AND consent_given = 1
-        ORDER BY COALESCE(approved_at, created_at) DESC, id DESC
+        ORDER BY COALESCE(approved_at, CAST(created_at AS TEXT)) DESC, id DESC
         LIMIT ?
         """,
         (int(limit),)

@@ -2561,8 +2561,11 @@ def api_testimonials():
         items = [
             it for it in db.get_approved_testimonials(limit=12)
             if not contains_banned_feedback_words(it.get("message"))
+            and not contains_banned_feedback_words(it.get("display_name"))
         ]
-        return jsonify({"success": True, "count": len(items), "testimonials": items})
+        resp = jsonify({"success": True, "count": len(items), "testimonials": items})
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     ip = get_client_ip()
     if not security_limiter.check_rate(ip, "post_testimonial", max_requests=6, window_seconds=60):
@@ -2575,6 +2578,7 @@ def api_testimonials():
     health_focus = sanitize_text(data.get("health_focus"), 100)
     message = sanitize_text(data.get("message"), 600)
     consent_given = bool(data.get("consent_given"))
+    show_name = bool(data.get("show_name"))
     raw_rating = data.get("rating")
 
     if not patient_name or len(patient_name) < 1:
@@ -2618,6 +2622,7 @@ def api_testimonials():
         message=message,
         consent_given=True,
         status="APPROVED",
+        show_name=show_name,
     )
 
     doc_email = db.get_settings().get("email", "apexapatel316@gmail.com")
@@ -2625,7 +2630,7 @@ def api_testimonials():
     t_body = f"""New Patient Feedback Submitted on Ayurveda Apeksha
 
 Feedback ID: #{tid}
-Patient Name / Display: {patient_name}
+Patient Name / Display: {patient_name} ({'Shown publicly' if show_name else 'Hidden as Verified Patient'})
 Mobile (private for verification): {clean_phone or 'Not provided'}
 Consultation Mode: {consultation_type}
 Health Focus: {health_focus}
@@ -2642,6 +2647,16 @@ Log in to the Doctor Portal (/admin -> Reviews tab) anytime to hide or manage re
         "success": True,
         "testimonial_id": tid,
         "status": "APPROVED",
+        "testimonial": {
+            "id": tid,
+            "display_name": patient_name if show_name else None,
+            "show_name": 1 if show_name else 0,
+            "consultation_type": consultation_type,
+            "health_focus": health_focus,
+            "rating": rating_val,
+            "message": message,
+            "approved_at": db.now_ist().strftime("%Y-%m-%d %H:%M:%S"),
+        },
         "message": "Thank you! Your feedback has been published under Trusted by Our Patients."
     }), 201
 
