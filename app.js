@@ -234,13 +234,13 @@ const I18N = {
     phAge: "0–120",
     lblSex: "Sex *",
     lblAddress: "Residential Address *",
-    pastHistoryTitle: "Past Medical History",
+    pastHistoryTitle: "Past Medical History *",
     pastHistoryDesc: "Please share any previous medical conditions or significant health issues.",
-    comorbTitle: "Existing Comorbidities",
+    comorbTitle: "Existing Comorbidities *",
     comorbDesc: "Please select any ongoing health conditions that you currently have.",
-    additionalMedTitle: "Additional Medical Information",
-    lblMedications: "Current Medications",
-    lblAllergies: "Known Allergies",
+    additionalMedTitle: "Additional Medical Information *",
+    lblMedications: "Current Medications *",
+    lblAllergies: "Known Allergies *",
     lblPhone: "Mobile Number (10 Digits) *",
     phPhone: "10-digit WhatsApp number",
     lblEmail: "Email Address (Optional)",
@@ -262,8 +262,12 @@ const I18N = {
     errAgeInvalid: "Please enter a valid patient age between 0 and 120 years.",
     errSexRequired: "Please select the patient's sex.",
     errAddressRequired: "Please enter the complete residential address (at least 10 characters).",
+    errPastHistoryRequired: "Please select at least one option in Past Medical History (or 'No Previous Medical History').",
     errPastOtherRequired: "Please specify the 'Other' condition in Past Medical History.",
+    errComorbRequired: "Please select at least one option in Existing Comorbidities (or 'None').",
     errComorbOtherRequired: "Please specify the 'Other' condition in Existing Comorbidities.",
+    errMedicationsRequired: "Please enter your current medications (or type 'None').",
+    errAllergiesRequired: "Please select an option under Known Allergies.",
     errAllergiesDetailsRequired: "Please specify your known allergies or select 'No known allergies'.",
     errPhoneInvalid: "Please enter a valid 10-digit Indian mobile number.",
     errEmailInvalid: "Please enter a valid email address or leave it blank.",
@@ -508,13 +512,13 @@ const I18N = {
     phAge: "૦–૧૨૦",
     lblSex: "જાતિ (Sex) *",
     lblAddress: "રહેઠાણનું પૂરું સરનામું *",
-    pastHistoryTitle: "અગાઉનો તબીબી ઇતિહાસ (Past Medical History)",
+    pastHistoryTitle: "અગાઉનો તબીબી ઇતિહાસ (Past Medical History) *",
     pastHistoryDesc: "કૃપા કરીને અગાઉ થયેલી બીમારીઓ કે મહત્વપૂર્ણ સ્વાસ્થ્ય સમસ્યાઓ જણાવો.",
-    comorbTitle: "હાલની સહ-બીમારીઓ (Existing Comorbidities)",
+    comorbTitle: "હાલની સહ-બીમારીઓ (Existing Comorbidities) *",
     comorbDesc: "કૃપા કરીને હાલમાં ચાલી રહેલી કોઈપણ તબીબી સ્થિતિ પસંદ કરો.",
-    additionalMedTitle: "વધારાની તબીબી માહિતી",
-    lblMedications: "હાલની ચાલુ દવાઓ",
-    lblAllergies: "જાણીતી એલર્જી",
+    additionalMedTitle: "વધારાની તબીબી માહિતી *",
+    lblMedications: "હાલની ચાલુ દવાઓ *",
+    lblAllergies: "જાણીતી એલર્જી *",
     lblPhone: "મોબાઇલ નંબર (૧૦ અંક) *",
     phPhone: "૧૦ અંકનો વોટ્સએપ મોબાઇલ નંબર",
     lblEmail: "ઇમેઇલ એડ્રેસ (વૈકલ્પિક)",
@@ -535,8 +539,12 @@ const I18N = {
     errAgeInvalid: "કૃપા કરીને ૦ થી ૧૨૦ વર્ષની વચ્ચે માન્ય ઉંમર દાખલ કરો.",
     errSexRequired: "કૃપા કરીને દર્દીની જાતિ પસંદ કરો.",
     errAddressRequired: "કૃપા કરીને પૂરું સરનામું દાખલ કરો (ઓછામાં ઓછા ૧૦ અક્ષર).",
+    errPastHistoryRequired: "કૃપા કરીને અગાઉના તબીબી ઇતિહાસમાં ઓછામાં ઓછો એક વિકલ્પ પસંદ કરો (અથવા 'No Previous Medical History').",
     errPastOtherRequired: "કૃપા કરીને અગાઉના તબીબી ઇતિહાસમાં 'Other' ની વિગત લખો.",
+    errComorbRequired: "કૃપા કરીને સહ-બીમારીઓમાં ઓછામાં ઓછો એક વિકલ્પ પસંદ કરો (અથવા 'None').",
     errComorbOtherRequired: "કૃપા કરીને સહ-બીમારીઓમાં 'Other' ની વિગત લખો.",
+    errMedicationsRequired: "કૃપા કરીને હાલની ચાલુ દવાઓ લખો (અથવા 'None' લખો).",
+    errAllergiesRequired: "કૃપા કરીને જાણીતી એલર્જી માટે એક વિકલ્પ પસંદ કરો.",
     errAllergiesDetailsRequired: "કૃપા કરીને તમારી જાણીતી એલર્જીની વિગત લખો અથવા 'No known allergies' પસંદ કરો.",
     errPhoneInvalid: "કૃપા કરીને માન્ય ૧૦ અંકનો ભારતીય મોબાઇલ નંબર દાખલ કરો.",
     errEmailInvalid: "કૃપા કરીને માન્ય ઇમેઇલ દાખલ કરો અથવા ખાલી રાખો.",
@@ -780,13 +788,13 @@ const I18N = {
     phAge: "०–१२०",
     lblSex: "लिंग (Sex) *",
     lblAddress: "निवास का पूरा पता *",
-    pastHistoryTitle: "पूर्व चिकित्सीय इतिहास (Past Medical History)",
+    pastHistoryTitle: "पूर्व चिकित्सीय इतिहास (Past Medical History) *",
     pastHistoryDesc: "कृपया किसी भी पिछली बीमारी या महत्वपूर्ण स्वास्थ्य समस्या की जानकारी दें।",
-    comorbTitle: "वर्तमान सह-रोग (Existing Comorbidities)",
+    comorbTitle: "वर्तमान सह-रोग (Existing Comorbidities) *",
     comorbDesc: "कृपया वर्तमान में चल रही किसी भी स्वास्थ्य स्थिति का चयन करें।",
-    additionalMedTitle: "अतिरिक्त चिकित्सीय जानकारी",
-    lblMedications: "वर्तमान दवाएं",
-    lblAllergies: "ज्ञात एलर्जी",
+    additionalMedTitle: "अतिरिक्त चिकित्सीय जानकारी *",
+    lblMedications: "वर्तमान दवाएं *",
+    lblAllergies: "ज्ञात एलर्जी *",
     lblPhone: "मोबाइल नंबर (१० अंक) *",
     phPhone: "१० अंकों का व्हाट्सएप मोबाइल नंबर",
     lblEmail: "ईमेल पता (वैकल्पिक)",
@@ -807,8 +815,12 @@ const I18N = {
     errAgeInvalid: "कृपया ० से १२० वर्ष के बीच मान्य आयु दर्ज करें।",
     errSexRequired: "कृपया रोगी का लिंग चुनें।",
     errAddressRequired: "कृपया पूरा पता दर्ज करें (कम से कम १० अक्षर)।",
+    errPastHistoryRequired: "कृपया पूर्व चिकित्सीय इतिहास में कम से कम एक विकल्प चुनें (या 'No Previous Medical History')।",
     errPastOtherRequired: "कृपया पूर्व चिकित्सीय इतिहास में 'Other' का विवरण लिखें।",
+    errComorbRequired: "कृपया सह-रोगों में कम से कम एक विकल्प चुनें (या 'None')।",
     errComorbOtherRequired: "कृपया सह-रोगों में 'Other' का विवरण लिखें।",
+    errMedicationsRequired: "कृपया वर्तमान दवाएं दर्ज करें (या 'None' लिखें)।",
+    errAllergiesRequired: "कृपया ज्ञात एलर्जी के लिए एक विकल्प चुनें।",
     errAllergiesDetailsRequired: "कृपया अपनी एलर्जी का विवरण लिखें या 'No known allergies' चुनें।",
     errPhoneInvalid: "कृपया मान्य १० अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
     errEmailInvalid: "कृपया मान्य ईमेल पता दर्ज करें या खाली छोड़ें।",
@@ -2763,15 +2775,39 @@ async function handleAppointmentSubmit(e) {
     return;
   }
 
+  if (!intakeData.past_medical_history.selected.length) {
+    setBookingFormError(t('errPastHistoryRequired'));
+    document.querySelector('input[name="pastHistory"]')?.focus();
+    return;
+  }
+
   if (intakeData.past_medical_history.selected.includes('Other') && intakeData.past_medical_history.other.length < 2) {
     setBookingFormError(t('errPastOtherRequired'));
     document.getElementById('pastHistoryOther')?.focus();
     return;
   }
 
+  if (!intakeData.comorbidities.selected.length) {
+    setBookingFormError(t('errComorbRequired'));
+    document.querySelector('input[name="comorbidities"]')?.focus();
+    return;
+  }
+
   if (intakeData.comorbidities.selected.includes('Other') && intakeData.comorbidities.other.length < 2) {
     setBookingFormError(t('errComorbOtherRequired'));
     document.getElementById('comorbiditiesOther')?.focus();
+    return;
+  }
+
+  if (!intakeData.current_medications || intakeData.current_medications.length < 2) {
+    setBookingFormError(t('errMedicationsRequired'));
+    document.getElementById('currentMedications')?.focus();
+    return;
+  }
+
+  if (!intakeData.known_allergies.status) {
+    setBookingFormError(t('errAllergiesRequired'));
+    document.querySelector('input[name="allergyStatus"]')?.focus();
     return;
   }
 

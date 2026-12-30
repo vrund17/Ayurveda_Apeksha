@@ -67,6 +67,10 @@ class AyurvedaSystemTests(unittest.TestCase):
             "consultation_mode": "Online Video Call" if is_online else "In-Person (Lunawada)",
             "appointment_date": date_val or self.future_date_1,
             "time_slot": time_slot,
+            "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
+            "comorbidities": {"selected": ["None"], "other": ""},
+            "current_medications": "None",
+            "known_allergies": {"status": "No known allergies", "details": ""},
             "reason_for_consultation": reason
         }
         res = self.client.post("/api/appointments", json=p)
@@ -145,6 +149,10 @@ class AyurvedaSystemTests(unittest.TestCase):
             "appointment_date": self.future_date_1,
             "time_slot": "02:00 PM – 02:30 PM",
             "consultation_mode": "Online Video Call",
+            "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
+            "comorbidities": {"selected": ["None"], "other": ""},
+            "current_medications": "None",
+            "known_allergies": {"status": "No known allergies", "details": ""},
             "reason_for_consultation": "પાચન અને એસિડિટીની સમસ્યા માટે પરામર્શ"
         })
         self.assertEqual(r3.status_code, 201)
@@ -162,6 +170,10 @@ class AyurvedaSystemTests(unittest.TestCase):
             "appointment_date": self.future_date_1,
             "time_slot": "05:00 PM – 05:30 PM",
             "consultation_mode": "In-Person (Lunawada)",
+            "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
+            "comorbidities": {"selected": ["None"], "other": ""},
+            "current_medications": "None",
+            "known_allergies": {"status": "No known allergies", "details": ""},
             "reason_for_consultation": "जोड़ों के दर्द और सूजन हेतु परामर्श"
         })
         self.assertEqual(r4.status_code, 201)
@@ -502,6 +514,10 @@ class AyurvedaSystemTests(unittest.TestCase):
             "consultation_mode": "Online Video Call",
             "appointment_date": self.future_date_3,
             "time_slot": "03:30 PM – 04:00 PM",
+            "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
+            "comorbidities": {"selected": ["None"], "other": ""},
+            "current_medications": "None",
+            "known_allergies": {"status": "No known allergies", "details": ""},
             "reason_for_consultation": "'; DROP TABLE appointments; -- Chronic acidity & digestive heaviness 🌿"
         })
         self.assertEqual(r_xss.status_code, 201)
@@ -535,6 +551,10 @@ class AyurvedaSystemTests(unittest.TestCase):
                     "consultation_mode": "Online Video Call",
                     "appointment_date": self.future_date_3,
                     "time_slot": target_slot,
+                    "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
+                    "comorbidities": {"selected": ["None"], "other": ""},
+                    "current_medications": "None",
+                    "known_allergies": {"status": "No known allergies", "details": ""},
                     "reason_for_consultation": f"Concurrent race test request number {idx}"
                 }).status_code
 
@@ -559,6 +579,10 @@ class AyurvedaSystemTests(unittest.TestCase):
                 "consultation_mode": "Online Video Call",
                 "appointment_date": self.future_date_3,
                 "time_slot": "08:30 PM – 09:00 PM",
+                "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
+                "comorbidities": {"selected": ["None"], "other": ""},
+                "current_medications": "None",
+                "known_allergies": {"status": "No known allergies", "details": ""},
                 "reason_for_consultation": "Skin rashes & excess body heat <Pitta> imbalance since 3 months"
             })
             self.assertEqual(r.status_code, 201)
@@ -642,10 +666,14 @@ class AyurvedaSystemTests(unittest.TestCase):
             "consultation_mode": "Online Video Call",
             "appointment_date": self.future_date_2,
             "time_slot": "07:00 PM – 07:30 PM",
+            "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
+            "comorbidities": {"selected": ["None"], "other": ""},
+            "current_medications": "None",
+            "known_allergies": {"status": "No known allergies", "details": ""},
             "reason_for_consultation": "Chronic joint stiffness and morning fatigue for 6 months",
         }
 
-        # Negative validation checks: missing/invalid age, sex, address, conflicts, missing 'Other' text
+        # Negative validation checks: missing/invalid age, sex, address, compulsory intake sections, conflicts, missing 'Other' text
         for bad_patch in (
             {"patient_age": None},
             {"patient_age": -2},
@@ -654,12 +682,17 @@ class AyurvedaSystemTests(unittest.TestCase):
             {"patient_sex": ""},
             {"patient_sex": "InvalidSex"},
             {"patient_address": "short"},
+            {"past_medical_history": {"selected": [], "other": ""}},
             {"past_medical_history": {"selected": ["Diabetes", "No Previous Medical History"], "other": ""}},
             {"past_medical_history": {"selected": ["Other"], "other": ""}},
+            {"comorbidities": {"selected": [], "other": ""}},
             {"comorbidities": {"selected": ["Hypertension", "None"], "other": ""}},
             {"comorbidities": {"selected": ["Other"], "other": "x"}},
+            {"current_medications": ""},
+            {"known_allergies": {"status": "", "details": ""}},
             {"known_allergies": {"status": "Known allergies", "details": ""}},
         ):
+            srv.security_limiter.endpoint_counts.clear()
             payload = dict(base, **bad_patch)
             res_bad = self.client.post("/api/appointments", json=payload)
             self.assertEqual(res_bad.status_code, 400, f"Expected 400 for {bad_patch}, got {res_bad.status_code}")
@@ -1088,6 +1121,10 @@ class AyurvedaSystemTests(unittest.TestCase):
             "consultation_mode": "Online Video Call",
             "appointment_date": future_date,
             "time_slot": "09:00 AM – 09:30 AM",
+            "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
+            "comorbidities": {"selected": ["None"], "other": ""},
+            "current_medications": "None",
+            "known_allergies": {"status": "No known allergies", "details": ""},
             "reason_for_consultation": "Testing server-generated appointment IDs.",
         })
         self.assertEqual(r_book.status_code, 201)

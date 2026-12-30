@@ -933,9 +933,11 @@ def _redact_intake_for_public(app_dict):
     return sanitized
 
 
-def _validate_checklist_with_other(raw_val, allowed_options, exclusive_label, section_label):
-    """Validate optional multi-select medical checklist ensuring no conflict with 'None' and valid 'Other' text."""
+def _validate_checklist_with_other(raw_val, allowed_options, exclusive_label, section_label, required=True):
+    """Validate medical checklist ensuring at least one option (when required), no conflict with 'None', and valid 'Other' text."""
     if raw_val in (None, "", []):
+        if required:
+            return None, f"Please select at least one option in {section_label} (or '{exclusive_label}')."
         return {"selected": [], "other": ""}, None
 
     if isinstance(raw_val, str):
@@ -971,6 +973,9 @@ def _validate_checklist_with_other(raw_val, allowed_options, exclusive_label, se
             seen.add(canonical)
             cleaned.append(canonical)
 
+    if not cleaned and required:
+        return None, f"Please select at least one option in {section_label} (or '{exclusive_label}')."
+
     if exclusive_label in seen and len(seen) > 1:
         return None, f"'{exclusive_label}' in {section_label} cannot be selected together with other conditions."
 
@@ -984,12 +989,16 @@ def _validate_checklist_with_other(raw_val, allowed_options, exclusive_label, se
     return {"selected": cleaned, "other": other_text}, None
 
 
-def _validate_known_allergies(raw_val):
+def _validate_known_allergies(raw_val, required=True):
     if raw_val in (None, ""):
+        if required:
+            return None, "Please select a Known Allergies option."
         return {"status": "", "details": ""}, None
     if isinstance(raw_val, str):
         s = sanitize_text(raw_val, 500)
         if not s:
+            if required:
+                return None, "Please select a Known Allergies option."
             return {"status": "", "details": ""}, None
         if s.lower() == "no known allergies":
             return {"status": "No known allergies", "details": ""}, None
@@ -1001,6 +1010,8 @@ def _validate_known_allergies(raw_val):
     canonical_status = KNOWN_ALLERGY_STATUSES.get(raw_status)
     if canonical_status is None:
         return None, "Invalid Known Allergies option."
+    if required and not canonical_status:
+        return None, "Please select a Known Allergies option."
 
     details = sanitize_text(raw_val.get("details") or "", 500)
     if canonical_status in ("Known allergies", "Other / Specify"):
@@ -1108,12 +1119,13 @@ def api_appointments():
         if not patient_address or len(patient_address.strip()) < 10:
             return jsonify({"success": False, "error": "Please enter the complete patient address (house/street, city/village, district, state, PIN code)."}), 400
 
-        # Validate optional clinical sections
+        # Validate compulsory clinical intake sections
         past_history, hist_err = _validate_checklist_with_other(
             data.get("past_medical_history"),
             PAST_MEDICAL_HISTORY_OPTIONS,
             "No Previous Medical History",
             "Past Medical History",
+            required=True,
         )
         if hist_err:
             return jsonify({"success": False, "error": hist_err}), 400
@@ -1123,11 +1135,15 @@ def api_appointments():
             COMORBIDITY_OPTIONS,
             "None",
             "Existing Comorbidities",
+            required=True,
         )
         if com_err:
             return jsonify({"success": False, "error": com_err}), 400
 
-        known_allergies, allergy_err = _validate_known_allergies(data.get("known_allergies"))
+        if not current_medications or len(current_medications.strip()) < 2:
+            return jsonify({"success": False, "error": "Please enter your current medications (or type 'None')."}), 400
+
+        known_allergies, allergy_err = _validate_known_allergies(data.get("known_allergies"), required=True)
         if allergy_err:
             return jsonify({"success": False, "error": allergy_err}), 400
 
