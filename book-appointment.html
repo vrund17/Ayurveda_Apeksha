@@ -254,8 +254,9 @@
                   <input type="date" id="appointmentDate" name="appointmentDate" required class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-ivory text-charcoal text-sm focus:ring-2 focus:ring-forest focus:outline-none">
                 </div>
                 <div>
-                  <label for="healthConcern" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-2" data-i18n="formStepCategory">Health Category (Optional)</label>
-                  <select id="healthConcern" name="healthConcern" class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-ivory text-charcoal text-sm focus:ring-2 focus:ring-forest focus:outline-none">
+                  <label for="healthConcern" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-2" data-i18n="formStepCategory">Health Category *</label>
+                  <select id="healthConcern" name="healthConcern" required class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-ivory text-charcoal text-sm focus:ring-2 focus:ring-forest focus:outline-none">
+                    <option value="" selected disabled>Select Health Category</option>
                     <option value="general">General Ayurvedic Consultation &amp; Wellness</option>
                     <option value="digestive">Digestive Health (Acidity, IBS, Constipation)</option>
                     <option value="joint">Joint &amp; Musculoskeletal Health</option>

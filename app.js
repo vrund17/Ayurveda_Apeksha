@@ -221,7 +221,7 @@ const I18N = {
     formModeOffline: "In-Person Clinic Visit (Lunawada)",
     formModeOfflineFee: "₹500 • Lunawada, Mahisagar Clinic",
     formStep2: "Step 2: Select Date & Available Slot *",
-    formStepCategory: "Health Category (Optional)",
+    formStepCategory: "Health Category *",
     formStep3: "Step 3: Select Available Time Slot *",
     formStep4: "Step 3: Patient Information *",
     formStepReason: "Step 4: Brief Reason for Consultation *",
@@ -258,6 +258,7 @@ const I18N = {
     slotPast: "Passed",
     noSlotsTitle: "No Available Slots on Selected Date",
     noSlotsDesc: "Please choose another date to view open consultation times.",
+    errCategoryRequired: "Please select a Health Category.",
     errNameRequired: "Please enter the patient's full name (at least 2 characters).",
     errAgeInvalid: "Please enter a valid patient age between 0 and 120 years.",
     errSexRequired: "Please select the patient's sex.",
@@ -499,7 +500,7 @@ const I18N = {
     formModeOffline: "રૂબરૂ ક્લિનિક મુલાકાત (લુણાવાડા)",
     formModeOfflineFee: "₹૫૦૦ • લુણાવાડા, મહીસાગર ક્લિનિક",
     formStep2: "પગલું ૨: તારીખ અને ઉપલબ્ધ સમય સ્લોટ *",
-    formStepCategory: "સ્વાસ્થ્ય વિષય (વૈકલ્પિક)",
+    formStepCategory: "સ્વાસ્થ્ય વિષય *",
     formStep3: "પગલું ૨: ઉપલબ્ધ સમય સ્લોટ *",
     formStep4: "પગલું ૩: દર્દીની વિગતો *",
     formStepReason: "પગલું ૪: પરામર્શનું ટૂંકું કારણ *",
@@ -535,6 +536,7 @@ const I18N = {
     slotPast: "સમય વીતી ગયો",
     noSlotsTitle: "પસંદ કરેલી તારીખે કોઈ સ્લોટ ઉપલબ્ધ નથી",
     noSlotsDesc: "કૃપા કરીને અન્ય તારીખ પસંદ કરો.",
+    errCategoryRequired: "કૃપા કરીને સ્વાસ્થ્ય વિષય પસંદ કરો.",
     errNameRequired: "કૃપા કરીને દર્દીનું પૂરું નામ દાખલ કરો.",
     errAgeInvalid: "કૃપા કરીને ૦ થી ૧૨૦ વર્ષની વચ્ચે માન્ય ઉંમર દાખલ કરો.",
     errSexRequired: "કૃપા કરીને દર્દીની જાતિ પસંદ કરો.",
@@ -775,7 +777,7 @@ const I18N = {
     formModeOffline: "प्रत्यक्ष क्लिनिक विजिट (लूणावाडा)",
     formModeOfflineFee: "₹५०० • लूणावाडा, महीसागर क्लिनिक",
     formStep2: "चरण २: तिथि और उपलब्ध समय स्लॉट *",
-    formStepCategory: "स्वास्थ्य श्रेणी (वैकल्पिक)",
+    formStepCategory: "स्वास्थ्य श्रेणी *",
     formStep3: "चरण २: उपलब्ध समय स्लॉट *",
     formStep4: "चरण ३: रोगी विवरण *",
     formStepReason: "चरण ४: परामर्श का संक्षिप्त कारण *",
@@ -811,6 +813,7 @@ const I18N = {
     slotPast: "समय समाप्त",
     noSlotsTitle: "चयनित तिथि पर कोई स्लॉट उपलब्ध नहीं है",
     noSlotsDesc: "कृपया अन्य तिथि चुनकर उपलब्ध समय देखें।",
+    errCategoryRequired: "कृपया स्वास्थ्य श्रेणी चुनें।",
     errNameRequired: "कृपया रोगी का पूरा नाम दर्ज करें (कम से कम २ अक्षर)।",
     errAgeInvalid: "कृपया ० से १२० वर्ष के बीच मान्य आयु दर्ज करें।",
     errSexRequired: "कृपया रोगी का लिंग चुनें।",
@@ -2610,7 +2613,7 @@ function saveBookingDraft() {
     const draft = {
       consultationMode: document.querySelector('input[name="consultationMode"]:checked')?.value || 'online',
       appointmentDate: document.getElementById('appointmentDate')?.value || '',
-      healthConcern: document.getElementById('healthConcern')?.value || 'general',
+      healthConcern: document.getElementById('healthConcern')?.value || '',
       timeSlot: document.querySelector('input[name="timeSlot"]:checked')?.value || '',
       patientName: document.getElementById('patientName')?.value || '',
       patientAge: document.getElementById('patientAge')?.value || '',
@@ -2733,9 +2736,15 @@ async function handleAppointmentSubmit(e) {
   const consultMode = document.querySelector('input[name="consultationMode"]:checked')?.value || 'online';
   const appointmentDate = document.getElementById('appointmentDate')?.value || '';
   const timeSlot = document.querySelector('input[name="timeSlot"]:checked')?.value || '';
-  const healthConcern = document.getElementById('healthConcern')?.value || 'general';
+  const healthConcern = document.getElementById('healthConcern')?.value.trim() || '';
   const patientNotes = document.getElementById('patientNotes')?.value.trim() || '';
   const intakeData = collectIntakePayload();
+
+  if (!healthConcern) {
+    setBookingFormError(t('errCategoryRequired'));
+    document.getElementById('healthConcern')?.focus();
+    return;
+  }
 
   if (!patientName || patientName.length < 2) {
     setBookingFormError(t('errNameRequired'));

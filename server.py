@@ -1084,12 +1084,15 @@ def api_appointments():
         consultation_mode = sanitize_text(data.get("consultation_mode") or data.get("mode") or "Online Video Call", 60)
         appointment_date = sanitize_text(data.get("appointment_date") or data.get("date"), 20)
         time_slot = sanitize_text(data.get("time_slot") or data.get("time"), 60)
-        health_concern = sanitize_text(data.get("health_concern") or data.get("concern") or "general", 100)
+        health_concern = sanitize_text(data.get("health_concern") or data.get("concern") or "", 100)
         email = sanitize_text(data.get("email") or "", 100)
         language = sanitize_text(data.get("language") or "English", 30)
         raw_reason = data.get("reason_for_consultation") or data.get("notes") or ""
         reason = sanitize_text(raw_reason, 1000).strip()
         current_medications = sanitize_text(data.get("current_medications") or "", 1000)
+
+        if not health_concern:
+            return jsonify({"success": False, "error": "Please select a Health Category."}), 400
 
         if not patient_name or len(patient_name) < 2:
             return jsonify({"success": False, "error": "Please enter the patient's full name (at least 2 characters)."}), 400

@@ -67,6 +67,7 @@ class AyurvedaSystemTests(unittest.TestCase):
             "consultation_mode": "Online Video Call" if is_online else "In-Person (Lunawada)",
             "appointment_date": date_val or self.future_date_1,
             "time_slot": time_slot,
+            "health_concern": "general",
             "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
             "comorbidities": {"selected": ["None"], "other": ""},
             "current_medications": "None",
@@ -105,6 +106,7 @@ class AyurvedaSystemTests(unittest.TestCase):
             "appointment_date": self.future_date_1,
             "time_slot": "02:00 PM – 02:30 PM",
             "consultation_mode": "Online Video Call",
+            "health_concern": "digestive",
             "reason_for_consultation": "Valid reason more than ten chars"
         })
         self.assertEqual(r1.status_code, 400)
@@ -133,6 +135,7 @@ class AyurvedaSystemTests(unittest.TestCase):
             "appointment_date": self.future_date_1,
             "time_slot": "02:00 PM – 02:30 PM",
             "consultation_mode": "Online Video Call",
+            "health_concern": "digestive",
             "reason_for_consultation": "Short"
         })
         self.assertEqual(r_short.status_code, 400)
@@ -149,6 +152,7 @@ class AyurvedaSystemTests(unittest.TestCase):
             "appointment_date": self.future_date_1,
             "time_slot": "02:00 PM – 02:30 PM",
             "consultation_mode": "Online Video Call",
+            "health_concern": "digestive",
             "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
             "comorbidities": {"selected": ["None"], "other": ""},
             "current_medications": "None",
@@ -170,6 +174,7 @@ class AyurvedaSystemTests(unittest.TestCase):
             "appointment_date": self.future_date_1,
             "time_slot": "05:00 PM – 05:30 PM",
             "consultation_mode": "In-Person (Lunawada)",
+            "health_concern": "joint",
             "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
             "comorbidities": {"selected": ["None"], "other": ""},
             "current_medications": "None",
@@ -514,6 +519,7 @@ class AyurvedaSystemTests(unittest.TestCase):
             "consultation_mode": "Online Video Call",
             "appointment_date": self.future_date_3,
             "time_slot": "03:30 PM – 04:00 PM",
+            "health_concern": "digestive",
             "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
             "comorbidities": {"selected": ["None"], "other": ""},
             "current_medications": "None",
@@ -551,6 +557,7 @@ class AyurvedaSystemTests(unittest.TestCase):
                     "consultation_mode": "Online Video Call",
                     "appointment_date": self.future_date_3,
                     "time_slot": target_slot,
+                    "health_concern": "general",
                     "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
                     "comorbidities": {"selected": ["None"], "other": ""},
                     "current_medications": "None",
@@ -579,6 +586,7 @@ class AyurvedaSystemTests(unittest.TestCase):
                 "consultation_mode": "Online Video Call",
                 "appointment_date": self.future_date_3,
                 "time_slot": "08:30 PM – 09:00 PM",
+                "health_concern": "general",
                 "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
                 "comorbidities": {"selected": ["None"], "other": ""},
                 "current_medications": "None",
@@ -666,6 +674,7 @@ class AyurvedaSystemTests(unittest.TestCase):
             "consultation_mode": "Online Video Call",
             "appointment_date": self.future_date_2,
             "time_slot": "07:00 PM – 07:30 PM",
+            "health_concern": "joint",
             "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
             "comorbidities": {"selected": ["None"], "other": ""},
             "current_medications": "None",
@@ -675,6 +684,7 @@ class AyurvedaSystemTests(unittest.TestCase):
 
         # Negative validation checks: missing/invalid age, sex, address, compulsory intake sections, conflicts, missing 'Other' text
         for bad_patch in (
+            {"health_concern": ""},
             {"patient_age": None},
             {"patient_age": -2},
             {"patient_age": 121},
@@ -1121,6 +1131,7 @@ class AyurvedaSystemTests(unittest.TestCase):
             "consultation_mode": "Online Video Call",
             "appointment_date": future_date,
             "time_slot": "09:00 AM – 09:30 AM",
+            "health_concern": "general",
             "past_medical_history": {"selected": ["No Previous Medical History"], "other": ""},
             "comorbidities": {"selected": ["None"], "other": ""},
             "current_medications": "None",
